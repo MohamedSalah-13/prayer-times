@@ -14,6 +14,7 @@
 :root{
   --page:#f3f5fa; --surface:#fff; --ink:#1b2140; --muted:#565e7c; --line:#d6dcea; --grid:#e6eaf3; --axis:#b9c1d6;
   --night:#17254f; --night-ink:#eef1fa; --night-muted:#aab5d8; --gold:#e8bd5a; --pick:#e3e9f7; --bar:#3e5ca8;
+  --decl:#007b71; --eqt:#b4560c; --solar:#344fcc;
   /* لون ثابت لكل صلاة في كل الرسوم */
   --fajr:#257de0; --sunrise:#f47230; --dhuhr:#00b894; --asr:#f2a600; --maghrib:#ee7fac; --isha:#008a17;
   --ui:"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,system-ui,sans-serif;
@@ -23,6 +24,7 @@
 @media (prefers-color-scheme:dark){:root{
   --page:#0f1731; --surface:#16203f; --ink:#eef0f8; --muted:#a6afcc; --line:#2b3862; --grid:#222d52; --axis:#3d4b7c;
   --night:#0a1024; --pick:#22305c; --bar:#6f8fe0;
+  --decl:#4ad6c3; --eqt:#ffb05f; --solar:#a8b8ff;
   --fajr:#338ced; --sunrise:#e76624; --dhuhr:#00a888; --asr:#d28e05; --maghrib:#e24d8b; --isha:#0aac23;
 }}
 *{box-sizing:border-box}
@@ -80,6 +82,26 @@ h3{font-size:16px;margin:18px 0 4px}
 .card b{font-size:15px;font-weight:600}
 .card .t{font-size:26px;line-height:1.3;font-weight:700}
 .card small{font-size:13px;color:var(--muted)}
+.sub a{color:inherit;text-underline-offset:3px}
+.effects{display:flex;gap:10px;margin-block:14px}
+.effects button{flex:1;min-width:0;text-align:start;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.effects button:last-child{background:var(--page)}
+.effects button[aria-pressed=false],.effects button[aria-pressed=false] strong{color:var(--muted);background:var(--surface)}
+.effects button[aria-pressed=false] i{border-color:transparent;outline:1px solid var(--line)}
+.effects button:hover{border-color:var(--c)}
+.effects i{display:inline-block;vertical-align:middle;width:24px;border-top:3px solid var(--c);margin-inline-end:8px}
+#eqtKey i{border-top-style:dashed}
+.effects strong{display:block;font-size:23px;color:var(--c)}
+#effectChart .axis{stroke:var(--muted)}
+#effectSummary{margin:0}
+#effectGuide{margin:8px 0 0;font-size:14px}
+#effects summary{cursor:pointer;margin-top:8px;font-weight:600}
+#effects details p{margin:6px 0 0}
+@media(max-width:620px){
+  .effects{flex-direction:column;gap:5px}
+  .effects button{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 10px;font-size:14px}
+  .effects strong{font-size:18px;white-space:nowrap}
+}
 .steps{margin:0;padding-inline-start:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .steps code,.formula{font-family:var(--mono);font-size:14px;direction:ltr;unicode-bidi:isolate;display:block;background:var(--page);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-top:4px;overflow-x:auto;white-space:pre}
 .result{margin:14px 0 0;padding:10px 14px;border-inline-start:4px solid var(--c);background:var(--page);border-radius:0 6px 6px 0}
@@ -186,7 +208,7 @@ footer a{color:inherit;text-underline-offset:3px}
 
   <section aria-labelledby="dayTitle">
     <h2 id="dayTitle"></h2>
-    <p class="sub">اضغط أي صلاة لترى طريقة حسابها ومنحناها السنوي. السطر الصغير هو الفرق عن أمس.</p>
+    <p class="sub">اضغط أي صلاة لترى طريقة حسابها ومنحناها السنوي. السطر الصغير هو الفرق عن أمس بعد استبعاد تغيّر الساعة. <a href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a></p>
     <div class="cards" id="cards"></div>
   </section>
 
@@ -203,6 +225,24 @@ footer a{color:inherit;text-underline-offset:3px}
     <label class="opt" id="dstBox"><input type="checkbox" id="dst">أظهر تغيّرات توقيت الساعة في هذا المنحنى فقط</label>
     <div class="chart" id="yearChart" tabindex="0" role="img"></div>
     <ul class="turns" id="turns"></ul>
+  </section>
+
+  <section id="effects" aria-labelledby="effectTitle">
+    <h2 id="effectTitle"></h2>
+    <p class="sub" id="effectDate"></p>
+    <div class="effects" role="group" aria-label="إظهار خطوط الرسم وإخفاؤها">
+      <button type="button" id="declKey" aria-pressed="true" style="--c:var(--decl)"><span><i></i>ميل الشمس</span><strong class="num" id="declValue"></strong></button>
+      <button type="button" id="eqtKey" aria-pressed="true" style="--c:var(--eqt)"><span><i></i>معادلة الزمن</span><strong class="num" id="eqtValue"></strong></button>
+      <button type="button" id="solarKey" aria-pressed="true" style="--c:var(--solar)"><span><i></i>المحصّلة الفلكية</span><strong class="num" id="solarValue"></strong></button>
+    </div>
+    <p id="effectSummary" aria-live="polite"></p>
+    <div class="chart" id="effectChart" tabindex="0" role="img" aria-describedby="effectGuide"></div>
+    <p class="sub" id="effectGuide">كل نقطة تقارن يومًا بسابقه، بالثواني. اضغط اسم العامل لإخفاء خطّه أو إظهاره. مرّر على الرسم لقراءة القيم أو اختر يومًا بالضغط أو بالسهمين ← →.</p>
+    <details>
+      <summary>كيف نفصل التأثيرين؟</summary>
+      <p>يغيّر ميل الشمس المدة بين الصلاة والزوال. نحسب فرق زاوية الساعة بين اليوم وأمس، ونحوّل كل درجة إلى 240 ثانية. نعكس الإشارة قبل الظهر لأننا نطرح هذه المدة من وقت الزوال. وفي العصر يدخل أثر الميل على طول ظل الزوال في الحساب أيضًا.</p>
+      <p>نطرح معادلة الزمن عند حساب الزوال. لذلك إذا زادت عشر ثوانٍ، قدّمت الموعد عشر ثوانٍ. نجمع التأثيرين قبل التقريب، وقد يختلف مجموع القيم المعروضة بعُشر ثانية. نفصل قفزة الساعة وتغيّر الفاصل بين المغرب والعشاء عن حركة الشمس.</p>
+    </details>
   </section>
 
   <section aria-labelledby="allTitle">
@@ -405,7 +445,7 @@ const PrayerEngine = (() => {
         const s = sun(jd0 + t / 24), alt = altOf ? altOf(s.decl) : null;
         const cosH = altOf ? (sin(alt) - sin(o.lat) * sin(s.decl)) / (cos(o.lat) * cos(s.decl)) : 1;
         const H = Math.abs(cosH) > 1 ? NaN : acos(cosH);
-        r = { decl: s.decl, eqt: s.eqt, noon: base - s.eqt, alt, cosH, H, time: base - s.eqt + sign * H / 15 };
+        r = { decl: s.decl, eqt: s.eqt, noon: base - s.eqt, alt, cosH, H, sign, time: base - s.eqt + sign * H / 15 };
         if (!isFinite(r.time)) break;
         t = r.time;
       }
@@ -424,6 +464,17 @@ const PrayerEngine = (() => {
       ? { ...out.maghrib, fixed: minutes, time: out.maghrib.time + minutes / 60 }
       : solve(19, 1, () => -o.isha);
     return out;
+  }
+
+  // عند ثبات المكان: الوقت = ثابت − معادلة الزمن ± H/15 + فاصل العشاء.
+  // نحسب الفروق قبل تقريب المواقيت. في العشاء الثابت نستخدم قيم المغرب الموروثة منه.
+  function dailyChange(today, yesterday) {
+    if (!Number.isFinite(today.time) || !Number.isFinite(yesterday.time)) return null;
+    const decl = today.sign * (today.H - yesterday.H) * 240;
+    const eqt = (yesterday.eqt - today.eqt) * 3600;
+    const interval = ((today.fixed || 0) - (yesterday.fixed || 0)) * 60;
+    const solar = decl + eqt;
+    return { decl, eqt, solar, interval, total: solar + interval };
   }
 
   // فرق التوقيت عن غرينتش بالساعات في ذلك اليوم، ومنه التوقيت الصيفي، من جداول المتصفح نفسه
@@ -468,7 +519,7 @@ const PrayerEngine = (() => {
     return out.sort((x, y) => x.time - y.time);
   }
 
-  return { localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
+  return { dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;
 </script>
@@ -688,19 +739,23 @@ function year() {
   const p = params(), key = [state.y, state.lat, state.lng, state.zone, p.fajr, p.isha, p.ishaMin, p.ramadanMin, state.asr].join('|');
   if (key === yearKey) return yearData;
   const days = [];
+  // يقارن أول يناير بآخر يوم من السنة السابقة، لا بآخر يوم من هذه السنة.
+  let prevZone = offset(state.y - 1, 12, 31);
+  let prev = at(state.y - 1, 12, 31, prevZone);
   for (let i = 0; ; i++) {
     const date = new Date(Date.UTC(state.y, 0, 1 + i));
     if (date.getUTCFullYear() !== state.y) break;
     const m = date.getUTCMonth() + 1, d = date.getUTCDate(), tz = offset(state.y, m, d), r = at(state.y, m, d, tz);
     const t = Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time]));
-    days.push({ m, d, tz, t });
+    const effects = Object.fromEntries(PRAYERS.map(([k]) => [k, E.dailyChange(r[k], prev[k])]));
+    days.push({ m, d, tz, t, effects, clockShift: (tz - prevZone) * 3600 });
+    prev = r;
+    prevZone = tz;
   }
   // قد يتطابق توقيت يناير ويوليو رغم تغيّر الساعة في شهور أخرى.
   const std = Math.min(...days.map(day => day.tz));
-  // اليوم السابق لأول يناير، ليُعرف تغير اليوم الأول
-  const last = new Date(Date.UTC(state.y, 0, 0)), before = at(last.getUTCFullYear(), last.getUTCMonth() + 1, last.getUTCDate(), std);
   yearKey = key;
-  return yearData = { days, std, before, changes: days.some(day => day.tz !== std) };
+  return yearData = { days, std, changes: days.some(day => day.tz !== std) };
 }
 // مواقيت كل يوم من السنة المختارة في مكان آخر، بالطريقة المختارة نفسها
 const offsets = new Map(), others = new Map();
@@ -786,10 +841,11 @@ function area(values, x, y, zero) {
 // النص في الصفحة من اليمين لليسار: side هو الطرف الذي يقع عند x
 const text = (x, y, str, side = 'middle', cls) => s('text', { x, y, 'text-anchor': side === 'left' ? 'end' : side === 'right' ? 'start' : 'middle', ...(cls ? { class: cls } : {}) }, str);
 function months(svg, days, x, rows, top, bottom, W) {
+  const every = x(days.length - 1) - x(0) < 270 ? 3 : W < 620 ? 2 : 1;
   days.forEach((day, i) => {
     if (day.d !== 1) return;
     if (i) svg.append(s('line', { class: 'grid', x1: x(i), x2: x(i), y1: top, y2: bottom }));
-    if (W < 620 && day.m % 2 === 0) return;
+    if ((day.m - 1) % every) return;
     const mid = x(i + 14);
     for (const y of rows) svg.append(text(mid, y, MONTHS[day.m - 1]));
   });
@@ -813,27 +869,20 @@ const tipRow = (key, label, value) => h('div', { style: `--c:var(--${key})` }, h
 const pickDay = (days, i) => selectDate({ y: state.y, m: days[i].m, d: days[i].d });
 
 function drawYear() {
-  const host = $('yearChart'), { days, before, std, changes } = year(), key = state.prayer, n = days.length;
-  const W = host.clientWidth || 900, L = 12, R = 76, A = { top: 30, h: 250 }, B = { top: 30 + 250 + 64, h: 110 }, H = B.top + B.h + 30;
+  const host = $('yearChart'), { days, std, changes } = year(), key = state.prayer, n = days.length;
+  const W = host.clientWidth || 900, L = 12, R = 76, A = { top: 30, h: 250 }, H = A.top + A.h + 30;
   const flat = days.map(d => d.t[key] - (d.tz - std));
   const shown = state.dst ? days.map(d => d.t[key]) : flat;
   $('dstBox').hidden = !changes;
   $('dst').checked = state.dst;
-  const delta = flat.map((v, i) => (v - (i ? flat[i - 1] : before[key].time)) * 3600);
   const x = i => L + i / (n - 1) * (W - L - R);
   const [lo, hi] = range(shown, 4 / 60), ya = v => A.top + A.h - (v - lo) / (hi - lo) * A.h;
-  let [dl, dh] = range(delta, 4); dl = Math.min(dl, 0); dh = Math.max(dh, 0);
-  const yb = v => B.top + B.h - (v - dl) / (dh - dl) * B.h;
   const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }), color = `var(--${key})`;
 
-  months(svg, days, x, [A.top + A.h + 18, B.top + B.h + 18], A.top, B.top + B.h, W);
+  months(svg, days, x, [A.top + A.h + 18], A.top, A.top + A.h, W);
   for (const v of ticks(lo, hi, HOURS, 6)) {
     svg.append(s('line', { class: 'grid', x1: L, x2: W - R, y1: ya(v), y2: ya(v) }), text(W - R + 8, ya(v) + 4, clock(v, 60, true), 'left'));
   }
-  for (const v of ticks(dl, dh, SECONDS, 4)) {
-    svg.append(s('line', { class: v ? 'grid' : 'axis', x1: L, x2: W - R, y1: yb(v), y2: yb(v) }), text(W - R + 8, yb(v) + 4, v ? `${ltr((v > 0 ? '+' : '−') + Math.abs(v))} ث` : '0', 'left'));
-  }
-  svg.append(text(W - R, B.top - 14, W < 560 ? 'التغير عن اليوم السابق بالثواني' : 'التغير عن اليوم السابق بالثواني: فوق الصفر يتأخر الوقت، وتحته يتقدّم', 'right', 'strong'));
 
   // الأيام التي لا تبعد عن نقطة الانقلاب أكثر من دقيقة
   const turns = turningPoints(flat);
@@ -842,8 +891,7 @@ function drawYear() {
       svg.append(s('rect', { x: x(a), y: A.top, width: Math.max(x(b) - x(a), 2), height: A.h, fill: color, opacity: .12 }));
     }
   }
-  svg.append(s('path', { d: area(delta, x, yb, yb(0).toFixed(1)), fill: color, opacity: .1 }));
-  svg.append(s('path', { class: 'ln', d: path(delta, x, yb, Infinity), stroke: color }), s('path', { class: 'ln', d: path(shown, x, ya, .4), stroke: color }));
+  svg.append(s('path', { class: 'ln', d: path(shown, x, ya, .4), stroke: color }));
 
   for (const t of turns) {
     const px = x(t.i), py = ya(shown[t.i]), up = t.kind === 'max';
@@ -852,15 +900,13 @@ function drawYear() {
       `${up ? 'قمة' : 'قاع'}: ${clock(shown[t.i])} · ${dayName(days[t.i].m, days[t.i].d)}`, px < L + 130 ? 'left' : px > W - R - 130 ? 'right' : 'middle', 'strong'));
   }
   const i = dayIndex();
-  svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: A.top, y2: B.top + B.h }));
+  svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: A.top, y2: A.top + A.h }));
   if (isFinite(shown[i])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: ya(shown[i]), r: 5.5, fill: 'var(--ink)' }));
-  if (isFinite(delta[i])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: yb(delta[i]), r: 4.5, fill: 'var(--ink)' }));
-
   host.replaceChildren(svg);
-  hover(host, svg, { n, L, R, W, x, top: A.top, bottom: B.top + B.h }, j => [
+  hover(host, svg, { n, L, R, W, x, top: A.top, bottom: A.top + A.h }, j => [
     h('b', null, dayName(days[j].m, days[j].d)),
     tipRow(key, NAME[key], clock(shown[j], 1)),
-    h('span', null, isFinite(delta[j]) ? `${change(delta[j])} عن اليوم السابق` : isFinite(shown[j]) ? 'لم تتحقق العلامة أمس' : 'لا تتحقق العلامة في هذا اليوم'),
+    h('span', null, days[j].effects[key] ? `${change(days[j].effects[key].total)} عن اليوم السابق` : isFinite(shown[j]) ? 'لم تتحقق العلامة أمس' : 'لا تتحقق العلامة في هذا اليوم'),
   ], j => pickDay(days, j));
 
   const where = state.place, missing = shown.filter(v => !isFinite(v)).length;
@@ -872,6 +918,77 @@ function drawYear() {
   $('turns').replaceChildren(...[...turns.map(t => h('li', null,
     `${t.kind === 'max' ? 'القمة' : 'القاع'} يوم ${dayName(days[t.i].m, days[t.i].d)} عند ${clock(shown[t.i], 1)}: يبقى الوقت في حدود دقيقة واحدة منها ${t.days} يومًا، من ${dayName(days[t.from].m, days[t.from].d)} إلى ${dayName(days[t.to].m, days[t.to].d)}.`)),
     missing ? h('li', null, `في ${missing} يومًا من السنة لا تبلغ الشمس الزاوية المطلوبة في هذا المكان، فينقطع الخط. التقاويم هناك تلجأ إلى قواعد تقديرية.`) : null].filter(Boolean));
+}
+
+// ---------- أسباب تغيّر الموعد عن أمس ----------
+const factors = [['decl', 'ميل الشمس'], ['eqt', 'معادلة الزمن'], ['solar', 'المحصّلة الفلكية']];
+const effectSeconds = value => {
+  if (!Number.isFinite(value)) return '—';
+  const sign = Math.abs(value) < .05 ? '' : value < 0 ? '−' : '+';
+  return ltr(sign + Math.abs(value).toFixed(1)) + ' ث';
+};
+function explainChange(day, key) {
+  const effect = day.effects[key];
+  if (!effect) return isFinite(day.t[key])
+    ? 'لم تتحقق العلامة أمس، فلا يمكن حساب الفرق.'
+    : 'لا تتحقق العلامة في هذا اليوم. ينقطع الرسم حيث لا تتوفر قيمتان متتاليتان.';
+
+  const { decl, eqt, solar, interval, total } = effect;
+  const direction = solar < 0 ? 'تقدّم' : 'تأخّر';
+  const result = Math.abs(solar) < .05 ? 'بقي الموعد ثابتًا تقريبًا' : `${direction} ${NAME[key]} فلكيًا بمقدار ${Math.abs(solar).toFixed(1)} ثانية`;
+  let why;
+  if (key === 'dhuhr') why = 'الظهر عند الزوال، لذلك يتطابق خط معادلة الزمن مع المحصّلة ولا يؤثر الميل في موعده.';
+  else if (Math.abs(decl) < .05) why = 'أثر الميل أقل من عُشر ثانية.';
+  else if (Math.abs(eqt) < .05) why = 'أثر معادلة الزمن أقل من عُشر ثانية.';
+  else if (decl * eqt > 0) why = 'اجتمع التأثيران في الاتجاه نفسه.';
+  else if (Math.abs(solar) < .5) why = 'عادل أثرُ ميل الشمس أثرَ معادلة الزمن تقريبًا.';
+  else why = Math.abs(decl) > Math.abs(eqt) ? 'خفّفت معادلة الزمن أثر ميل الشمس.' : 'خفّف ميل الشمس أثر معادلة الزمن.';
+  const notes = [why, result + '.'];
+  if (key === 'isha' && params().ishaMin) notes.push('يتبع التغيّر الفلكي للعشاء تغيّر المغرب.');
+  if (interval) notes.push(`تغيّر فاصل العشاء بمقدار ${effectSeconds(interval)}، فأصبح الفرق في بطاقة العشاء ${effectSeconds(total)}.`);
+  if (day.clockShift) notes.push(`تغيّرت الساعة بمقدار ${effectSeconds(day.clockShift)}، فأصبح الفرق على الساعة ${effectSeconds(total + day.clockShift)}.`);
+  return notes.join(' ');
+}
+
+function drawEffects() {
+  const { days } = year(), key = state.prayer, n = days.length, i = dayIndex();
+  const host = $('effectChart'), selected = days[i].effects[key];
+  $('effectTitle').textContent = `لماذا يتغيّر وقت ${NAME[key]} في ${state.place}؟`;
+  $('effectDate').textContent = `أثر كل عامل في ${dayName(state.m, state.d)} ${state.y} مقارنة بأمس. الموجب تأخير والسالب تقديم.`;
+  $('effectSummary').textContent = explainChange(days[i], key);
+  for (const [id] of factors) $(id + 'Value').textContent = effectSeconds(selected?.[id]);
+
+  const visible = factors.filter(([id]) => $(id + 'Key').getAttribute('aria-pressed') === 'true');
+  const series = visible.map(([id]) => ({ id, values: days.map(d => d.effects[key]?.[id] ?? NaN) }));
+  const W = host.clientWidth || 900, L = 12, R = 70, top = 12, ph = 215, H = top + ph + 30;
+  const [lo, hi] = range([0, ...series.flatMap(line => line.values)], 4);
+  const x = j => L + j / (n - 1) * (W - L - R), y = v => top + (hi - v) / (hi - lo) * ph;
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+  months(svg, days, x, [top + ph + 18], top, top + ph, W);
+  for (const v of ticks(lo, hi, SECONDS, 6)) {
+    svg.append(s('line', { class: v ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }),
+      text(W - R + 8, y(v) + 4, ltr((v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v)) + ' ث', 'left'));
+  }
+  // الخط المتقطع فوق المحصّلة حتى يظهر كلاهما عند التطابق وقت الظهر.
+  for (const { id, values } of series.reverse()) {
+    svg.append(s('path', { class: 'ln', d: path(values, x, y, Infinity), stroke: `var(--${id})`,
+      'stroke-dasharray': id === 'eqt' ? '6 5' : 'none' }));
+  }
+  svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: top + ph }));
+  if (selected) for (const { id } of series) {
+    svg.append(s('circle', { class: 'dot', cx: x(i), cy: y(selected[id]), r: 5, fill: `var(--${id})` }));
+  }
+  host.replaceChildren(svg);
+  host.setAttribute('aria-label', `التغيّر اليومي لوقت ${NAME[key]} بالثواني خلال ${state.y}. ${visible.map(([, label]) => label).join('، ')}.`);
+  hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => {
+    const effect = days[j].effects[key];
+    const rows = [h('b', null, dayName(days[j].m, days[j].d))];
+    if (!effect) return [...rows, h('span', null, 'لا تتوفر مقارنة مع أمس')];
+    for (const [id, label] of factors) rows.push(tipRow(id, label, effectSeconds(effect[id])));
+    if (effect.interval) rows.push(tipRow('isha', 'فاصل العشاء', effectSeconds(effect.interval)));
+    if (days[j].clockShift) rows.push(tipRow('muted', 'تغيّر الساعة', effectSeconds(days[j].clockShift)));
+    return rows;
+  }, j => pickDay(days, j));
 }
 
 function drawAll() {
@@ -1253,7 +1370,8 @@ function drawQibla() {
 }
 
 // ---------- بقية الصفحة ----------
-function drawCards(today, yesterday) {
+function drawCards(today) {
+  const { effects } = year().days[dayIndex()];
   $('dayTitle').textContent = `مواقيت ${dayName(state.m, state.d)} ${state.y} في ${state.place}`;
   $('cards').replaceChildren(...PRAYERS.map(([k, name]) => h('button', {
     class: 'card', type: 'button', style: `--c:var(--${k})`, 'aria-pressed': String(k === state.prayer),
@@ -1262,10 +1380,10 @@ function drawCards(today, yesterday) {
       state.prayer = k;
       for (const [i, button] of [...$('cards').children].entries()) button.setAttribute('aria-pressed', PRAYERS[i][0] === k);
       drawSteps(today, offset(state.y, state.m, state.d));
-      drawYear(); drawRef(true); saveHash();
+      drawYear(); drawEffects(); drawRef(true); saveHash();
     },
   }, h('b', null, name), h('span', { class: 't num' }, clock(today[k].time)),
-    h('small', null, !isFinite(today[k].time) ? 'لا تتحقق العلامة' : !isFinite(yesterday[k].time) ? 'لم تتحقق أمس' : `${change((today[k].time - yesterday[k].time) * 3600)} عن أمس`))));
+    h('small', null, !isFinite(today[k].time) ? 'لا تتحقق العلامة' : !effects[k] ? 'لم تتحقق أمس' : `${change(effects[k].total)} عن أمس`))));
 }
 
 function drawSteps(today, tz) {
@@ -1314,10 +1432,6 @@ function drawMonth() {
 
 function render(change = 'all') {
   const tz = offset(state.y, state.m, state.d), today = at(state.y, state.m, state.d, tz);
-  const prev = new Date(Date.UTC(state.y, state.m - 1, state.d - 1));
-  // أمس بفرق توقيت اليوم نفسه، ليظهر التغير الفلكي لا قفزة الساعة
-  const yesterday = at(prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate(), tz);
-
   $('city').value = state.city; $('date').value = iso(state); $('method').value = state.method;
   $('asr1').setAttribute('aria-pressed', state.asr === 1); $('asr2').setAttribute('aria-pressed', state.asr === 2);
   $('prev').disabled = iso(state) === $('date').min;
@@ -1335,7 +1449,7 @@ function render(change = 'all') {
     if (!E.hasHijri) $('placeNote').textContent += ' تقويم أم القرى غير متاح في هذا المتصفح، فتعذّر تحديد ليالي رمضان.';
   }
 
-  drawCards(today, yesterday); drawSteps(today, tz); drawYear(); drawAll(); drawMonth(); drawRef(); drawSun();
+  drawCards(today); drawSteps(today, tz); drawYear(); drawEffects(); drawAll(); drawMonth(); drawRef(); drawSun();
   if (change === 'all' || change === 'asr') drawShadow();
   if (change !== 'asr' && change !== 'isha') drawFast();
   if (change === 'all') drawQibla();
@@ -1477,12 +1591,23 @@ $('locate').onclick = () => {
     placeChanged();
   }, fail, { maximumAge: 6e5, timeout: 15000 });
 };
-$('yearChart').onkeydown = e => {
+$('effectLink').onclick = e => {
+  e.preventDefault(); // نحتفظ باختيارات المكان والتاريخ في الرابط.
+  $('effectChart').focus({ preventScroll: true });
+  $('effects').scrollIntoView();
+};
+for (const [id] of factors) $(id + 'Key').onclick = e => {
+  const button = e.currentTarget, on = button.getAttribute('aria-pressed') === 'true';
+  if (on && document.querySelectorAll('.effects [aria-pressed=true]').length === 1) return;
+  button.setAttribute('aria-pressed', !on);
+  drawEffects();
+};
+for (const chart of [$('yearChart'), $('effectChart')]) chart.onkeydown = e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1); $('yearChart').focus();
+  e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
 };
 let width = $('yearChart').clientWidth;
-new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawAll(); drawRef(); drawSun(); drawShadow(); drawFast() } }).observe($('yearChart'));
+new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawEffects(); drawAll(); drawRef(); drawSun(); drawShadow(); drawFast() } }).observe($('yearChart'));
 render();
 })();
 </script>

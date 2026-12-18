@@ -10,7 +10,8 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 
 - **The times of the day** for the chosen place and date, and under each one how many seconds it moved since the day before.
 - **The calculation, step by step**, with the real numbers of that day: the sun's declination, the equation of time, solar noon, the hour angle and the result.
-- **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded, and a second panel shows the daily change in seconds.
+- **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded.
+- **Why does the time change?** Select a prayer to plot the daily effects of solar declination and the equation of time, plus their sum, in seconds across the year. Toggle lines by their labels and pick a day by clicking the chart or using the arrow keys. Positive means later, negative means earlier.
 - **The shape of the day** across the year: all six times together, with daylight shaded.
 - **The table of the month**.
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
@@ -19,6 +20,12 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 - **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
 - A section that explains the astronomy and lists the calculation methods.
+
+## Reading the daily change
+
+In Cairo on 15 January 2026, using the Egyptian method, declination moved Fajr 22.2 seconds earlier and the equation of time moved it 21.6 seconds later. The net change was just 0.6 seconds earlier.
+
+The declination term comes from the change in the prayer's signed hour angle. The equation of time enters with a minus sign. Both terms are added before rounding to tenths of a second. Only the equation of time shifts Dhuhr. Fixed-interval Isha follows Maghrib, with any interval change reported separately. Clock changes are also shown separately. Gaps mean that one or both days lack a time for the selected prayer.
 
 ## Choosing a place
 
@@ -41,7 +48,7 @@ To check the calculation engine (prayer times, qibla, the sun's direction) again
 node check.mjs
 ```
 
-The offline checks also cover the ordering of available times in all 58 cities every day of 2026, date boundaries, clock changes and Ramadan nights. No additional packages are required.
+The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights. No additional packages are required.
 
 ## Limits to know about
 
