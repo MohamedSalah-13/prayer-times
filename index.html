@@ -67,7 +67,7 @@ button{cursor:pointer}
 .found small{color:var(--night-muted);font-size:14px}
 
 main{padding-block:24px 48px;display:grid;gap:24px}
-section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px;min-width:0}
 h2{font-size:20px;line-height:1.5;margin:0 0 4px}
 h3{font-size:16px;margin:18px 0 4px}
 .sub{color:var(--muted);margin:0 0 14px}
@@ -105,8 +105,12 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:6px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-size:14px;color:var(--muted);font-weight:600}
 tbody tr.on{background:var(--pick);font-weight:600}
-#month tbody tr{cursor:pointer}
-#month tbody tr:hover{background:var(--pick)}
+#month tbody tr,#poster tbody tr{cursor:pointer}
+#month tbody tr:hover,#poster tbody tr:hover{background:var(--pick)}
+#diff td:first-child,#poster td:first-child{font-weight:600}
+#diff td:not(:first-child){white-space:normal}
+.with{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.with select{min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-inline-end:6px}
 .science p{max-width:75ch;margin:6px 0}
 .science ul{max-width:75ch;margin:6px 0;padding-inline-start:22px}
@@ -182,6 +186,23 @@ footer a{color:inherit;text-underline-offset:3px}
     <h2 id="monthTitle"></h2>
     <p class="sub">مقرّبة إلى أقرب دقيقة. اضغط أي يوم لاختياره.</p>
     <div class="scroll"><table id="month"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="refTitle">
+    <h2 id="refTitle"></h2>
+    <p class="sub" id="refSub"></p>
+    <label class="with">قارن بمدينة أخرى <select id="ref"></select></label>
+    <div id="gapBox">
+      <div class="scroll"><table id="diff"><thead></thead><tbody></tbody></table></div>
+      <h3 id="gapTitle"></h3>
+      <div class="chart" id="gapChart" role="img"></div>
+      <p class="sub" id="gapWhy"></p>
+    </div>
+    <div id="posterBox">
+      <h3 id="posterTitle"></h3>
+      <p class="sub" id="posterSub"></p>
+      <div class="scroll"><table id="poster"><thead></thead><tbody></tbody></table></div>
+    </div>
   </section>
 
   <section class="science" aria-labelledby="sciTitle">
@@ -332,60 +353,88 @@ const BY_COUNTRY = {
   PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', ID: 'kemenag', MY: 'jakim', SG: 'jakim', BN: 'jakim',
   MA: 'morocco', DZ: 'algeria', TN: 'tunisia', US: 'isna', CA: 'isna', FR: 'france',
 };
-// المعرّف، الاسم، البلد، خط العرض، خط الطول، المنطقة الزمنية، الطريقة الافتراضية
+// المعرّف، الاسم، البلد، خط العرض، خط الطول، المنطقة الزمنية، الطريقة الافتراضية، رمز البلد، ثم 1 للعاصمة
 const CITIES = [
-  ['cairo', 'القاهرة', 'مصر', 30.0444, 31.2357, 'Africa/Cairo', 'egypt'],
-  ['alexandria', 'الإسكندرية', 'مصر', 31.2001, 29.9187, 'Africa/Cairo', 'egypt'],
-  ['aswan', 'أسوان', 'مصر', 24.0889, 32.8998, 'Africa/Cairo', 'egypt'],
-  ['makkah', 'مكة المكرمة', 'السعودية', 21.4225, 39.8262, 'Asia/Riyadh', 'makkah'],
-  ['madinah', 'المدينة المنورة', 'السعودية', 24.4672, 39.6112, 'Asia/Riyadh', 'makkah'],
-  ['riyadh', 'الرياض', 'السعودية', 24.7136, 46.6753, 'Asia/Riyadh', 'makkah'],
-  ['dubai', 'دبي', 'الإمارات', 25.2048, 55.2708, 'Asia/Dubai', 'dubai'],
-  ['kuwait', 'مدينة الكويت', 'الكويت', 29.3759, 47.9774, 'Asia/Kuwait', 'kuwait'],
-  ['doha', 'الدوحة', 'قطر', 25.2854, 51.5310, 'Asia/Qatar', 'qatar'],
-  ['amman', 'عمّان', 'الأردن', 31.9539, 35.9106, 'Asia/Amman', 'mwl'],
-  ['jerusalem', 'القدس', 'فلسطين', 31.7683, 35.2137, 'Asia/Jerusalem', 'mwl'],
-  ['damascus', 'دمشق', 'سوريا', 33.5138, 36.2765, 'Asia/Damascus', 'mwl'],
-  ['baghdad', 'بغداد', 'العراق', 33.3152, 44.3661, 'Asia/Baghdad', 'mwl'],
-  ['khartoum', 'الخرطوم', 'السودان', 15.5007, 32.5599, 'Africa/Khartoum', 'egypt'],
-  ['tripoli', 'طرابلس', 'ليبيا', 32.8872, 13.1913, 'Africa/Tripoli', 'egypt'],
-  ['tunis', 'تونس', 'تونس', 36.8065, 10.1815, 'Africa/Tunis', 'tunisia'],
-  ['algiers', 'الجزائر', 'الجزائر', 36.7538, 3.0588, 'Africa/Algiers', 'algeria'],
-  ['rabat', 'الرباط', 'المغرب', 34.0209, -6.8416, 'Africa/Casablanca', 'morocco'],
-  ['istanbul', 'إسطنبول', 'تركيا', 41.0082, 28.9784, 'Europe/Istanbul', 'turkey'],
-  ['karachi', 'كراتشي', 'باكستان', 24.8607, 67.0011, 'Asia/Karachi', 'karachi'],
-  ['delhi', 'دلهي', 'الهند', 28.6139, 77.2090, 'Asia/Kolkata', 'karachi'],
-  ['dhaka', 'دكا', 'بنغلاديش', 23.8103, 90.4125, 'Asia/Dhaka', 'karachi'],
-  ['jakarta', 'جاكرتا', 'إندونيسيا', -6.2088, 106.8456, 'Asia/Jakarta', 'kemenag'],
-  ['kualalumpur', 'كوالالمبور', 'ماليزيا', 3.1390, 101.6869, 'Asia/Kuala_Lumpur', 'jakim'],
-  ['london', 'لندن', 'بريطانيا', 51.5074, -0.1278, 'Europe/London', 'mwl'],
-  ['paris', 'باريس', 'فرنسا', 48.8566, 2.3522, 'Europe/Paris', 'france'],
-  ['berlin', 'برلين', 'ألمانيا', 52.5200, 13.4050, 'Europe/Berlin', 'mwl'],
-  ['newyork', 'نيويورك', 'الولايات المتحدة', 40.7128, -74.0060, 'America/New_York', 'isna'],
-  ['toronto', 'تورنتو', 'كندا', 43.6532, -79.3832, 'America/Toronto', 'isna'],
-  ['sydney', 'سيدني', 'أستراليا', -33.8688, 151.2093, 'Australia/Sydney', 'mwl'],
-].map(([id, name, country, lat, lng, zone, method]) => ({ id, name, country, lat, lng, zone, method }));
+  ['cairo', 'القاهرة', 'مصر', 30.0444, 31.2357, 'Africa/Cairo', 'egypt', 'EG', 1],
+  ['alexandria', 'الإسكندرية', 'مصر', 31.2001, 29.9187, 'Africa/Cairo', 'egypt', 'EG'],
+  ['portsaid', 'بورسعيد', 'مصر', 31.2653, 32.3019, 'Africa/Cairo', 'egypt', 'EG'],
+  ['suez', 'السويس', 'مصر', 29.9737, 32.5263, 'Africa/Cairo', 'egypt', 'EG'],
+  ['ismailia', 'الإسماعيلية', 'مصر', 30.6043, 32.2722, 'Africa/Cairo', 'egypt', 'EG'],
+  ['damietta', 'دمياط', 'مصر', 31.4165, 31.8133, 'Africa/Cairo', 'egypt', 'EG'],
+  ['mansoura', 'المنصورة', 'مصر', 31.0364, 31.3807, 'Africa/Cairo', 'egypt', 'EG'],
+  ['tanta', 'طنطا', 'مصر', 30.7885, 31.0019, 'Africa/Cairo', 'egypt', 'EG'],
+  ['zagazig', 'الزقازيق', 'مصر', 30.5877, 31.5020, 'Africa/Cairo', 'egypt', 'EG'],
+  ['fayoum', 'الفيوم', 'مصر', 29.3100, 30.8418, 'Africa/Cairo', 'egypt', 'EG'],
+  ['benisuef', 'بني سويف', 'مصر', 29.0744, 31.0979, 'Africa/Cairo', 'egypt', 'EG'],
+  ['minya', 'المنيا', 'مصر', 28.0919, 30.7581, 'Africa/Cairo', 'egypt', 'EG'],
+  ['asyut', 'أسيوط', 'مصر', 27.1810, 31.1837, 'Africa/Cairo', 'egypt', 'EG'],
+  ['sohag', 'سوهاج', 'مصر', 26.5570, 31.6948, 'Africa/Cairo', 'egypt', 'EG'],
+  ['qena', 'قنا', 'مصر', 26.1642, 32.7267, 'Africa/Cairo', 'egypt', 'EG'],
+  ['luxor', 'الأقصر', 'مصر', 25.6989, 32.6421, 'Africa/Cairo', 'egypt', 'EG'],
+  ['aswan', 'أسوان', 'مصر', 24.0889, 32.8998, 'Africa/Cairo', 'egypt', 'EG'],
+  ['hurghada', 'الغردقة', 'مصر', 27.2574, 33.8129, 'Africa/Cairo', 'egypt', 'EG'],
+  ['sharm', 'شرم الشيخ', 'مصر', 27.9158, 34.3299, 'Africa/Cairo', 'egypt', 'EG'],
+  ['arish', 'العريش', 'مصر', 31.1316, 33.7984, 'Africa/Cairo', 'egypt', 'EG'],
+  ['matruh', 'مرسى مطروح', 'مصر', 31.3529, 27.2372, 'Africa/Cairo', 'egypt', 'EG'],
+  ['riyadh', 'الرياض', 'السعودية', 24.7136, 46.6753, 'Asia/Riyadh', 'makkah', 'SA', 1],
+  ['makkah', 'مكة المكرمة', 'السعودية', 21.4225, 39.8262, 'Asia/Riyadh', 'makkah', 'SA'],
+  ['madinah', 'المدينة المنورة', 'السعودية', 24.4672, 39.6112, 'Asia/Riyadh', 'makkah', 'SA'],
+  ['abudhabi', 'أبوظبي', 'الإمارات', 24.4512, 54.3970, 'Asia/Dubai', 'dubai', 'AE', 1],
+  ['dubai', 'دبي', 'الإمارات', 25.2048, 55.2708, 'Asia/Dubai', 'dubai', 'AE'],
+  ['kuwait', 'مدينة الكويت', 'الكويت', 29.3759, 47.9774, 'Asia/Kuwait', 'kuwait', 'KW', 1],
+  ['doha', 'الدوحة', 'قطر', 25.2854, 51.5310, 'Asia/Qatar', 'qatar', 'QA', 1],
+  ['manama', 'المنامة', 'البحرين', 26.2279, 50.5857, 'Asia/Bahrain', 'mwl', 'BH', 1],
+  ['muscat', 'مسقط', 'عُمان', 23.5841, 58.4078, 'Asia/Muscat', 'mwl', 'OM', 1],
+  ['sanaa', 'صنعاء', 'اليمن', 15.3545, 44.2065, 'Asia/Aden', 'mwl', 'YE', 1],
+  ['amman', 'عمّان', 'الأردن', 31.9539, 35.9106, 'Asia/Amman', 'mwl', 'JO', 1],
+  ['jerusalem', 'القدس', 'فلسطين', 31.7683, 35.2137, 'Asia/Jerusalem', 'mwl', 'PS', 1],
+  ['beirut', 'بيروت', 'لبنان', 33.8933, 35.5016, 'Asia/Beirut', 'mwl', 'LB', 1],
+  ['damascus', 'دمشق', 'سوريا', 33.5138, 36.2765, 'Asia/Damascus', 'mwl', 'SY', 1],
+  ['baghdad', 'بغداد', 'العراق', 33.3152, 44.3661, 'Asia/Baghdad', 'mwl', 'IQ', 1],
+  ['khartoum', 'الخرطوم', 'السودان', 15.5007, 32.5599, 'Africa/Khartoum', 'egypt', 'SD', 1],
+  ['tripoli', 'طرابلس', 'ليبيا', 32.8872, 13.1913, 'Africa/Tripoli', 'egypt', 'LY', 1],
+  ['tunis', 'تونس', 'تونس', 36.8065, 10.1815, 'Africa/Tunis', 'tunisia', 'TN', 1],
+  ['algiers', 'الجزائر', 'الجزائر', 36.7538, 3.0588, 'Africa/Algiers', 'algeria', 'DZ', 1],
+  ['rabat', 'الرباط', 'المغرب', 34.0209, -6.8416, 'Africa/Casablanca', 'morocco', 'MA', 1],
+  ['ankara', 'أنقرة', 'تركيا', 39.9199, 32.8543, 'Europe/Istanbul', 'turkey', 'TR', 1],
+  ['istanbul', 'إسطنبول', 'تركيا', 41.0082, 28.9784, 'Europe/Istanbul', 'turkey', 'TR'],
+  ['islamabad', 'إسلام آباد', 'باكستان', 33.7215, 73.0433, 'Asia/Karachi', 'karachi', 'PK', 1],
+  ['karachi', 'كراتشي', 'باكستان', 24.8607, 67.0011, 'Asia/Karachi', 'karachi', 'PK'],
+  ['delhi', 'دلهي', 'الهند', 28.6139, 77.2090, 'Asia/Kolkata', 'karachi', 'IN', 1],
+  ['dhaka', 'دكا', 'بنغلاديش', 23.8103, 90.4125, 'Asia/Dhaka', 'karachi', 'BD', 1],
+  ['jakarta', 'جاكرتا', 'إندونيسيا', -6.2088, 106.8456, 'Asia/Jakarta', 'kemenag', 'ID', 1],
+  ['kualalumpur', 'كوالالمبور', 'ماليزيا', 3.1390, 101.6869, 'Asia/Kuala_Lumpur', 'jakim', 'MY', 1],
+  ['london', 'لندن', 'بريطانيا', 51.5074, -0.1278, 'Europe/London', 'mwl', 'GB', 1],
+  ['paris', 'باريس', 'فرنسا', 48.8566, 2.3522, 'Europe/Paris', 'france', 'FR', 1],
+  ['berlin', 'برلين', 'ألمانيا', 52.5200, 13.4050, 'Europe/Berlin', 'mwl', 'DE', 1],
+  ['washington', 'واشنطن', 'الولايات المتحدة', 38.8951, -77.0364, 'America/New_York', 'isna', 'US', 1],
+  ['newyork', 'نيويورك', 'الولايات المتحدة', 40.7128, -74.0060, 'America/New_York', 'isna', 'US'],
+  ['ottawa', 'أوتاوا', 'كندا', 45.4112, -75.6981, 'America/Toronto', 'isna', 'CA', 1],
+  ['toronto', 'تورنتو', 'كندا', 43.6532, -79.3832, 'America/Toronto', 'isna', 'CA'],
+  ['canberra', 'كانبرا', 'أستراليا', -35.2835, 149.1281, 'Australia/Sydney', 'mwl', 'AU', 1],
+  ['sydney', 'سيدني', 'أستراليا', -33.8688, 151.2093, 'Australia/Sydney', 'mwl', 'AU'],
+].map(([id, name, country, lat, lng, zone, method, cc, capital]) => ({ id, name, country, lat, lng, zone, method, cc, capital: !!capital }));
 
 // ---------- الحالة ----------
 const myZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return 'UTC' } })();
 const now = new Date();
 const state = {
   city: (CITIES.find(c => c.zone === myZone) || CITIES[0]).id,
-  lat: 0, lng: 0, zone: myZone, place: '', found: false,
+  lat: 0, lng: 0, zone: myZone, place: '', found: false, cc: '', ref: '',
   y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(),
   method: 'egypt', fajr: 18, isha: 17, asr: 1, prayer: 'fajr', dst: true,
 };
 const useCity = id => {
   const c = CITIES.find(c => c.id === id);
   if (!c) return false;
-  Object.assign(state, { city: c.id, lat: c.lat, lng: c.lng, zone: c.zone, place: c.name, method: c.method, found: false });
+  Object.assign(state, { city: c.id, lat: c.lat, lng: c.lng, zone: c.zone, place: c.name, method: c.method, found: false, cc: c.cc });
   return true;
 };
 const validZone = zone => { try { return isFinite(E.zoneOffset(zone, 2026, 1, 1)) } catch { return false } };
 // مكان جاء من البحث بالاسم أو من رابط: found تعني أنه مكان عام يصح حفظه في الرابط
-function usePlace(name, lat, lng, zone, method) {
+function usePlace(name, lat, lng, zone, method, cc) {
   if (!(Math.abs(lat) <= 66) || !(Math.abs(lng) <= 180) || !validZone(zone)) return false;
-  Object.assign(state, { city: 'other', place: String(name).slice(0, 80) || 'المكان المختار', lat: +(+lat).toFixed(4), lng: +(+lng).toFixed(4), zone, found: true });
+  Object.assign(state, { city: 'other', place: String(name).slice(0, 80) || 'المكان المختار', lat: +(+lat).toFixed(4), lng: +(+lng).toFixed(4), zone, found: true, cc: /^[A-Z]{2}$/.test(cc || '') ? cc : '' });
   if (method) state.method = method;
   return true;
 }
@@ -394,7 +443,8 @@ useCity(state.city);
 (() => {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get('c')) useCity(q.get('c'));
-  else if (q.get('z')) usePlace(q.get('n') || '', +q.get('lat'), +q.get('lng'), q.get('z'), 'mwl');
+  else if (q.get('z')) usePlace(q.get('n') || '', +q.get('lat'), +q.get('lng'), q.get('z'), 'mwl', q.get('cc'));
+  if (CITIES.some(c => c.id === q.get('r'))) state.ref = q.get('r');
   const date = /^(\d{4})-(\d\d)-(\d\d)$/.exec(q.get('d') || '');
   if (date && +date[1] >= 1900 && +date[1] <= 2200) [state.y, state.m, state.d] = [+date[1], +date[2], +date[3]];
   if (METHODS[q.get('m')] || q.get('m') === 'custom') state.method = q.get('m');
@@ -406,12 +456,13 @@ useCity(state.city);
 const saveHash = () => {
   const q = new URLSearchParams();
   if (state.city !== 'other') q.set('c', state.city);
-  else if (state.found) { q.set('n', state.place); q.set('lat', state.lat); q.set('lng', state.lng); q.set('z', state.zone) }
+  else if (state.found) { q.set('n', state.place); q.set('lat', state.lat); q.set('lng', state.lng); q.set('z', state.zone); if (state.cc) q.set('cc', state.cc) }
   q.set('d', iso(state)); q.set('m', state.method);
   if (state.method === 'custom') { q.set('f', state.fajr); q.set('i', state.isha) }
   if (state.asr === 2) q.set('a', '2');
   q.set('p', state.prayer);
   if (!state.dst) q.set('dst', '0');
+  if (state.ref) q.set('r', state.ref);
   history.replaceState(null, '', '#' + q);
 };
 
@@ -465,6 +516,32 @@ function year() {
   yearKey = key;
   return yearData = { days, std, before };
 }
+// مواقيت كل يوم من السنة المختارة في مكان آخر، بالطريقة المختارة نفسها
+const offsets = new Map(), others = new Map();
+function offsetOf(zone, y, m, d) {
+  const key = [zone, y, m, d, state.dst].join('|');
+  if (!offsets.has(key)) offsets.set(key, state.dst ? E.zoneOffset(zone, y, m, d) : Math.min(E.zoneOffset(zone, y, 1, 1), E.zoneOffset(zone, y, 7, 1)));
+  return offsets.get(key);
+}
+function seriesOf(p) {
+  const q = params(), key = [state.y, p.lat, p.lng, p.zone, state.dst, q.fajr, q.isha, q.ishaMin, state.asr].join('|');
+  if (others.has(key)) return others.get(key);
+  if (others.size > 90) others.clear();
+  const out = [];
+  for (let i = 0; ; i++) {
+    const date = new Date(Date.UTC(state.y, 0, 1 + i));
+    if (date.getUTCFullYear() !== state.y) break;
+    const m = date.getUTCMonth() + 1, d = date.getUTCDate();
+    const r = E.compute({ y: state.y, m, d, lat: p.lat, lng: p.lng, tz: offsetOf(p.zone, state.y, m, d), asr: state.asr, ...q });
+    out.push(Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time])));
+  }
+  others.set(key, out);
+  return out;
+}
+// مدينة المقارنة: ما اختاره المستخدم، وإلا عاصمة بلد المكان، وإلا أقرب عاصمة في القائمة
+const far = c => (c.lat - state.lat) ** 2 + ((c.lng - state.lng) * Math.cos(state.lat * Math.PI / 180)) ** 2;
+const refCity = () => CITIES.find(c => c.id === state.ref) || CITIES.find(c => c.capital && c.cc === state.cc)
+  || CITIES.filter(c => c.capital).reduce((a, b) => far(a) <= far(b) ? a : b);
 const dayIndex = () => Math.round((Date.UTC(state.y, state.m - 1, state.d) - Date.UTC(state.y, 0, 1)) / 864e5);
 
 // نقاط الانقلاب: حيث يتوقف الوقت عن التأخر ويبدأ التقدّم أو العكس، وحولها الأيام التي لا تبعد عنها أكثر من دقيقة
@@ -639,6 +716,73 @@ function drawAll() {
   host.setAttribute('aria-label', `المواقيت الستة في ${state.place} لكل يوم من ${state.y}. الأرقام في الجدول أسفل الصفحة.`);
 }
 
+// ---------- الفرق عن العاصمة ----------
+const MINUTES = [.5, 1, 2, 5, 10, 15, 30, 60, 120, 240];
+const plus = v => !isFinite(v) ? '—' : v === 0 ? '0' : ltr((v > 0 ? '+' : '−') + Math.abs(v));
+function drawRef() {
+  const ref = refCity(), { days } = year(), base = seriesOf(ref), n = days.length, i = dayIndex(), key = state.prayer;
+  const same = Math.abs(ref.lat - state.lat) < .005 && Math.abs(ref.lng - state.lng) < .005;
+  const month = days.map((d, j) => d.m === state.m ? j : -1).filter(j => j >= 0);
+  // الفرق بالدقائق لكل يوم: موجب يعني بعد مدينة المقارنة
+  const gap = (series, k) => series.map((t, j) => (t[k] - base[j][k]) * 60);
+  const whole = v => Math.round(v) || 0;
+  const mean = (v, where) => { const a = where.map(j => v[j]).filter(isFinite); return a.length ? whole(a.reduce((x, y) => x + y, 0) / a.length) : NaN };
+  const mine = days.map(d => d.t), head = first => h('tr', null, h('th', null, first), ...PRAYERS.map(([k, name]) => h('th', null, h('i', { class: 'key', style: `--c:var(--${k})` }), name)));
+
+  $('ref').value = state.ref;
+  $('refTitle').textContent = `الفرق عن ${ref.name} بالدقائق`;
+  $('refSub').textContent = same ? `${state.place} هي مدينة المقارنة نفسها. اختر مدينة من الجدول أسفله، أو ابحث عن أي مكان، لترى فرقه عنها.`
+    : `كم دقيقة تُضاف إلى مواقيت ${ref.name} أو تُطرح منها للحصول على مواقيت ${state.place}. الموجب يعني بعد ${ref.name}، والسالب قبلها.`;
+  $('gapBox').hidden = same;
+
+  if (!same) {
+    const all = Object.fromEntries(PRAYERS.map(([k]) => [k, gap(mine, k)]));
+    const span = v => { const a = v.filter(isFinite); if (!a.length) return '—'; const lo = whole(Math.min(...a)), hi = whole(Math.max(...a)); return lo === hi ? plus(lo) : `${plus(lo)} إلى ${plus(hi)}` };
+    $('diff').tHead.replaceChildren(head(''));
+    $('diff').tBodies[0].replaceChildren(
+      h('tr', { class: 'on' }, h('td', null, dayName(state.m, state.d)), ...PRAYERS.map(([k]) => h('td', null, plus(Math.round(days[i].t[k] * 60) - Math.round(base[i][k] * 60))))),
+      h('tr', null, h('td', null, `متوسط ${MONTHS[state.m - 1]}`), ...PRAYERS.map(([k]) => h('td', null, plus(mean(all[k], month))))),
+      h('tr', null, h('td', null, `المدى في ${state.y}`), ...PRAYERS.map(([k]) => h('td', null, span(all[k])))));
+
+    // منحنى الفرق للصلاة المختارة على مدار السنة
+    const host = $('gapChart'), v = all[key], W = host.clientWidth || 900, L = 12, R = 76, top = 12, ph = 150, H = top + ph + 30;
+    const x = j => L + j / (n - 1) * (W - L - R);
+    let [lo, hi] = range(v, 2); lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+    const y = m => top + ph - (m - lo) / (hi - lo) * ph, color = `var(--${key})`;
+    const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+    months(svg, days, x, [top + ph + 18], top, top + ph, W);
+    for (const m of ticks(lo, hi, MINUTES, 5)) svg.append(s('line', { class: m ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(m), y2: y(m) }), text(W - R + 8, y(m) + 4, m ? `${plus(m)} د` : '0', 'left'));
+    svg.append(s('path', { d: area(v, x, y, y(0).toFixed(1)), fill: color, opacity: .1 }), s('path', { class: 'ln', d: path(v, x, y, 30), stroke: color }));
+    svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: top + ph }));
+    if (isFinite(v[i])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: y(v[i]), r: 5, fill: 'var(--ink)' }));
+    host.replaceChildren(svg);
+    hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
+      h('b', null, dayName(days[j].m, days[j].d)),
+      tipRow(key, `${NAME[key]}: ${state.place} ${clock(mine[j][key])}، ${ref.name} ${clock(base[j][key])}`, isFinite(v[j]) ? (Math.abs(v[j]) < 1 / 120 ? 'لا فرق' : (v[j] > 0 ? 'بعدها بـ ' : 'قبلها بـ ') + seconds(v[j] * 60)) : '—'),
+    ], j => pickDay(days, j));
+    host.setAttribute('aria-label', `فرق وقت ${NAME[key]} بين ${state.place} و${ref.name} لكل يوم من ${state.y}.`);
+    $('gapTitle').textContent = `فرق ${NAME[key]} على مدار ${state.y}`;
+    const east = state.lng - ref.lng, sameClock = offsetOf(state.zone, state.y, state.m, state.d) === offsetOf(ref.zone, state.y, state.m, state.d);
+    $('gapWhy').textContent = (sameClock && Math.abs(east) >= .01
+      ? `فرق الظهر ثابت تقريبًا طوال السنة لأنه يأتي من خط الطول وحده، وكل درجة بأربع دقائق: ${state.place} ${east > 0 ? 'شرق' : 'غرب'} ${ref.name} بـ ${Math.abs(east).toFixed(2)}°، أي ${(Math.abs(east) * 4).toFixed(1)} دقيقة ${east > 0 ? 'قبلها' : 'بعدها'}. `
+      : '') + 'بقية الأوقات يدخل فيها خط العرض، فيتغير فرقها مع الفصول. لذلك الرقم الواحد المكتوب في الجداول المعلّقة تقريب يصح لشهره، لا للسنة كلها.';
+  }
+
+  // جدول المدن كما في الجداول المعلّقة: متوسط الشهر لكل مدينة من البلد نفسه
+  const extra = state.city === 'other' && state.cc && state.cc === ref.cc && !same ? [{ id: '', name: state.place, lat: state.lat, lng: state.lng, zone: state.zone }] : [];
+  const rows = [...extra, ...CITIES.filter(c => c.cc === ref.cc && c.id !== ref.id)];
+  $('posterBox').hidden = !rows.length;
+  if (!rows.length) return;
+  $('posterTitle').textContent = `مدن ${ref.country} بالنسبة إلى ${ref.name} في ${MONTHS[state.m - 1]} ${state.y}`;
+  $('posterSub').textContent = `كما في الجداول المعلّقة: تؤخذ مواقيت ${ref.name} ويُضاف الرقم أو يُطرح. الرقم متوسط الشهر مقرّبًا لأقرب دقيقة، وقد يختلف دقيقة في بعض أيامه. اضغط أي مدينة لاختيارها.`;
+  $('poster').tHead.replaceChildren(head('المدينة'));
+  $('poster').tBodies[0].replaceChildren(...rows.map(c => {
+    const series = c.id ? seriesOf(c) : mine, chosen = c.id ? c.id === state.city : true;
+    return h('tr', { class: chosen ? 'on' : '', onclick: () => { if (c.id) { useCity(c.id); render() } } },
+      h('td', null, c.name), ...PRAYERS.map(([k]) => h('td', null, plus(mean(gap(series, k), month)))));
+  }));
+}
+
 // ---------- بقية الصفحة ----------
 function drawCards(today, yesterday) {
   $('dayTitle').textContent = `مواقيت ${dayName(state.m, state.d)} ${state.y} في ${state.place}`;
@@ -713,7 +857,7 @@ function render() {
   $('dstBox').hidden = E.zoneOffset(state.zone, state.y, 1, 1) === E.zoneOffset(state.zone, state.y, 7, 1);
   $('placeNote').textContent = `خط العرض ${ltr(deg(state.lat))}، خط الطول ${ltr(deg(state.lng))}، التوقيت ${ltr((tz >= 0 ? '+' : '−') + Math.abs(tz))} عن غرينتش${summer && state.dst ? ' (توقيت صيفي)' : ''}.`;
 
-  drawCards(today, yesterday); drawSteps(today, tz); drawYear(); drawAll(); drawMonth(); saveHash();
+  drawCards(today, yesterday); drawSteps(today, tz); drawYear(); drawAll(); drawMonth(); drawRef(); saveHash();
 }
 
 // ---------- عناصر الاختيار ----------
@@ -721,6 +865,8 @@ const groups = new Map();
 for (const c of CITIES) groups.set(c.country, [...(groups.get(c.country) || []), c]);
 $('city').append(...[...groups].map(([country, list]) => h('optgroup', { label: country }, ...list.map(c => h('option', { value: c.id }, c.name)))),
   h('option', { value: 'other' }, 'مكان آخر بالإحداثيات…'));
+$('ref').append(h('option', { value: '' }, 'عاصمة البلد (تلقائيًا)'), ...[...groups].map(([country, list]) => h('optgroup', { label: country }, ...list.map(c => h('option', { value: c.id }, c.name)))));
+$('ref').onchange = e => { state.ref = e.target.value; render() };
 const angle = m => m.ishaMin ? `الفجر ${m.fajr}° والعشاء بعد المغرب بـ ${m.ishaMin} دقيقة` : `الفجر ${m.fajr}° والعشاء ${m.isha}°`;
 $('method').append(...Object.entries(METHODS).map(([id, m]) => h('option', { value: id }, `${m.name}: ${angle(m)}`)), h('option', { value: 'custom' }, 'زوايا أكتبها بنفسي…'));
 $('methods').tBodies[0].append(...Object.values(METHODS).map(m => h('tr', null, h('td', null, m.name), h('td', null, `${m.fajr}°`), h('td', null, m.ishaMin ? `${m.ishaMin} دقيقة بعد المغرب` : `${m.isha}°`))));
@@ -752,7 +898,7 @@ $('asr1').onclick = () => { state.asr = 1; render() }; $('asr2').onclick = () =>
 $('dst').onchange = e => { state.dst = e.target.checked; render() };
 const number = (id, key, lo, hi) => $(id).onchange = e => { const v = +e.target.value; if (e.target.value !== '' && v >= lo && v <= hi) { state[key] = v; render() } };
 number('fajrAngle', 'fajr', 9, 21); number('ishaAngle', 'isha', 9, 21);
-const byHand = () => { if (state.found) Object.assign(state, { found: false, place: 'المكان المختار' }) };
+const byHand = () => { if (state.found) Object.assign(state, { found: false, place: 'المكان المختار' }); state.cc = '' };
 for (const [id, hi] of [['lat', 66], ['lng', 180]]) $(id).onchange = e => {
   const v = +e.target.value;
   if (e.target.value !== '' && Math.abs(v) <= hi) { byHand(); state[id] = v; render() }
@@ -775,7 +921,7 @@ async function search(name) {
     $('found').replaceChildren(...list.map(p => h('li', null, h('button', {
       type: 'button',
       onclick: () => {
-        if (!usePlace(p.name, p.latitude, p.longitude, p.timezone, BY_COUNTRY[p.country_code] || 'mwl')) return;
+        if (!usePlace(p.name, p.latitude, p.longitude, p.timezone, BY_COUNTRY[p.country_code] || 'mwl', p.country_code)) return;
         $('found').hidden = true; $('q').value = '';
         findNote(`اختير «${p.name}». طريقة الحساب وُضعت بحسب البلد، ويمكن تغييرها من القائمة.`);
         render();
@@ -799,7 +945,7 @@ $('locate').onclick = () => {
   if (!navigator.geolocation) return fail();
   navigator.geolocation.getCurrentPosition(p => {
     if (Math.abs(p.coords.latitude) > 66) return $('placeNote').textContent = 'هذا المكان قريب من القطب، والحساب بالزوايا لا يصلح فيه.';
-    Object.assign(state, { city: 'other', place: 'موقعي', found: false, lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), zone: myZone });
+    Object.assign(state, { city: 'other', place: 'موقعي', found: false, cc: '', lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), zone: myZone });
     render();
   }, fail, { maximumAge: 6e5, timeout: 15000 });
 };
@@ -808,7 +954,7 @@ $('yearChart').onkeydown = e => {
   e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1); $('yearChart').focus();
 };
 let width = 0;
-new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawAll() } }).observe($('yearChart'));
+new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawAll(); drawRef() } }).observe($('yearChart'));
 render();
 })();
 </script>

@@ -12,12 +12,14 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 - **The calculation, step by step**, with the real numbers of that day: the sun's declination, the equation of time, solar noon, the hour angle and the result.
 - **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded, and a second panel shows the daily change in seconds.
 - **The shape of the day** across the year: all six times together, with daylight shaded.
-- **The table of the month**, and a section that explains the astronomy and lists the calculation methods.
+- **The table of the month**.
+- **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
+- A section that explains the astronomy and lists the calculation methods.
 
 ## Choosing a place
 
 - Search by name for any city or village in the world. The search needs a connection: it sends the typed name to the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api) (place data from [GeoNames](https://www.geonames.org/)), which returns the coordinates and the time zone.
-- Or pick one of 30 well-known cities, type the coordinates by hand, or use the device's location.
+- Or pick one of 58 well-known cities (21 of them in Egypt), type the coordinates by hand, or use the device's location.
 - The calculation method starts from the country's usual one (15 methods, or your own angles) and can be changed.
 
 Everything else runs in the browser with no connection and no server.
