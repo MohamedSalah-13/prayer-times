@@ -109,6 +109,15 @@ tbody tr.on{background:var(--pick);font-weight:600}
 #month tbody tr:hover,#poster tbody tr:hover{background:var(--pick)}
 #diff td:first-child,#poster td:first-child{font-weight:600}
 #diff td:not(:first-child){white-space:normal}
+#ramadan tbody tr{cursor:pointer}
+#ramadan tbody tr:hover{background:var(--pick)}
+.qibla{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 24px;align-items:start;margin-bottom:6px}
+#compass svg{display:block;width:240px;max-width:100%;height:auto;margin-inline:auto}
+#compass text{font:600 15px var(--ui);fill:var(--muted)}
+#compass .ring{fill:none;stroke:var(--axis);stroke-width:1.5}
+#compass .tick{stroke:var(--axis);stroke-width:1}
+#compass .arrow{stroke:var(--bar);stroke-width:3;stroke-linecap:round}
+@media (max-width:700px){.qibla{grid-template-columns:minmax(0,1fr)}}
 .with{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .with select{min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-inline-end:6px}
@@ -202,6 +211,32 @@ footer a{color:inherit;text-underline-offset:3px}
       <h3 id="posterTitle"></h3>
       <p class="sub" id="posterSub"></p>
       <div class="scroll"><table id="poster"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fastTitle">
+    <h2 id="fastTitle"></h2>
+    <p class="sub" id="fastSub"></p>
+    <div class="chart" id="fastChart" role="img"></div>
+    <ul class="turns" id="fastFacts"></ul>
+    <div id="ramadanBox">
+      <h3 id="ramadanTitle"></h3>
+      <p class="sub">بداية رمضان هنا بحساب تقويم أم القرى، وقد تتقدم أو تتأخر يومًا بحسب رؤية الهلال في بلدك. الإمساك عند الفجر والإفطار عند المغرب. اضغط أي يوم لاختياره.</p>
+      <div class="scroll"><table id="ramadan"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="qiblaTitle">
+    <h2 id="qiblaTitle"></h2>
+    <p class="sub" id="qiblaSub"></p>
+    <div class="qibla" id="qiblaBox">
+      <div id="compass" role="img"></div>
+      <ol class="steps" id="qiblaSteps"></ol>
+    </div>
+    <div id="qiblaSunBox">
+      <h3>معرفة القبلة بالشمس</h3>
+      <p class="sub">لا تحتاج بوصلة: في هذه اللحظات يدلّك اتجاه الشمس أو ظل عمود قائم على القبلة مباشرة.</p>
+      <ul class="turns" id="qiblaSun"></ul>
     </div>
   </section>
 
@@ -304,7 +339,36 @@ const PrayerEngine = (() => {
     return at(noon - at(noon) * 36e5);
   }
 
-  return { julian, sun, asrAltitude, compute, zoneOffset };
+  // اتجاه القبلة من الشمال الحقيقي مع عقارب الساعة، والمسافة إلى الكعبة على سطح الأرض بالكيلومتر
+  const KAABA = { lat: 21.4225, lng: 39.8262 };
+  function qibla(lat, lng) {
+    const dLng = KAABA.lng - lng, top = sin(dLng), bottom = cos(lat) * tan(KAABA.lat) - sin(lat) * cos(dLng);
+    const a = sin((KAABA.lat - lat) / 2) ** 2 + cos(lat) * cos(KAABA.lat) * sin(dLng / 2) ** 2;
+    return { dLng, top, bottom, bearing: fix(Math.atan2(top, bottom) / RAD, 360), distance: 2 * 6371.0088 * Math.asin(Math.sqrt(a)) };
+  }
+
+  // ارتفاع الشمس واتجاهها (من الشمال مع عقارب الساعة) عند ساعة معينة من يوم o
+  function sunAt(o, hours) {
+    const s = sun(julian(o.y, o.m, o.d) + (hours - o.tz) / 24), H = 15 * (hours - (12 + o.tz - o.lng / 15 - s.eqt));
+    return {
+      alt: asin(sin(o.lat) * sin(s.decl) + cos(o.lat) * cos(s.decl) * cos(H)),
+      az: fix(Math.atan2(-sin(H) * cos(s.decl), cos(o.lat) * sin(s.decl) - sin(o.lat) * cos(s.decl) * cos(H)) / RAD, 360),
+    };
+  }
+
+  // اللحظات التي تقع فيها الشمس في اتجاه معين، أو في عكسه فيشير الظل إليه، بين ساعتين من اليوم
+  function alignments(o, bearing, from, to) {
+    const out = [], off = (t, target) => fix(sunAt(o, t).az - target + 180, 360) - 180;
+    for (const [target, shadow] of [[bearing, false], [bearing + 180, true]]) {
+      for (let t = from; t + 1 / 60 <= to; t += 1 / 60) {
+        const a = off(t, target), b = off(t + 1 / 60, target);
+        if (Math.abs(a) < 90 && Math.abs(b) < 90 && a * b <= 0 && a !== b) out.push({ time: t + a / (a - b) / 60, shadow });
+      }
+    }
+    return out.sort((x, y) => x.time - y.time);
+  }
+
+  return { julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;
 </script>
@@ -783,6 +847,149 @@ function drawRef() {
   }));
 }
 
+// ---------- ساعات الصيام ----------
+const HIJRI = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+// التاريخ الهجري بتقويم أم القرى من جداول المتصفح. بعض المتصفحات القديمة لا تعرفه، فيُترك ما يخص رمضان
+const hijriFormat = (() => {
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+    return f.resolvedOptions().calendar === 'islamic-umalqura' ? f : null;
+  } catch { return null }
+})();
+const hijriKept = new Map();
+function hijriDays(y, days) {
+  if (!hijriFormat) return null;
+  if (!hijriKept.has(y)) hijriKept.set(y, days.map(({ m, d }) => {
+    const p = {};
+    for (const { type, value } of hijriFormat.formatToParts(Date.UTC(y, m - 1, d, 12))) p[type] = parseInt(value);
+    return { y: p.year, m: p.month, d: p.day };
+  }));
+  return hijriKept.get(y);
+}
+function hm(hours) {
+  if (!isFinite(hours)) return '—';
+  const t = Math.round(hours * 60);
+  return `${Math.floor(t / 60)} س` + (t % 60 ? ` ${t % 60} د` : '');
+}
+function drawFast() {
+  const { days } = year(), n = days.length, i = dayIndex(), v = days.map(d => d.t.maghrib - d.t.fajr), hij = hijriDays(state.y, days);
+  // أيام رمضان الواقعة في هذه السنة الميلادية، وقد تكون قطعتين
+  const runs = [];
+  if (hij) hij.forEach((x, j) => { if (x.m !== 9) return; const last = runs[runs.length - 1]; last && last.to === j - 1 ? last.to = j : runs.push({ from: j, to: j, y: x.y }) });
+  const on = d => dayName(days[d].m, days[d].d), hDate = j => hij ? `${hij[j].d} ${HIJRI[hij[j].m - 1]} ${hij[j].y}` : '';
+
+  const host = $('fastChart'), W = host.clientWidth || 900, L = 12, R = 76, top = 26, ph = 190, H = top + ph + 30;
+  const x = j => L + j / (n - 1) * (W - L - R), [lo, hi] = range(v, .5), y = t => top + ph - (t - lo) / (hi - lo) * ph;
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+  months(svg, days, x, [top + ph + 18], top, top + ph, W);
+  for (const t of ticks(lo, hi, HOURS, 6)) svg.append(s('line', { class: 'grid', x1: L, x2: W - R, y1: y(t), y2: y(t) }), text(W - R + 8, y(t) + 4, hm(t), 'left'));
+  for (const r of runs) {
+    const a = x(r.from), b = Math.max(x(r.to), a + 2), mid = (a + b) / 2;
+    svg.append(s('rect', { x: a, y: top, width: b - a, height: ph, fill: 'var(--asr)', opacity: .18 }));
+    svg.append(text(mid < L + 60 ? L : mid > W - R - 60 ? W - R : mid, top - 8, `رمضان ${r.y}`, mid < L + 60 ? 'left' : mid > W - R - 60 ? 'right' : 'middle', 'strong'));
+  }
+  svg.append(s('path', { class: 'ln', d: path(v, x, y, Infinity), stroke: 'var(--bar)' }));
+  const known = v.map((t, j) => [t, j]).filter(([t]) => isFinite(t));
+  const longest = known.reduce((a, b) => b[0] > a[0] ? b : a, [-Infinity, -1])[1], shortest = known.reduce((a, b) => b[0] < a[0] ? b : a, [Infinity, -1])[1];
+  for (const [j, up, word] of [[longest, true, 'الأطول'], [shortest, false, 'الأقصر']]) {
+    if (j < 0) continue;
+    const px = x(j), py = y(v[j]), side = px < L + 110 ? 'left' : px > W - R - 110 ? 'right' : 'middle';
+    svg.append(s('circle', { class: 'dot', cx: px, cy: py, r: 5, fill: 'var(--bar)' }));
+    svg.append(text(side === 'left' ? Math.max(px - 6, L) : side === 'right' ? px + 6 : px, up ? py + 22 : py - 12, `${word}: ${hm(v[j])} · ${on(j)}`, side, 'strong'));
+  }
+  svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: top + ph }));
+  if (isFinite(v[i])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: y(v[i]), r: 5.5, fill: 'var(--ink)' }));
+  host.replaceChildren(svg);
+  hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
+    h('b', null, on(j) + (hij ? ` · ${hDate(j)}` : '')),
+    h('div', { style: '--c:var(--bar)' }, h('i'), h('strong', { class: 'num' }, hm(v[j])), h('span', null, 'مدة الصيام')),
+    h('span', null, `الفجر ${clock(days[j].t.fajr)} · المغرب ${clock(days[j].t.maghrib)}`),
+  ], j => pickDay(days, j));
+  host.setAttribute('aria-label', `مدة الصيام من الفجر إلى المغرب في ${state.place} لكل يوم من ${state.y}.`);
+
+  const step = i && isFinite(v[i]) && isFinite(v[i - 1]) ? (v[i] - v[i - 1]) * 3600 : NaN;
+  $('fastTitle').textContent = `ساعات الصيام في ${state.place} على مدار ${state.y}`;
+  $('fastSub').textContent = `من الفجر إلى المغرب. يوم ${on(i)}${hij ? ` (${hDate(i)})` : ''}: ${isFinite(v[i]) ? hm(v[i]) : 'لا يتحقق وقت الفجر، فلا تُحسب المدة'}`
+    + (isFinite(step) && Math.abs(step) >= .5 ? `، ${step > 0 ? 'أطول' : 'أقصر'} من أمس بـ ${seconds(step)}.` : '.');
+  const missing = v.filter(t => !isFinite(t)).length;
+  $('fastFacts').replaceChildren(...[
+    longest >= 0 ? h('li', null, `${missing ? 'أطول صيام يمكن حسابه في السنة' : 'أطول صيام في السنة'} يوم ${on(longest)}: ${hm(v[longest])}. وأقصره يوم ${on(shortest)}: ${hm(v[shortest])}.`) : null,
+    ...runs.map(r => {
+      const part = v.slice(r.from, r.to + 1).filter(isFinite), whole = hij[r.from].d === 1 && hij[r.to].d >= 29;
+      return h('li', null, `رمضان ${r.y}هـ${whole ? '' : ` (الجزء الواقع في ${state.y})`}، من ${on(r.from)} إلى ${on(r.to)}: `
+        + (part.length ? `الصيام بين ${hm(Math.min(...part))} و${hm(Math.max(...part))}.` : 'لا يتحقق وقت الفجر في أيامه هنا.'));
+    }),
+    missing ? h('li', null, `في ${missing} يومًا من السنة لا يتحقق وقت الفجر فلكيًا في هذا المكان، فينقطع الخط.`) : null,
+  ].filter(Boolean));
+
+  $('ramadanBox').hidden = !runs.length;
+  if (!runs.length) return;
+  $('ramadanTitle').textContent = `إمساكية رمضان في ${state.place}`;
+  $('ramadan').tHead.replaceChildren(h('tr', null, ...['رمضان', 'التاريخ', 'الفجر (الإمساك)', 'المغرب (الإفطار)', 'مدة الصيام'].map(w => h('th', null, w))));
+  $('ramadan').tBodies[0].replaceChildren(...runs.flatMap(r => Array.from({ length: r.to - r.from + 1 }, (_, k) => r.from + k)).map(j =>
+    h('tr', { class: j === i ? 'on' : '', onclick: () => pickDay(days, j) },
+      h('td', null, `${hij[j].d} رمضان ${hij[j].y}`), h('td', null, on(j)), h('td', null, clock(days[j].t.fajr)), h('td', null, clock(days[j].t.maghrib)), h('td', null, hm(v[j])))));
+}
+
+// ---------- اتجاه القبلة ----------
+const WINDS = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
+// اللحظتان في السنة اللتان تتعامد فيهما الشمس على الكعبة: ميلها يساوي خط عرض مكة وقت زوالها هناك
+function overKaaba(y, days) {
+  const K = E.KAABA, at = days.map(({ m, d }) => {
+    let ut = 12 - K.lng / 15, decl = 0;
+    for (let k = 0; k < 3; k++) { const p = E.sun(E.julian(y, m, d) + ut / 24); ut = 12 - K.lng / 15 - p.eqt; decl = p.decl }
+    return { m, d, ut, miss: Math.abs(decl - K.lat) };
+  });
+  return at.filter((a, j) => a.miss < .2 && a.miss <= (at[j - 1] || a).miss && a.miss <= (at[j + 1] || a).miss);
+}
+function drawQibla() {
+  const q = E.qibla(state.lat, state.lng), near = q.distance < 2, { days } = year(), tz = offset(state.y, state.m, state.d);
+  $('qiblaTitle').textContent = `اتجاه القبلة من ${state.place}`;
+  $('qiblaBox').hidden = $('qiblaSunBox').hidden = near;
+  if (near) { $('qiblaSub').textContent = 'هذا المكان عند الكعبة نفسها تقريبًا، فالقبلة هي النظر إليها.'; return }
+  $('qiblaSub').textContent = `${ltr(q.bearing.toFixed(1) + '°')} من الشمال الحقيقي مع عقارب الساعة، أي نحو ${WINDS[Math.round(q.bearing / 45) % 8]}. المسافة إلى الكعبة ${Math.round(q.distance).toLocaleString('en-US')} كم.`;
+
+  const c = 120, r = 92, svg = s('svg', { viewBox: '0 0 240 240', 'aria-hidden': 'true' });
+  svg.append(s('circle', { class: 'ring', cx: c, cy: c, r }));
+  for (let a = 0; a < 360; a += 15) {
+    const len = a % 90 ? (a % 45 ? 5 : 9) : 13, rad = a * Math.PI / 180;
+    svg.append(s('line', { class: 'tick', x1: c + (r - len) * Math.sin(rad), y1: c - (r - len) * Math.cos(rad), x2: c + r * Math.sin(rad), y2: c - r * Math.cos(rad) }));
+  }
+  for (const [word, px, py] of [['شمال', c, 18], ['جنوب', c, 234], ['شرق', 224, c + 5], ['غرب', 16, c + 5]]) svg.append(s('text', { x: px, y: py, 'text-anchor': 'middle' }, word));
+  const arrow = s('g', { transform: `rotate(${q.bearing.toFixed(2)} ${c} ${c})` });
+  arrow.append(s('line', { class: 'arrow', x1: c, y1: c, x2: c, y2: c - r + 24 }), s('path', { d: `M${c - 9} ${c - r + 28}L${c} ${c - r + 10}L${c + 9} ${c - r + 28}Z`, fill: 'var(--bar)' }),
+    s('rect', { x: c - 7, y: c - r - 6, width: 14, height: 14, rx: 2, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }));
+  svg.append(arrow, s('circle', { cx: c, cy: c, r: 5, fill: 'var(--bar)' }));
+  $('compass').replaceChildren(svg);
+  $('compass').setAttribute('aria-label', `بوصلة: سهم القبلة عند ${q.bearing.toFixed(1)} درجة من الشمال، والمربع عند رأس السهم هو الكعبة.`);
+
+  const li = (words, code) => h('li', null, words, code ? h('code', null, code) : null), K = E.KAABA;
+  $('qiblaSteps').replaceChildren(
+    li('إحداثيات المكان، ثم إحداثيات الكعبة وعلامتها K.', `φ = ${deg(state.lat, 4)}    L = ${deg(state.lng, 4)}    φK = ${deg(K.lat, 4)}    LK = ${deg(K.lng, 4)}`),
+    li('فرق خطي الطول بين الكعبة والمكان.', `ΔL = LK − L = ${deg(q.dLng, 4)}`),
+    li('أقصر طريق على سطح الكرة قوس من دائرة عظمى، وزاوية بدايته من الشمال هي اتجاه القبلة.',
+      `tan q = sin ΔL / (cos φ · tan φK − sin φ · cos ΔL) = ${signed(q.top)} / ${signed(q.bottom)}\nq = ${q.bearing.toFixed(2)}°`),
+    li('البوصلة تشير إلى الشمال المغناطيسي، وهو يبعد عن الشمال الحقيقي بضع درجات تختلف من مكان لآخر، فتُصحَّح قراءتها بمقدار الانحراف المغناطيسي للمكان.'));
+
+  // بالشمس: لحظات اليوم المختار، ثم يوما التعامد على الكعبة
+  const o = { y: state.y, m: state.m, d: state.d, lat: state.lat, lng: state.lng, tz }, t = at(state.y, state.m, state.d, tz), items = [];
+  if (isFinite(t.sunrise.time) && isFinite(t.maghrib.time)) {
+    for (const a of E.alignments(o, q.bearing, t.sunrise.time + .25, t.maghrib.time - .25)) {
+      items.push(h('li', null, `يوم ${dayName(state.m, state.d)} الساعة ${clock(a.time)}: ` + (a.shadow
+        ? 'الشمس في عكس اتجاه القبلة تمامًا، فظل أي عمود قائم يشير إلى القبلة.' : 'الشمس في اتجاه القبلة تمامًا، فمن استقبلها استقبل القبلة.')));
+    }
+  }
+  if (!items.length) items.push(h('li', null, `يوم ${dayName(state.m, state.d)} لا تمر الشمس باتجاه القبلة ولا بعكسه وهي مرتفعة فوق الأفق هنا. جرّب يومًا آخر.`));
+  for (const k of overKaaba(state.y, days)) {
+    const here = new Date(Date.UTC(state.y, k.m - 1, k.d) + (k.ut + offset(state.y, k.m, k.d)) * 36e5);
+    const p = { y: here.getUTCFullYear(), m: here.getUTCMonth() + 1, d: here.getUTCDate(), lat: state.lat, lng: state.lng, tz: offset(state.y, k.m, k.d) };
+    const hours = here.getUTCHours() + here.getUTCMinutes() / 60 + here.getUTCSeconds() / 3600, up = E.sunAt(p, hours).alt;
+    items.push(h('li', null, `يوم ${dayName(p.m, p.d)} الساعة ${clock(hours)} بتوقيت ${state.place}: تتعامد الشمس على الكعبة، `
+      + (up > 3 ? 'فاتجاه الشمس من أي مكان يراها هو اتجاه القبلة، وظل العمود القائم يشير إلى عكسها.' : 'لكنها تكون تحت الأفق هنا فلا يُستفاد منها.')));
+  }
+  $('qiblaSun').replaceChildren(...items);
+}
+
 // ---------- بقية الصفحة ----------
 function drawCards(today, yesterday) {
   $('dayTitle').textContent = `مواقيت ${dayName(state.m, state.d)} ${state.y} في ${state.place}`;
@@ -857,7 +1064,7 @@ function render() {
   $('dstBox').hidden = E.zoneOffset(state.zone, state.y, 1, 1) === E.zoneOffset(state.zone, state.y, 7, 1);
   $('placeNote').textContent = `خط العرض ${ltr(deg(state.lat))}، خط الطول ${ltr(deg(state.lng))}، التوقيت ${ltr((tz >= 0 ? '+' : '−') + Math.abs(tz))} عن غرينتش${summer && state.dst ? ' (توقيت صيفي)' : ''}.`;
 
-  drawCards(today, yesterday); drawSteps(today, tz); drawYear(); drawAll(); drawMonth(); drawRef(); saveHash();
+  drawCards(today, yesterday); drawSteps(today, tz); drawYear(); drawAll(); drawMonth(); drawRef(); drawFast(); drawQibla(); saveHash();
 }
 
 // ---------- عناصر الاختيار ----------
@@ -954,7 +1161,7 @@ $('yearChart').onkeydown = e => {
   e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1); $('yearChart').focus();
 };
 let width = 0;
-new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawAll(); drawRef() } }).observe($('yearChart'));
+new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawAll(); drawRef(); drawFast() } }).observe($('yearChart'));
 render();
 })();
 </script>

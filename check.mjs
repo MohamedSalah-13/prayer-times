@@ -68,5 +68,27 @@ check(E.zoneOffset('Asia/Riyadh', 2026, 7, 15) === 3, 'Riyadh offset');
 check(E.zoneOffset('Asia/Kolkata', 2026, 7, 15) === 5.5, 'Delhi offset');
 check(E.zoneOffset('Australia/Sydney', 2026, 1, 15) === 11 && E.zoneOffset('Australia/Sydney', 2026, 7, 15) === 10, 'Sydney offsets');
 
+// 6. Qibla against the directions published by api.aladhan.com, and a distance that can be worked out by hand
+for (const [name, lat, lng, want] of [['Cairo', 30.0444, 31.2357, 136.137], ['London', 51.5074, -0.1278, 118.987], ['New York', 40.7128, -74.006, 58.482],
+  ['Jakarta', -6.2088, 106.8456, 295.152], ['Istanbul', 41.0082, 28.9784, 151.621], ['Sydney', -33.8688, 151.2093, 277.5], ['Riyadh', 24.7136, 46.6753, 243.798]]) {
+  check(Math.abs(E.qibla(lat, lng).bearing - want) < 0.02, `qibla from ${name}: expected ${want}, got ${E.qibla(lat, lng).bearing}`);
+}
+const south = E.qibla(E.KAABA.lat - 1, E.KAABA.lng);
+check(Math.abs(south.bearing) < 1e-6 && Math.abs(south.distance - 111.195) < 0.01, 'one degree south of the Kaaba is 111.195 km due north');
+
+// 7. Where the sun stands: due south at noon north of the tropics, on the horizon at sunrise, and on the qibla line when said so
+{
+  const o = { y: 2026, m: 12, d: 18, lat: 30.0444, lng: 31.2357, tz: 2, fajr: 19.5, isha: 17.5 }, r = E.compute(o), q = E.qibla(o.lat, o.lng).bearing;
+  check(Math.abs(E.sunAt(o, r.dhuhr.time).az - 180) < 0.01, 'sun is due south at Cairo noon');
+  check(Math.abs(E.sunAt(o, r.sunrise.time).alt + 0.833) < 0.002, 'sunAt agrees with sunrise');
+  check(E.sunAt(o, r.sunrise.time + 1).az < 180 && E.sunAt(o, r.maghrib.time - 1).az > 180, 'sun is east in the morning and west in the afternoon');
+  const found = E.alignments(o, q, r.sunrise.time, r.maghrib.time);
+  check(found.length > 0, 'the sun crosses the qibla line or its opposite in Cairo in December');
+  for (const a of found) {
+    const off = ((E.sunAt(o, a.time).az - q - (a.shadow ? 180 : 0)) % 360 + 540) % 360 - 180;
+    check(Math.abs(off) < 0.01, `sun is ${off} degrees off the qibla line at ${a.time}`);
+  }
+}
+
 if (failed) { console.error(`${failed} prayer-time checks failed`); process.exit(1) }
 console.log('prayer times match their references and their own definitions');

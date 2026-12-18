@@ -14,6 +14,8 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 - **The shape of the day** across the year: all six times together, with daylight shaded.
 - **The table of the month**.
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
+- **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
+- **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
 - A section that explains the astronomy and lists the calculation methods.
 
 ## Choosing a place
@@ -28,7 +30,7 @@ Everything else runs in the browser with no connection and no server.
 
 Open `index.html` in a browser. There is nothing to build or install.
 
-To check the calculation engine against published timetables and against its own definitions:
+To check the calculation engine (prayer times, qibla, the sun's direction) against published values and against its own definitions:
 
 ```
 node check.mjs
@@ -39,6 +41,8 @@ node check.mjs
 - Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
 - At high latitudes in summer the sun never reaches the Fajr and Isha angles. The page says so and leaves a gap; it does not yet apply the estimation rules that timetables use there.
 - The Umm al-Qura method uses 90 minutes after Maghrib for Isha all year, without the 120 minutes used in Ramadan.
+- Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.
+- The qibla is given from true north. A compass reads from magnetic north, which is a few degrees off, differently in each place.
 - Places above 66° of latitude are not supported.
 
 ## License
