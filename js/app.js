@@ -25,6 +25,8 @@
         for (const [i, button] of [...$('cards').children].entries()) button.setAttribute('aria-pressed', PRAYERS[i][0] === k);
         drawSteps(today, offset(state.y, state.m, state.d));
         if (k === 'fajr' || k === 'isha') selectMethodPrayer(k);
+        if (k === 'fajr' || k === 'sunrise') PrayerTwilight.setMorning(true);
+        if (k === 'isha' || k === 'maghrib') PrayerTwilight.setMorning(false);
         drawYear(); drawEffects(); drawRef(true); saveHash();
       },
     }, h('b', null, name), h('span', { class: 't num' }, clock(today[k].time)),
@@ -107,6 +109,10 @@
     drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
     drawSun();
+    if (change !== 'asr') {
+      const { y, m, d, lat, lng } = state;
+      PrayerTwilight.draw({ y, m, d, lat, lng, tz, ...params() }, today);
+    }
     if (dateOnly || change === 'all' || change === 'asr') drawShadow();
     if (change !== 'asr' && change !== 'isha') drawFast(dateOnly);
     if (dateOnly || change === 'all') drawQibla();

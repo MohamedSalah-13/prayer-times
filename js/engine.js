@@ -160,6 +160,39 @@ const PrayerEngine = (() => {
     };
   }
 
+  // حدود الشفق في نصف اليوم الشمسي المختار. لا نطوي الساعات عند منتصف الليل.
+  function twilightWindow(o, times, morning) {
+    const noon = times.dhuhr.time, direction = morning ? -1 : 1;
+    const altitude = t => sunAt(o, t).alt;
+    // قرب القطب قد لا تبلغ الشمس زاوية مطلوبة. نحدّد أدنى ارتفاع قبل البحث عن العبور.
+    const midnight = noon + direction * 12;
+    let a = midnight - .5, b = midnight + .5;
+    for (let i = 0; i < 24; i++) {
+      const third = (b - a) / 3;
+      if (altitude(a + third) < altitude(b - third)) b -= third;
+      else a += third;
+    }
+    const night = (a + b) / 2, low = altitude(night), high = altitude(noon);
+    function crossing(depression) {
+      const target = -depression;
+      if (target < low || target > high) return NaN;
+      let light = noon, dark = night;
+      for (let i = 0; i < 26; i++) {
+        const mid = (light + dark) / 2;
+        if (altitude(mid) > target) light = mid;
+        else dark = mid;
+      }
+      return (light + dark) / 2;
+    }
+    const prayer = times[morning ? 'fajr' : 'isha'];
+    const edge = times[morning ? 'sunrise' : 'maghrib'];
+    const events = [0, 6, 12, 18].map(angle => ({ angle, time: crossing(angle) }));
+    const dayEnd = high > 3 ? crossing(-3) : noon;
+    const nightEnd = low < -22 ? crossing(22) : night;
+    const bounds = [dayEnd, nightEnd, edge.time, prayer.time].filter(Number.isFinite);
+    return { start: Math.min(...bounds), end: Math.max(...bounds), low, events, crossing };
+  }
+
   // اللحظات التي تقع فيها الشمس في اتجاه معين، أو في عكسه فيشير الظل إليه، بين ساعتين من اليوم
   function alignments(o, bearing, from, to) {
     const out = [], off = (az, target) => fix(az - target + 180, 360) - 180;
@@ -178,6 +211,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, twilightTime, zoneOffset, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, twilightTime, twilightWindow, zoneOffset, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

@@ -21,6 +21,7 @@
 <script defer src="js/analysis.js"></script>
 <script defer src="js/comparison.js"></script>
 <script defer src="js/solar.js"></script>
+<script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
 <script defer src="js/qibla.js"></script>
 <script defer src="js/navigation.js"></script>
@@ -48,6 +49,7 @@
       <button type="button" data-section="compare">طرق الحساب</button>
       <button type="button" data-section="cities">المدن</button>
       <button type="button" data-section="sunPath">الشمس</button>
+      <button type="button" data-section="twilight">الشفق</button>
       <button type="button" data-section="shadow">الظل</button>
       <button type="button" data-section="fasting">الصيام</button>
       <button type="button" data-section="qibla">القبلة</button>
@@ -187,6 +189,71 @@
     <div class="chart" id="sunChart" role="img"></div>
     <ul class="keys" id="sunKeys"></ul>
     <ul class="turns" id="sunFacts"></ul>
+  </section>
+
+  <section id="twilight" aria-labelledby="twilightTitle">
+    <div class="twHead">
+      <h2 id="twilightTitle">محاكي الشفق</h2>
+      <div role="group" aria-label="فترة الشفق">
+        <button type="button" id="twMorning">الصباح</button>
+        <button type="button" id="twEvening">المساء</button>
+      </div>
+    </div>
+    <p class="sub" id="twIntro"></p>
+    <div class="twLayout">
+      <div>
+        <div class="twScene">
+          <svg id="twSky" viewBox="0 0 640 364" role="img" aria-label="موضع مركز الشمس بالنسبة للأفق">
+            <defs>
+              <linearGradient id="twAir" x2="0" y2="1">
+                <stop id="twTop" offset="0"/><stop id="twMid" offset=".62"/><stop id="twLow" offset="1"/>
+              </linearGradient>
+              <radialGradient id="twGlow"><stop stop-color="#ffdc8a"/><stop offset="1" stop-color="#ff945e" stop-opacity="0"/></radialGradient>
+              <linearGradient id="twEarth" x2="0" y2="1"><stop stop-color="#20355a"/><stop offset="1" stop-color="#0a132c"/></linearGradient>
+              <clipPath id="twAbove"><rect width="640" height="144"/></clipPath>
+            </defs>
+            <g clip-path="url(#twAbove)">
+              <rect width="640" height="144" fill="url(#twAir)"/>
+              <ellipse id="twLight" cx="488" cy="148" rx="210" ry="99" fill="url(#twGlow)"/>
+              <g id="twStars" fill="#fff"/>
+              <path fill="#243357" opacity=".54" d="M0 98L23 106 73 92 121 116 156 107 215 127 271 116 329 132 382 125 438 140 510 144 575 124 611 111 640 100V144H0Z"/>
+              <path fill="#152342" d="M0 107Q34 111 88 131L175 126 237 137 320 130 430 144H640V113L588 126 548 140 520 144H0Z"/>
+              <path fill="#0c1731" d="M0 128L100 135 195 130 280 141 397 144H0ZM113 135V119H117Q118 106 135 100Q152 106 153 119H157V135ZM134 101V94H136V101ZM166 133V98H164V95H166V84L169 74 172 84V95H174V98H172V133ZM94 134V109H92V106H94V97L97 89 100 97V106H102V109H100V134Z"/>
+            </g>
+            <rect y="144" width="640" height="220" fill="url(#twEarth)"/>
+            <g id="twGuides"></g>
+            <path id="twArc" fill="#e8bd5a" fill-opacity=".18" stroke="#ffe09b" stroke-width="1.5"/>
+            <line id="twRay" x1="44" y1="144" stroke="#ffe09b" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <circle cx="44" cy="144" r="5" fill="#fff"/>
+            <g id="twSun">
+              <circle r="24" fill="#ffbc44" opacity=".14"/>
+              <circle r="16" stroke="#ffdd90" fill="none" stroke-dasharray="2 5" stroke-width="3"/>
+              <circle r="10" fill="#ffcf65" stroke="#fff1c1" stroke-width="2"/>
+            </g>
+          </svg>
+          <div class="twRead"><output id="twClock" for="twTime" class="num"></output><strong id="twAltitude" class="num"></strong></div>
+        </div>
+        <div class="twControl">
+          <button type="button" id="twPrev" aria-label="دقيقة سابقة">−</button>
+          <input type="range" id="twTime" aria-label="وقت المحاكاة" step="1">
+          <button type="button" id="twNext" aria-label="دقيقة تالية">+</button>
+        </div>
+        <p id="twPhase" aria-live="polite"></p>
+        <form id="twTry">
+          <label for="twAngle">جرّب انخفاضًا بين 0° و22°</label>
+          <input id="twAngle" type="number" dir="ltr" min="0" max="22" step="0.1" value="15" inputmode="decimal" required>
+          <button type="submit">اعرض الوقت</button>
+        </form>
+        <p id="twError" role="alert" hidden></p>
+      </div>
+      <div>
+        <div class="twColumns"><span>المرحلة</span><span>الوقت</span><span>الفارق</span></div>
+        <div id="twEvents"></div>
+        <p id="twNote"></p>
+      </div>
+    </div>
+    <p class="sub twHelp">حرّك الساعة أو اختر مرحلة. يقرّب الجدول الوقت لأقرب دقيقة، ويحسب الفارق عن الموعد السابق قبل التقريب. تجربة الزوايا لا تغيّر إعدادات الصلاة.</p>
+    <p class="sub twHelp">يمثّل الخط الذهبي اتجاه مركز الشمس بالنسبة للأفق. موضعها أسفل الخط الأبيض توضيحي، وألوان السماء تقريبية تتأثر بالطقس. يحدث الشروق والغروب عند ارتفاع يقارب <bdi dir="ltr">−0.833°</bdi> لمركز الشمس بسبب الانكسار وحجم القرص.</p>
   </section>
 
   <section id="shadow" aria-labelledby="shadowTitle">

@@ -19,10 +19,17 @@ The navigation bar stays at the top and highlights the current section. On small
 - **Calculation methods side by side**, with a chart of daily Fajr or Isha differences in minutes relative to a reference method throughout the year.
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
+- **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
 - **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
 - A section that explains the astronomy.
+
+## Exploring twilight
+
+Choose **الشفق** in the navigation bar, then morning or evening. Move the time slider, select an event or try a depression angle from 0° to 22° without changing prayer settings. The table shows differences between successive times before rounding. For fixed-interval Isha, the simulator displays the actual solar altitude at the end of the interval.
+
+The [U.S. Naval Observatory definitions](https://aa.usno.navy.mil/faq/RST_defs) place the morning start and evening end of civil, nautical and astronomical twilight at solar depressions of 6°, 12° and 18° respectively. A dash indicates an unavailable event. Sky colors and the disk below the horizon are illustrative. Actual sky brightness depends on atmospheric conditions.
 
 ## Comparing methods
 
@@ -62,6 +69,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
+| `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
 | `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |
 | `js/app.js` | Controls, search and startup |
 
@@ -77,7 +85,7 @@ Run all checks with Node.js from the project directory.
 node check.mjs
 ```
 
-Each suite can also run on its own, for example `node tests/engine.test.mjs`. The files suite checks local assets. The other suites cover the engine, daily changes and comparisons. The workflow in `.github/workflows/tests.yml` runs the checks on pushes and pull requests.
+Each suite can also run on its own, for example `node tests/twilight.test.mjs` for morning and evening twilight. The files suite checks local assets. The other suites cover the engine, daily changes and comparisons. The workflow in `.github/workflows/tests.yml` runs the checks on pushes and pull requests.
 
 The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 15 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
 

@@ -30,7 +30,7 @@ html{scroll-padding-top:66px}
 .navBar,#sectionList{display:flex;align-items:center;justify-content:space-between;gap:2px}
 .navBar{min-height:52px;gap:10px}
 #sectionList{flex:1}
-.navBar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--muted);min-height:42px;padding:4px 7px;font-size:14px;font-weight:600;white-space:nowrap;border-radius:6px}
+.navBar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--muted);min-height:42px;padding:4px 5px;font-size:14px;font-weight:600;white-space:nowrap;border-radius:6px}
 .navBar button:hover{color:var(--ink);background:var(--page)}
 .navBar button[aria-current],#sectionToggle[aria-expanded=true]{color:var(--ink);background:var(--pick)}
 .navBar button[aria-current]{box-shadow:inset 0 -3px var(--bar)}
@@ -149,6 +149,46 @@ tbody tr.on{background:var(--pick);font-weight:600}
 .keys{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;margin:10px 0 0;padding:0;font-size:14px}
 .keys i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:6px}
 .keys span{color:var(--muted)}
+.twHead,.twRead,.twControl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.twHead{margin-bottom:6px}
+.twHead button,.twControl button,#twTry input,#twTry button{min-height:40px;padding:5px 16px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+.twHead button[aria-pressed=true],.twEvent[aria-pressed=true]{border-color:var(--bar);background:var(--pick)}
+.twLayout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(350px,1fr);gap:20px}
+.twScene{position:relative;background:#0b1531;border-radius:10px;overflow:hidden;color:white}
+#twSky{display:block;width:100%}
+.twRead{position:absolute;inset:0 0 auto;padding:10px 16px 26px;background:linear-gradient(#06132bbf,transparent);font-size:clamp(16px,2vw,22px);font-weight:700;line-height:1.45}
+#twAltitude{direction:ltr}
+.twControl{direction:ltr;flex-wrap:nowrap;margin-top:10px}
+.twControl input{flex:1;min-width:0;accent-color:var(--bar);height:32px;cursor:pointer}
+.twControl button{width:42px;padding:0;font-size:22px}
+.twControl button:disabled{opacity:.4;cursor:default}
+.twColumns,.twEvent{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 5em;gap:4px;align-items:center;text-align:start;width:100%;padding:6px 10px}
+.twColumns,.twEvent small,#twNote,.twHelp{color:var(--muted);font-size:14px}
+.twColumns{font-size:15px}
+.twEvent{border:1px solid transparent;border-bottom-color:var(--line);background:var(--surface);font-size:15px;min-height:51px}
+.twEvent:not(:disabled):hover,.twControl button:not(:disabled):hover,.twHead button:hover{border-color:var(--bar)}
+.twEvent[aria-pressed=true]{border-radius:7px;font-weight:600}
+.twEvent:disabled{color:var(--muted);cursor:default}
+.twEvent small{display:block;font-weight:400}
+.twEvent i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;background:var(--c)}
+#twPhase,#twNote,.twHelp{margin:8px 0 0}
+#twTry{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:14px}
+#twTry input{width:76px;padding:4px 9px}
+#twTry button{background:var(--pick);border-color:var(--bar)}
+#twError{margin:6px 0 0;font-size:14px}
+.twHelp{border-top:1px solid var(--line);padding-top:10px}
+.twHelp+.twHelp{border:0;padding:0;margin-top:4px}
+@media(max-width:860px){.twLayout{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:520px){
+  .twColumns,.twEvent{padding:6px 4px;font-size:14px;grid-template-columns:minmax(0,1fr) 4.6em 4.5em}
+  #twTry label{width:100%}
+  #twTry input{flex:1;min-width:0}
+  .twHead h2{width:100%;margin:0}
+  .twHead [role=group]{display:flex;gap:6px;width:100%}
+  .twHead button{flex:1}
+  .twRead{padding:6px 9px 15px;font-size:15px}
+  .twEvent small{font-size:13px}
+}
 .sim{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
 .sim input[type=range]{flex:1 1 220px;min-width:0;height:32px;accent-color:var(--bar)}
 .sim output{font-weight:700;font-size:18px;min-width:5.5em}
