@@ -6,7 +6,7 @@ const PrayerAnalysis = (() => {
   const { $, h, s, dayName, ltr } = PrayerUI;
   const { state } = PrayerState;
   const { year, dayIndex, params } = PrayerCalculations;
-  const { ticks, SECONDS, range, path, text, months, hover, tipRow, pickDay } = PrayerCharts;
+  const { chartWidth, dayMarker, ticks, SECONDS, range, path, text, months, hover, tipRow, pickDay } = PrayerCharts;
 
   // ---------- أسباب تغيّر الموعد عن أمس ----------
   const factors = [['decl', 'ميل الشمس'], ['eqt', 'معادلة الزمن'], ['solar', 'المحصّلة الفلكية']];
@@ -38,17 +38,19 @@ const PrayerAnalysis = (() => {
     return notes.join(' ');
   }
 
-  function drawEffects() {
+  let moveEffects;
+  function drawEffects(dateOnly = false) {
     const { days } = year(), key = state.prayer, n = days.length, i = dayIndex();
     const host = $('effectChart'), selected = days[i].effects[key];
     $('effectTitle').textContent = `لماذا يتغيّر وقت ${NAME[key]} في ${state.place}؟`;
     $('effectDate').textContent = `أثر كل عامل في ${dayName(state.m, state.d)} ${state.y} مقارنة بأمس. الموجب تأخير والسالب تقديم.`;
     $('effectSummary').textContent = explainChange(days[i], key);
     for (const [id] of factors) $(id + 'Value').textContent = effectSeconds(selected?.[id]);
+    if (dateOnly) return moveEffects(i);
 
     const visible = factors.filter(([id]) => $(id + 'Key').getAttribute('aria-pressed') === 'true');
     const series = visible.map(([id]) => ({ id, values: days.map(d => d.effects[key]?.[id] ?? NaN) }));
-    const W = host.clientWidth || 900, L = 12, R = 70, top = 12, ph = 215, H = top + ph + 30;
+    const W = chartWidth(), L = 12, R = 70, top = 12, ph = 215, H = top + ph + 30;
     const [lo, hi] = range([0, ...series.flatMap(line => line.values)], 4);
     const x = j => L + j / (n - 1) * (W - L - R), y = v => top + (hi - v) / (hi - lo) * ph;
     const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
@@ -62,10 +64,7 @@ const PrayerAnalysis = (() => {
       svg.append(s('path', { class: 'ln', d: path(values, x, y, Infinity), stroke: `var(--${id})`,
         'stroke-dasharray': id === 'eqt' ? '6 5' : 'none' }));
     }
-    svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: top + ph }));
-    if (selected) for (const { id } of series) {
-      svg.append(s('circle', { class: 'dot', cx: x(i), cy: y(selected[id]), r: 5, fill: `var(--${id})` }));
-    }
+    moveEffects = dayMarker(svg, x, top, top + ph, j => series.map(({ id, values }) => [y(values[j]), `var(--${id})`]));
     host.replaceChildren(svg);
     host.setAttribute('aria-label', `التغيّر اليومي لوقت ${NAME[key]} بالثواني خلال ${state.y}. ${visible.map(([, label]) => label).join('، ')}.`);
     hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => {

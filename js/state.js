@@ -84,10 +84,11 @@ const PrayerState = (() => {
 
   // يتبع «اليوم» المنطقة الزمنية للمكان، بينما يظل التاريخ المختار يدويًا ثابتًا.
   function selectDate(date) {
+    const { y, m } = state;
     followToday = !date;
     Object.assign(state, date || E.localDate(state.zone));
     $('inputNote').textContent = '';
-    refresh();
+    refresh(y !== state.y ? 'all' : m !== state.m ? 'month' : 'day');
   }
   function placeChanged() {
     state.dst = true;

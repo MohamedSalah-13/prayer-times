@@ -7,7 +7,7 @@ const PrayerSolar = (() => {
   const { $, h, s, ltr, clock, dayName, deg, hm } = PrayerUI;
   const { state } = PrayerState;
   const { params, offset, at } = PrayerCalculations;
-  const { ticks, text, path, hover } = PrayerCharts;
+  const { chartWidth, ticks, text, path, hover } = PrayerCharts;
 
   // ---------- مسار الشمس ومحاكي الظل ----------
   // ساعة المحاكي تعود إلى وقت العصر كلما تغيّر المكان أو اليوم أو المذهب
@@ -22,10 +22,12 @@ const PrayerSolar = (() => {
   const wait = hours => { const m = Math.round(Math.abs(hours) * 60); return m < 60 ? `${m} د` : hm(Math.abs(hours)) };
   // طول ظل شاخص طوله 1 حين تكون الشمس على ارتفاع alt
   const shadowOf = alt => alt > .2 ? 1 / Math.tan(alt * Math.PI / 180) : Infinity;
+  let moveSunMarker;
   function moveSim(hours) {
     const { t } = simDay();
     sim.time = Math.max(t.sunrise.time, Math.min(t.maghrib.time, hours));
-    drawSun(); drawShadow();
+    moveSunMarker(sim.time);
+    drawShadow();
   }
 
   function drawSun() {
@@ -35,7 +37,7 @@ const PrayerSolar = (() => {
     const start = Math.floor(Math.min(0, ...times)), end = Math.ceil(Math.max(24, ...times));
     const n = (end - start) * 12 + 1, hour = j => start + j / 12;
     const v = Array.from({ length: n }, (_, j) => E.sunAt(o, hour(j)).alt);
-    const host = $('sunChart'), W = host.clientWidth || 900, L = 12, R = 56, top = 16, ph = 210, H = top + ph + 30;
+    const host = $('sunChart'), W = chartWidth(), L = 12, R = 56, top = 16, ph = 210, H = top + ph + 30;
     // عمق الليل لا حدث فيه، فيُقطع الرسم تحت أعمق زاوية شفق بقليل
     const deepest = Math.min(...v), floor = -(Math.max(p.fajr || 0, p.isha || 0, 18) + 6), lo = Math.max(deepest, floor) - 3, hi = Math.max(...v) + 6;
     const x = j => L + j / (n - 1) * (W - L - R), xt = hours => x((hours - start) * 12), y = a => top + ph - (a - lo) / (hi - lo) * ph;
@@ -51,7 +53,14 @@ const PrayerSolar = (() => {
       svg.append(s('line', { class: a ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(a), y2: y(a) }), text(W - R + 8, y(a) + 4, a ? ltr(deg(a, 0)) : 'الأفق', 'left'));
     }
     svg.append(s('path', { class: 'ln', d: path(v, x, y, Infinity), stroke: 'var(--bar)', 'clip-path': 'url(#sunClip)' }));
-    if (isFinite(sim.time)) svg.append(s('line', { class: 'ref', x1: xt(sim.time), x2: xt(sim.time), y1: top, y2: top + ph }));
+    const marker = s('line', { class: 'ref', y1: top, y2: top + ph });
+    moveSunMarker = hours => {
+      if (!Number.isFinite(hours)) return;
+      marker.setAttribute('x1', xt(hours));
+      marker.setAttribute('x2', xt(hours));
+    };
+    moveSunMarker(sim.time);
+    if (isFinite(sim.time)) svg.append(marker);
 
     const marks = PRAYERS.map(([k, name]) => ({ k, name, time: t[k].time, alt: isFinite(t[k].time) ? E.sunAt(o, t[k].time).alt : NaN }));
     for (const { k, name, time, alt } of marks) {

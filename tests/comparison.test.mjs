@@ -23,6 +23,8 @@ for (const city of CITIES.filter(c => ['cairo', 'london', 'makkah'].includes(c.i
       }
       for (const key of ['fajr', 'isha']) {
         const time = r[key].time, base = ref[key].time, gap = E.minuteGap(time, base);
+        const single = E.twilightTime(o, key, rule, ref.maghrib.time);
+        check(Object.is(single, time), `${where}: isolated ${key} must match the full calculation`);
         const group = key + methodRule(rule, key);
         if (groups.has(group)) check(Object.is(groups.get(group), time), `${where}: different times grouped for ${key}`);
         groups.set(group, time);

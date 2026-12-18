@@ -70,15 +70,15 @@ const PrayerEngine = (() => {
     return hijriCache.get(key);
   }
 
-  // o: y m d lat lng tz، fajr و isha زاويتان تحت الأفق، ishaMin دقائق بعد المغرب بدل الزاوية، asr 1 أو 2
-  function compute(o) {
+  function daySolver(o) {
     const jd0 = julian(o.y, o.m, o.d) - o.tz / 24, base = 12 + o.tz - o.lng / 15;
+    const sinLat = sin(o.lat), cosLat = cos(o.lat);
     // موقع الشمس يُحسب عند لحظة الصلاة نفسها، فيُعاد الحساب حتى يستقر
-    const solve = (guess, sign, altOf) => {
+    return (guess, sign, altOf) => {
       let t = guess, r;
       for (let i = 0; i < 4; i++) {
         const s = sun(jd0 + t / 24), alt = altOf ? altOf(s.decl) : null;
-        const cosH = altOf ? (sin(alt) - sin(o.lat) * sin(s.decl)) / (cos(o.lat) * cos(s.decl)) : 1;
+        const cosH = altOf ? (sin(alt) - sinLat * sin(s.decl)) / (cosLat * cos(s.decl)) : 1;
         const H = Math.abs(cosH) > 1 ? NaN : acos(cosH);
         r = { decl: s.decl, eqt: s.eqt, noon: base - s.eqt, alt, cosH, H, sign, time: base - s.eqt + sign * H / 15 };
         if (!isFinite(r.time)) break;
@@ -86,18 +86,36 @@ const PrayerEngine = (() => {
       }
       return r;
     };
+  }
+
+  // تبدأ الليلة الهجرية عند المغرب، فتتبع تاريخ نهار الغد.
+  function ishaInterval(date, rule) {
+    return rule.ramadanMin && hijriDate(date.y, date.m, date.d + 1)?.m === 9 ? rule.ramadanMin : rule.ishaMin;
+  }
+  const dawn = (solve, angle) => solve(5, -1, () => -angle);
+  const dusk = (solve, angle) => solve(19, 1, () => -angle);
+
+  // في مقارنة الطرق نحتاج إلى موعد واحد فقط، والغروب محسوب مسبقًا.
+  function twilightTime(o, key, rule, sunset) {
+    if (key === 'fajr') return dawn(daySolver(o), rule.fajr).time;
+    const minutes = ishaInterval(o, rule);
+    return minutes ? sunset + minutes / 60 : dusk(daySolver(o), rule.isha).time;
+  }
+
+  // o: y m d lat lng tz، fajr و isha زاويتان تحت الأفق، ishaMin دقائق بعد المغرب بدل الزاوية، asr 1 أو 2
+  function compute(o) {
+    const solve = daySolver(o);
     const out = {
-      fajr: solve(5, -1, () => -o.fajr),
+      fajr: dawn(solve, o.fajr),
       sunrise: solve(6, -1, () => -0.833),
       dhuhr: solve(12, 0, null),
       asr: solve(15, 1, decl => asrAltitude(o.asr || 1, o.lat, decl)),
       maghrib: solve(18, 1, () => -0.833),
     };
-    // تبدأ الليلة الهجرية عند المغرب، فتتبع تاريخ نهار الغد.
-    const minutes = o.ramadanMin && hijriDate(o.y, o.m, o.d + 1)?.m === 9 ? o.ramadanMin : o.ishaMin;
+    const minutes = ishaInterval(o, o);
     out.isha = minutes
       ? { ...out.maghrib, fixed: minutes, time: out.maghrib.time + minutes / 60 }
-      : solve(19, 1, () => -o.isha);
+      : dusk(solve, o.isha);
     return out;
   }
 
@@ -144,18 +162,22 @@ const PrayerEngine = (() => {
 
   // اللحظات التي تقع فيها الشمس في اتجاه معين، أو في عكسه فيشير الظل إليه، بين ساعتين من اليوم
   function alignments(o, bearing, from, to) {
-    const out = [], off = (t, target) => fix(sunAt(o, t).az - target + 180, 360) - 180;
-    for (const [target, shadow] of [[bearing, false], [bearing + 180, true]]) {
-      for (let t = from; t + 1 / 60 <= to; t += 1 / 60) {
-        const a = off(t, target), b = off(t + 1 / 60, target);
+    const out = [], off = (az, target) => fix(az - target + 180, 360) - 180;
+    const targets = [[bearing, false], [bearing + 180, true]];
+    let az = sunAt(o, from).az;
+    for (let t = from; t + 1 / 60 <= to; t += 1 / 60) {
+      const next = sunAt(o, t + 1 / 60).az;
+      for (const [target, shadow] of targets) {
+        const a = off(az, target), b = off(next, target);
         if (Math.abs(a) < 90 && Math.abs(b) < 90 && a * b <= 0 && a !== b) out.push({ time: t + a / (a - b) / 60, shadow });
       }
+      az = next;
     }
     return out.sort((x, y) => x.time - y.time);
   }
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, twilightTime, zoneOffset, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

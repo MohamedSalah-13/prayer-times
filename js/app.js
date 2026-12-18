@@ -67,7 +67,12 @@
     $('result').textContent = end;
   }
 
-  function drawMonth() {
+  function drawMonth(sameMonth) {
+    if (sameMonth) {
+      const rows = $('month').tBodies[0].rows;
+      for (const row of rows) row.classList.toggle('on', row.sectionRowIndex === state.d - 1);
+      return;
+    }
     const { days } = year(), rows = days.filter(d => d.m === state.m);
     $('monthTitle').textContent = `جدول ${MONTHS[state.m - 1]} ${state.y} في ${state.place}`;
     $('month').tHead.replaceChildren(h('tr', null, h('th', null, 'اليوم'), ...PRAYERS.map(([k, name]) => h('th', null, h('i', { class: 'key', style: `--c:var(--${k})` }), name))));
@@ -86,7 +91,10 @@
     $('place').hidden = state.city !== 'other'; $('angles').hidden = state.method !== 'custom';
     if (document.activeElement !== $('lat')) $('lat').value = state.lat;
     if (document.activeElement !== $('lng')) $('lng').value = state.lng;
-    if (![...$('zone').options].some(o => o.value === state.zone)) $('zone').append(h('option', { value: state.zone, dir: 'ltr' }, state.zone));
+    if (!zoneNames.has(state.zone)) {
+      zoneNames.add(state.zone);
+      $('zone').append(h('option', { value: state.zone, dir: 'ltr' }, state.zone));
+    }
     $('zone').value = state.zone; $('fajrAngle').value = state.fajr; $('ishaAngle').value = state.isha;
     $('placeNote').textContent = `خط العرض ${ltr(deg(state.lat))}، خط الطول ${ltr(deg(state.lng))}، التوقيت ${ltr((tz >= 0 ? '+' : '−') + Math.abs(tz))} عن غرينتش.`;
     if (state.method === 'makkah') {
@@ -94,10 +102,14 @@
       if (!E.hasHijri) $('placeNote').textContent += ' تقويم أم القرى غير متاح في هذا المتصفح، فتعذّر تحديد ليالي رمضان.';
     }
 
-    drawCards(today); drawSteps(today, tz); drawYear(); drawEffects(); drawAll(); drawMonth(); drawMethods(); drawRef(); drawSun();
-    if (change === 'all' || change === 'asr') drawShadow();
-    if (change !== 'asr' && change !== 'isha') drawFast();
-    if (change === 'all') drawQibla();
+    const dateOnly = change === 'day' || change === 'month';
+    drawCards(today); drawSteps(today, tz);
+    drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
+    drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
+    drawSun();
+    if (dateOnly || change === 'all' || change === 'asr') drawShadow();
+    if (change !== 'asr' && change !== 'isha') drawFast(dateOnly);
+    if (dateOnly || change === 'all') drawQibla();
     saveHash();
   }
 
@@ -115,11 +127,12 @@
   const angle = m => m.ishaMin ? `الفجر ${m.fajr}° والعشاء ${interval(m)}` : `الفجر ${m.fajr}° والعشاء ${m.isha}°`;
   $('method').append(...Object.entries(METHODS).map(([id, m]) => h('option', { value: id }, `${m.name}: ${angle(m)}`)), h('option', { value: 'custom' }, 'زوايا أكتبها بنفسي…'));
   $('methodBase').append(h('option', { value: '' }, 'طريقة الصفحة'), ...Object.entries(METHODS).map(([id, method]) => h('option', { value: id }, method.name)));
-  $('methodBase').onchange = drawMethods;
+  $('methodBase').onchange = () => drawMethods();
   $('compareFajr').onclick = () => selectMethodPrayer('fajr');
   $('compareIsha').onclick = () => selectMethodPrayer('isha');
   const zones = (() => { try { return Intl.supportedValuesOf('timeZone') } catch { return [] } })();
-  $('zone').append(...[...new Set([myZone, 'UTC', ...CITIES.map(c => c.zone), ...zones])].map(z => h('option', { value: z, dir: 'ltr' }, z)));
+  const zoneNames = new Set([myZone, 'UTC', ...CITIES.map(c => c.zone), ...zones]);
+  $('zone').append(...[...zoneNames].map(z => h('option', { value: z, dir: 'ltr' }, z)));
 
   $('city').onchange = e => {
     if (!useCity(e.target.value)) Object.assign(state, { city: 'other', place: 'المكان المختار', found: false, cc: '' });
@@ -244,7 +257,8 @@
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
   };
-  let width = $('yearChart').clientWidth;
-  new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(); drawSun(); drawShadow(); drawFast() } }).observe($('yearChart'));
+  PrayerCharts.observeWidth(() => {
+    drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawShadow(); drawFast();
+  });
   render();
 })();

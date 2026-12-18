@@ -8,6 +8,8 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 
 ## What the page shows
 
+The navigation bar stays at the top and highlights the current section. On smaller screens, open **الأقسام** to choose a section or use **المكان والتاريخ** to return to the settings. Escape closes the menu. Navigation preserves the selections in the page URL.
+
 - **The times of the day** for the chosen place and date, and under each one how many seconds it moved since the day before.
 - **The calculation, step by step**, with the real numbers of that day: the sun's declination, the equation of time, solar noon, the hour angle and the result.
 - **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded.
@@ -60,9 +62,12 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
+| `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |
 | `js/app.js` | Controls, search and startup |
 
 The browser runs the local classic scripts in the order listed in `index.html` using `defer`. Keep `app.js` last so the features it uses are ready at startup.
+
+Changing the day within a year moves the annual chart markers without rebuilding the curves. Method comparisons calculate Fajr and Isha on demand and reuse matching angles and intervals. City averages only need the selected month's dates.
 
 ## Tests
 

@@ -38,7 +38,29 @@ const PrayerCalculations = (() => {
     yearKey = key;
     return yearData = { days, std, changes: days.some(day => day.tz !== std) };
   }
-  // مواقيت سنة لمكان وطريقة محدّدين. تتشارك المقارنتان النتائج عند تطابق المعطيات.
+  // لكل زاوية أو فاصل سلسلة واحدة. نحسب اليوم المطلوب فقط عند قراءة قيمة جديدة.
+  const twilight = new Map();
+  function methodTime(rule, key) {
+    const { days } = year();
+    const { y, lat, lng, zone } = state;
+    const angle = key === 'fajr' ? rule.fajr : rule.isha;
+    const interval = key === 'isha' && rule.ishaMin ? [rule.ishaMin, rule.ramadanMin || 0].join('/') : '';
+    const id = [y, lat, lng, zone, key, angle, interval].join('|');
+    if (!twilight.has(id)) {
+      if (twilight.size >= 64) twilight.clear();
+      twilight.set(id, []);
+    }
+    const times = twilight.get(id);
+    return i => {
+      if (times[i] === undefined) {
+        const { m, d, tz, t } = days[i];
+        times[i] = E.twilightTime({ y, m, d, tz, lat, lng }, key, rule, t.maghrib);
+      }
+      return times[i];
+    };
+  }
+
+  // لا يحتاج جدول المدن إلا إلى أيام الشهر، بينما يحتاج منحنى العاصمة إلى السنة كاملة.
   const offsets = new Map(), others = new Map();
   function offsetOf(zone, y, m, d) {
     const key = [zone, y, m, d].join('|');
@@ -46,19 +68,20 @@ const PrayerCalculations = (() => {
     if (!offsets.has(key)) offsets.set(key, E.zoneOffset(zone, y, m, d));
     return offsets.get(key);
   }
-  function seriesOf(p, q = params()) {
+  function seriesOf(p, indices) {
+    const q = params(), { days } = year();
     const key = [state.y, p.lat, p.lng, p.zone, q.fajr, q.isha, q.ishaMin, q.ramadanMin, state.asr].join('|');
-    if (others.has(key)) return others.get(key);
-    if (others.size > 90) others.clear();
-    const out = [];
-    for (let i = 0; ; i++) {
-      const date = new Date(Date.UTC(state.y, 0, 1 + i));
-      if (date.getUTCFullYear() !== state.y) break;
-      const m = date.getUTCMonth() + 1, d = date.getUTCDate();
-      const r = E.compute({ y: state.y, m, d, lat: p.lat, lng: p.lng, tz: offsetOf(p.zone, state.y, m, d), asr: state.asr, ...q });
-      out.push(Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time])));
+    if (!others.has(key)) {
+      if (others.size >= 90) others.clear();
+      others.set(key, []);
     }
-    others.set(key, out);
+    const out = others.get(key);
+    for (const i of indices || days.keys()) {
+      if (out[i]) continue;
+      const { m, d } = days[i];
+      const r = E.compute({ y: state.y, m, d, lat: p.lat, lng: p.lng, tz: offsetOf(p.zone, state.y, m, d), asr: state.asr, ...q });
+      out[i] = Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time]));
+    }
     return out;
   }
   // مدينة المقارنة: ما اختاره المستخدم، وإلا عاصمة بلد المكان، وإلا أقرب عاصمة في القائمة
@@ -83,5 +106,5 @@ const PrayerCalculations = (() => {
     return out;
   }
 
-  return { params, offset, at, year, offsetOf, seriesOf, refCity, dayIndex, turningPoints };
+  return { params, offset, at, year, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
 })();

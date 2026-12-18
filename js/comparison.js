@@ -6,8 +6,8 @@ const PrayerComparison = (() => {
   const { PRAYERS, NAME, MONTHS, CITIES, METHODS, methodRule } = PrayerCatalog;
   const { $, h, s, ltr, clock, seconds, dayName } = PrayerUI;
   const { state, useCity, placeChanged } = PrayerState;
-  const { params, year, seriesOf, refCity, dayIndex, offsetOf } = PrayerCalculations;
-  const { ticks, range, path, area, text, months, hover, tipRow, pickDay } = PrayerCharts;
+  const { params, year, seriesOf, methodTime, refCity, dayIndex, offsetOf } = PrayerCalculations;
+  const { chartWidth, dayMarker, ticks, range, path, area, text, months, hover, tipRow, pickDay } = PrayerCharts;
 
   // ---------- المقارنة بالدقائق ----------
   const MINUTES = [.5, 1, 2, 5, 10, 15, 30, 60, 120, 240];
@@ -22,21 +22,24 @@ const PrayerComparison = (() => {
     drawMethods();
   }
 
-  function drawMethods() {
+  let updateMethodDay;
+  function drawMethods(dateOnly = false) {
+    if (dateOnly) return updateMethodDay(dayIndex());
     const { days } = year(), i = dayIndex(), key = methodPrayer;
     const ids = Object.keys(METHODS);
     if (state.method === 'custom') ids.push('custom');
     const baseId = $('methodBase').value || state.method;
     const rows = ids.map(id => {
       const method = params(id);
-      const times = id === state.method ? days.map(day => day.t) : seriesOf(state, method);
+      const time = k => id === state.method ? j => days[j].t[k] : methodTime(method, k);
+      const times = { fajr: time('fajr'), isha: time('isha') };
       return { id, method, times, rule: methodRule(method, key) };
     });
     const base = rows.find(row => row.id === baseId);
     const groups = new Map();
     for (const row of rows) {
       if (!groups.has(row.rule)) {
-        const gaps = row.times.map((t, j) => E.minuteGap(t[key], base.times[j][key]));
+        const gaps = days.map((_, j) => E.minuteGap(row.times[key](j), base.times[key](j)));
         groups.set(row.rule, { rule: row.rule, color: 'm' + groups.size, gaps, names: [] });
       }
       groups.get(row.rule).names.push(row.method.name);
@@ -56,13 +59,21 @@ const PrayerComparison = (() => {
     }, color ? h('i', { style: `--c:var(--${color})` }) : null, rule || 'الكل')));
     if (restore !== null) [...legend.children].find(b => b.value === restore)?.focus({ preventScroll: true });
     const visible = isolatedRule ? [groups.get(isolatedRule)] : keys;
-    drawMethodChart(days, visible, i);
+    const move = drawMethodChart(days, visible);
+    updateMethodDay = j => {
+      move(j);
+      drawMethodTable(days, rows, base, groups, j);
+    };
+    drawMethodTable(days, rows, base, groups, i);
+  }
 
+  function drawMethodTable(days, rows, base, groups, i) {
+    const key = methodPrayer;
     $('methodDay').textContent = `مواقيت ${dayName(state.m, state.d)} ${state.y} · المرجع ${base.method.name}`;
     const note = ['الفروق بالدقائق قبل تقريب المواقيت. تعني الشرطة أن الموعد أو المقارنة غير متاح.'];
-    if (!Number.isFinite(base.times[i][key])) note.push(`لا يتحقق وقت ${NAME[key]} للمرجع اليوم، فينقطع الرسم.`);
+    if (!Number.isFinite(base.times[key](i))) note.push(`لا يتحقق وقت ${NAME[key]} للمرجع اليوم، فينقطع الرسم.`);
     if (isolatedRule) {
-      const line = visible[0], known = line.gaps.filter(Number.isFinite);
+      const line = groups.get(isolatedRule), known = line.gaps.filter(Number.isFinite);
       note.push('الخط المختار يمثّل ' + line.names.join('، ') + '.');
       if (known.length) {
         const min = gapLabel(Math.min(...known)), max = gapLabel(Math.max(...known));
@@ -74,9 +85,9 @@ const PrayerComparison = (() => {
     $('methodNote').textContent = note.join(' ');
     const table = $('methods');
     table.tBodies[0].replaceChildren(...rows.map(({ id, method, times, rule }) => {
-      const ref = id === baseId, color = groups.get(rule).color;
+      const ref = id === base.id, color = groups.get(rule).color;
       const cell = k => {
-        const value = times[i][k], diff = E.minuteGap(value, base.times[i][k]);
+        const value = times[k](i), diff = E.minuteGap(value, base.times[k](i));
         return h('td', null, h('strong', null, clock(value)), ref ? null : gapLabel(diff),
           h('small', null, k === key ? h('i', { style: `--c:var(--${color})` }) : null, methodRule(method, k)));
       };
@@ -87,8 +98,8 @@ const PrayerComparison = (() => {
     table.tFoot.replaceChildren(h('tr', null, h('td', { colSpan: 3 }, 'تتفق الطرق عند تثبيت مذهب العصر على هذه المواقيت. ' + common.join(' · '))));
   }
 
-  function drawMethodChart(days, lines, i) {
-    const host = $('methodChart'), n = days.length, W = host.clientWidth || 900;
+  function drawMethodChart(days, lines) {
+    const host = $('methodChart'), n = days.length, W = chartWidth();
     const L = 12, R = 66, top = 12, ph = 230, H = top + ph + 30;
     const [lo, hi] = range([0, ...lines.flatMap(line => line.gaps)], 2);
     const x = j => L + j / (n - 1) * (W - L - R), y = v => top + (hi - v) / (hi - lo) * ph;
@@ -98,29 +109,34 @@ const PrayerComparison = (() => {
       svg.append(s('line', { class: v ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }),
         text(W - R + 8, y(v) + 4, plus(v) + ' د', 'left'));
     }
-    svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: top + ph }));
     for (const { gaps, color } of lines) {
       svg.append(s('path', { class: 'ln', d: path(gaps, x, y, Infinity), stroke: `var(--${color})` }));
-      if (Number.isFinite(gaps[i])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: y(gaps[i]), r: 4, fill: `var(--${color})` }));
     }
+    const move = dayMarker(svg, x, top, top + ph, i => lines.map(line => [y(line.gaps[i]), `var(--${line.color})`]), 4);
     host.replaceChildren(svg);
     host.setAttribute('aria-label', $('methodChartTitle').textContent + '. ' + lines.map(line => line.rule).join('، '));
     hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
       h('b', null, dayName(days[j].m, days[j].d)),
       ...lines.map(line => tipRow(line.color, line.rule, gapLabel(line.gaps[j]))),
     ], j => pickDay(days, j));
+    return move;
   }
 
   // ---------- الفرق عن العاصمة ----------
-  function drawRef(prayerOnly = false) {
-    const ref = refCity(), { days } = year(), base = seriesOf(ref), n = days.length, i = dayIndex(), key = state.prayer;
+  function drawRef(skipPoster = false) {
+    const ref = refCity(), { days } = year(), n = days.length, i = dayIndex(), key = state.prayer;
     const same = Math.abs(ref.lat - state.lat) < .005 && Math.abs(ref.lng - state.lng) < .005;
+    if (same && skipPoster) return;
     const month = days.map((d, j) => d.m === state.m ? j : -1).filter(j => j >= 0);
+    const mine = days.map(d => d.t), base = ref.id === state.city ? mine : seriesOf(ref, same ? month : undefined);
     // الفرق بالدقائق لكل يوم: موجب يعني بعد مدينة المقارنة
     const gap = (series, k) => series.map((t, j) => (t[k] - base[j][k]) * 60);
     const whole = v => Math.round(v) || 0;
-    const mean = (v, where) => { const a = where.map(j => v[j]).filter(isFinite); return a.length ? whole(a.reduce((x, y) => x + y, 0) / a.length) : NaN };
-    const mine = days.map(d => d.t), head = first => h('tr', null, h('th', null, first), ...PRAYERS.map(([k, name]) => h('th', null, h('i', { class: 'key', style: `--c:var(--${k})` }), name)));
+    const monthMean = (series, k) => {
+      const a = month.map(j => E.minuteGap(series[j][k], base[j][k])).filter(Number.isFinite);
+      return a.length ? whole(a.reduce((x, y) => x + y, 0) / a.length) : NaN;
+    };
+    const head = first => h('tr', null, h('th', null, first), ...PRAYERS.map(([k, name]) => h('th', null, h('i', { class: 'key', style: `--c:var(--${k})` }), name)));
 
     $('ref').value = state.ref;
     $('refTitle').textContent = `الفرق عن ${ref.name} بالدقائق`;
@@ -134,11 +150,11 @@ const PrayerComparison = (() => {
       $('diff').tHead.replaceChildren(head(''));
       $('diff').tBodies[0].replaceChildren(
         h('tr', { class: 'on' }, h('td', null, dayName(state.m, state.d)), ...PRAYERS.map(([k]) => h('td', null, plus(Math.round(days[i].t[k] * 60) - Math.round(base[i][k] * 60))))),
-        h('tr', null, h('td', null, `متوسط ${MONTHS[state.m - 1]}`), ...PRAYERS.map(([k]) => h('td', null, plus(mean(all[k], month))))),
+        h('tr', null, h('td', null, `متوسط ${MONTHS[state.m - 1]}`), ...PRAYERS.map(([k]) => h('td', null, plus(monthMean(mine, k))))),
         h('tr', null, h('td', null, `المدى في ${state.y}`), ...PRAYERS.map(([k]) => h('td', null, span(all[k])))));
 
       // منحنى الفرق للصلاة المختارة على مدار السنة
-      const host = $('gapChart'), v = all[key], W = host.clientWidth || 900, L = 12, R = 76, top = 12, ph = 150, H = top + ph + 30;
+      const host = $('gapChart'), v = all[key], W = chartWidth(), L = 12, R = 76, top = 12, ph = 150, H = top + ph + 30;
       const x = j => L + j / (n - 1) * (W - L - R);
       let [lo, hi] = range(v, 2); lo = Math.min(lo, 0); hi = Math.max(hi, 0);
       const y = m => top + ph - (m - lo) / (hi - lo) * ph, color = `var(--${key})`;
@@ -161,7 +177,7 @@ const PrayerComparison = (() => {
         : '') + 'بقية الأوقات يدخل فيها خط العرض، فيتغير فرقها مع الفصول. لذلك الرقم الواحد المكتوب في الجداول المعلّقة تقريب يصح لشهره، لا للسنة كلها.';
     }
 
-    if (prayerOnly) return;
+    if (skipPoster) return;
     // جدول المدن كما في الجداول المعلّقة: متوسط الشهر لكل مدينة من البلد نفسه
     const extra = state.city === 'other' && state.cc && state.cc === ref.cc && !same ? [{ id: '', name: state.place, lat: state.lat, lng: state.lng, zone: state.zone }] : [];
     const rows = [...extra, ...CITIES.filter(c => c.cc === ref.cc && c.id !== ref.id)];
@@ -171,9 +187,9 @@ const PrayerComparison = (() => {
     $('posterSub').textContent = `كما في الجداول المعلّقة: تؤخذ مواقيت ${ref.name} ويُضاف الرقم أو يُطرح. الرقم متوسط الشهر مقرّبًا لأقرب دقيقة، وقد يختلف دقيقة في بعض أيامه. اضغط أي مدينة لاختيارها.`;
     $('poster').tHead.replaceChildren(head('المدينة'));
     $('poster').tBodies[0].replaceChildren(...rows.map(c => {
-      const series = c.id ? seriesOf(c) : mine, chosen = c.id ? c.id === state.city : true;
+      const chosen = !c.id || c.id === state.city, series = chosen ? mine : seriesOf(c, month);
       return h('tr', { class: chosen ? 'on' : '', onclick: () => { if (c.id) { useCity(c.id); placeChanged() } } },
-        h('td', null, c.name), ...PRAYERS.map(([k]) => h('td', null, plus(mean(gap(series, k), month)))));
+        h('td', null, c.name), ...PRAYERS.map(([k]) => h('td', null, plus(monthMean(series, k)))));
     }));
   }
 

@@ -8,6 +8,31 @@ const PrayerCharts = (() => {
   const { year, dayIndex, params, turningPoints } = PrayerCalculations;
 
   // ---------- الرسم ----------
+  // تشترك الرسوم بعرض القسم. نقيسه عند تغيّر العرض فقط، قبل رسم الأقسام.
+  let width = $('yearChart').clientWidth || 900;
+  const chartWidth = () => width;
+  function observeWidth(redraw) {
+    new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      if (!next || next === width) return;
+      width = next;
+      redraw();
+    }).observe($('yearChart'));
+  }
+
+  // نحرك مؤشر اليوم ونقاطه وحدها ما دام المنحنى السنوي نفسه صالحًا.
+  function dayMarker(svg, x, top, bottom, dots, radius = 5) {
+    const group = s('g');
+    svg.append(group);
+    function move(i) {
+      group.replaceChildren(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: bottom }));
+      for (const [cy, fill] of dots(i)) {
+        if (Number.isFinite(cy)) group.append(s('circle', { class: 'dot', cx: x(i), cy, r: radius, fill }));
+      }
+    }
+    move(dayIndex());
+    return move;
+  }
   function ticks(min, max, steps, most) {
     const step = steps.find(x => (max - min) / x <= most) || steps[steps.length - 1], out = [];
     for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(6));
@@ -59,8 +84,11 @@ const PrayerCharts = (() => {
     const cross = s('line', { class: 'cross', y1: g.top, y2: g.bottom, visibility: 'hidden' }), tip = h('div', { class: 'tip', hidden: true });
     svg.append(cross); host.append(tip);
     const index = e => Math.max(0, Math.min(g.n - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - g.L) / (g.W - g.L - g.R) * (g.n - 1))));
+    let last = -1;
     svg.addEventListener('pointermove', e => {
       const i = index(e), px = g.x(i);
+      if (i === last && !tip.hidden) return;
+      last = i;
       cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
       tip.replaceChildren(...build(i)); tip.hidden = false;
       const w = tip.offsetWidth;
@@ -68,14 +96,23 @@ const PrayerCharts = (() => {
       tip.style.top = g.top + 'px';
     });
     svg.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); tip.hidden = true });
-    svg.addEventListener('click', e => pick(index(e)));
+    svg.addEventListener('click', e => {
+      cross.setAttribute('visibility', 'hidden');
+      tip.hidden = true;
+      pick(index(e));
+    });
   }
   const tipRow = (key, label, value) => h('div', { style: `--c:var(--${key})` }, h('i'), h('strong', { class: 'num' }, value), h('span', null, label));
   const pickDay = (days, i) => selectDate({ y: state.y, m: days[i].m, d: days[i].d });
 
-  function drawYear() {
+  let moveYear, moveAll;
+  function drawYear(dateOnly = false) {
     const host = $('yearChart'), { days, std, changes } = year(), key = state.prayer, n = days.length;
-    const W = host.clientWidth || 900, L = 12, R = 76, A = { top: 30, h: 250 }, H = A.top + A.h + 30;
+    $('yearSub').textContent = `الخط المتقطع هو ${dayName(state.m, state.d)}، والأعمدة المظللة هي الأيام التي لا يبعد فيها الوقت عن القمة أو القاع أكثر من دقيقة واحدة. الأسهم ← → على الرسم تنقل اليوم.`;
+    if (key === 'isha' && params().ramadanMin) $('yearSub').textContent += ' يتغير الفاصل بعد المغرب نصف ساعة عند بداية ليالي رمضان ونهايتها.';
+    if (changes && !state.dst) $('yearSub').textContent += ' الرسم وحده بتوقيت ثابت طوال السنة، وتبقى المواقيت والجداول بتوقيت المكان الفعلي.';
+    if (dateOnly) return moveYear(dayIndex());
+    const W = chartWidth(), L = 12, R = 76, A = { top: 30, h: 250 }, H = A.top + A.h + 30;
     const flat = days.map(d => d.t[key] - (d.tz - std));
     const shown = state.dst ? days.map(d => d.t[key]) : flat;
     $('dstBox').hidden = !changes;
@@ -104,9 +141,7 @@ const PrayerCharts = (() => {
       svg.append(text(px < L + 130 ? Math.max(px - 6, L) : px > W - R - 130 ? px + 6 : px, up ? Math.max(py - 12, 14) : Math.min(py + 22, A.top + A.h - 4),
         `${up ? 'قمة' : 'قاع'}: ${clock(shown[t.i])} · ${dayName(days[t.i].m, days[t.i].d)}`, px < L + 130 ? 'left' : px > W - R - 130 ? 'right' : 'middle', 'strong'));
     }
-    const i = dayIndex();
-    svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: A.top, y2: A.top + A.h }));
-    if (isFinite(shown[i])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: ya(shown[i]), r: 5.5, fill: 'var(--ink)' }));
+    moveYear = dayMarker(svg, x, A.top, A.top + A.h, i => [[ya(shown[i]), 'var(--ink)']], 5.5);
     host.replaceChildren(svg);
     hover(host, svg, { n, L, R, W, x, top: A.top, bottom: A.top + A.h }, j => [
       h('b', null, dayName(days[j].m, days[j].d)),
@@ -116,18 +151,16 @@ const PrayerCharts = (() => {
 
     const where = state.place, missing = shown.filter(v => !isFinite(v)).length;
     $('yearTitle').textContent = `${NAME[key]} في ${where} على مدار ${state.y}`;
-    $('yearSub').textContent = `الخط المتقطع هو ${dayName(state.m, state.d)}، والأعمدة المظللة هي الأيام التي لا يبعد فيها الوقت عن القمة أو القاع أكثر من دقيقة واحدة. الأسهم ← → على الرسم تنقل اليوم.`;
-    if (key === 'isha' && params().ramadanMin) $('yearSub').textContent += ' يتغير الفاصل بعد المغرب نصف ساعة عند بداية ليالي رمضان ونهايتها.';
-    if (changes && !state.dst) $('yearSub').textContent += ' الرسم وحده بتوقيت ثابت طوال السنة، وتبقى المواقيت والجداول بتوقيت المكان الفعلي.';
     host.setAttribute('aria-label', `منحنى وقت ${NAME[key]} في ${where} لكل يوم من ${state.y}. الأرقام في الجدول أسفل الصفحة.`);
     $('turns').replaceChildren(...[...turns.map(t => h('li', null,
       `${t.kind === 'max' ? 'القمة' : 'القاع'} يوم ${dayName(days[t.i].m, days[t.i].d)} عند ${clock(shown[t.i], 1)}: يبقى الوقت في حدود دقيقة واحدة منها ${t.days} يومًا، من ${dayName(days[t.from].m, days[t.from].d)} إلى ${dayName(days[t.to].m, days[t.to].d)}.`)),
       missing ? h('li', null, `في ${missing} يومًا من السنة لا تبلغ الشمس الزاوية المطلوبة في هذا المكان، فينقطع الخط. التقاويم هناك تلجأ إلى قواعد تقديرية.`) : null].filter(Boolean));
   }
 
-  function drawAll() {
+  function drawAll(dateOnly = false) {
+    if (dateOnly) return moveAll(dayIndex());
     const host = $('allChart'), { days } = year(), n = days.length;
-    const W = host.clientWidth || 900, L = 62, R = 76, top = 14, ph = 300, H = top + ph + 30;
+    const W = chartWidth(), L = 62, R = 76, top = 14, ph = 300, H = top + ph + 30;
     const x = i => L + i / (n - 1) * (W - L - R);
     const [lo, hi] = range(days.flatMap(d => PRAYERS.map(([k]) => d.t[k])), 1), y = v => top + ph - (v - lo) / (hi - lo) * ph;
     const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
@@ -147,9 +180,7 @@ const PrayerCharts = (() => {
       const ly = y(v[first]) + 4;
       if (first === 0 && lastLabel - ly >= 15) { svg.append(text(L - 8, ly, name, 'right', 'strong')); lastLabel = ly }
     }
-    const i = dayIndex();
-    svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: top + ph }));
-    for (const [k] of PRAYERS) if (isFinite(days[i].t[k])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: y(days[i].t[k]), r: 4.5, fill: `var(--${k})` }));
+    moveAll = dayMarker(svg, x, top, top + ph, i => PRAYERS.map(([k]) => [y(days[i].t[k]), `var(--${k})`]), 4.5);
     host.replaceChildren(svg);
     hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
       h('b', null, dayName(days[j].m, days[j].d)),
@@ -159,5 +190,5 @@ const PrayerCharts = (() => {
     host.setAttribute('aria-label', `المواقيت الستة في ${state.place} لكل يوم من ${state.y}. الأرقام في الجدول أسفل الصفحة.`);
   }
 
-  return { ticks, HOURS, SECONDS, range, path, area, text, months, hover, tipRow, pickDay, drawYear, drawAll };
+  return { chartWidth, observeWidth, dayMarker, ticks, HOURS, SECONDS, range, path, area, text, months, hover, tipRow, pickDay, drawYear, drawAll };
 })();

@@ -11,13 +11,17 @@ const PrayerQibla = (() => {
   // ---------- اتجاه القبلة ----------
 
   // اللحظتان في السنة اللتان تتعامد فيهما الشمس على الكعبة: ميلها يساوي خط عرض مكة وقت زوالها هناك
+  let cachedYear, crossings;
   function overKaaba(y, days) {
+    if (cachedYear === y) return crossings;
     const K = E.KAABA, at = days.map(({ m, d }) => {
       let ut = 12 - K.lng / 15, decl = 0;
       for (let k = 0; k < 3; k++) { const p = E.sun(E.julian(y, m, d) + ut / 24); ut = 12 - K.lng / 15 - p.eqt; decl = p.decl }
       return { m, d, ut, miss: Math.abs(decl - K.lat) };
     });
-    return at.filter((a, j) => a.miss < .2 && a.miss <= (at[j - 1] || a).miss && a.miss <= (at[j + 1] || a).miss);
+    cachedYear = y;
+    crossings = at.filter((a, j) => a.miss < .2 && a.miss <= (at[j - 1] || a).miss && a.miss <= (at[j + 1] || a).miss);
+    return crossings;
   }
   function drawQibla() {
     const q = E.qibla(state.lat, state.lng), near = q.distance < 2, { days } = year(), tz = offset(state.y, state.m, state.d);

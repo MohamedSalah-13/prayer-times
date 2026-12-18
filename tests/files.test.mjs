@@ -20,3 +20,9 @@ for (const [tag, path] of scripts) {
   new Script(read(path), { filename: path });
 }
 console.log(`Local stylesheet and ${paths.length} browser scripts checked.`);
+
+const targets = [...page.matchAll(/data-section="([^"]+)"/g)].map(m => m[1]);
+const sections = [...page.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+assert.deepEqual(targets, ['settings', ...sections], 'Navigation must cover the sections in page order');
+const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+for (const id of targets) assert.equal(ids.filter(value => value === id).length, 1, `Missing or duplicate target: ${id}`);
