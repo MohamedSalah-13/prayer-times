@@ -20,6 +20,7 @@
 <script defer src="js/charts.js"></script>
 <script defer src="js/analysis.js"></script>
 <script defer src="js/comparison.js"></script>
+<script defer src="js/coordinates.js"></script>
 <script defer src="js/solar.js"></script>
 <script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
@@ -48,6 +49,7 @@
       <button type="button" data-section="monthly">الشهر</button>
       <button type="button" data-section="compare">طرق الحساب</button>
       <button type="button" data-section="cities">المدن</button>
+      <button type="button" data-section="coordinates">الإحداثيات</button>
       <button type="button" data-section="sunPath">الشمس</button>
       <button type="button" data-section="twilight">الشفق</button>
       <button type="button" data-section="shadow">الظل</button>
@@ -181,6 +183,55 @@
       <p class="sub" id="posterSub"></p>
       <div class="scroll"><table id="poster"><thead></thead><tbody></tbody></table></div>
     </div>
+  </section>
+
+  <section id="coordinates" aria-labelledby="geoTitle">
+    <div class="geoHead">
+      <h2 id="geoTitle">محاكي خطوط العرض والطول</h2>
+      <button type="button" id="geoReset">إعادة الضبط</button>
+    </div>
+    <p class="sub" id="geoBase"></p>
+    <div class="geoTools">
+      <label>قارن وقت <select id="geoPrayer"></select></label>
+      <div role="group" aria-label="تحريك موقع التجربة">
+        <button type="button" id="geoEquator">خط الاستواء</button>
+        <button type="button" id="geoNorth">10° شمالًا</button>
+        <button type="button" id="geoSouth">10° جنوبًا</button>
+        <button type="button" id="geoEast">1° شرقًا</button>
+        <button type="button" id="geoWest">1° غربًا</button>
+      </div>
+    </div>
+    <p class="sub geoGuide">حرّك المؤشر أو اكتب الدرجة. يعرض كل رسم أثر إحداثي واحد مع تثبيت الآخر عند الأصل. الخط المتقطع للأصل والنقطة للتجربة. الفروق بالدقائق، والموجب تأخير والسالب تقديم.</p>
+    <div class="geoAxes">
+      <div class="geoAxis" style="--c:var(--decl)">
+        <div class="geoHead">
+          <label for="geoLat">خط العرض</label>
+          <input id="geoLat" type="number" dir="ltr" min="-66" max="66" step="any" required>
+        </div>
+        <output id="geoLatRead" for="geoLat geoLatRange"></output>
+        <div class="chart" id="geoLatChart" role="img"></div>
+        <input id="geoLatRange" aria-label="خط العرض بالدرجات" type="range" dir="ltr" min="-66" max="66" step="0.1">
+        <div class="geoEnds"><span>شمالًا</span><span>خط الاستواء</span><span>جنوبًا</span></div>
+      </div>
+      <div class="geoAxis" style="--c:var(--eqt)">
+        <div class="geoHead">
+          <label for="geoLng">خط الطول</label>
+          <input id="geoLng" type="number" dir="ltr" min="-180" max="180" step="any" required>
+        </div>
+        <output id="geoLngRead" for="geoLng geoLngRange"></output>
+        <div class="chart" id="geoLngChart" role="img"></div>
+        <input id="geoLngRange" aria-label="خط الطول بالدرجات" type="range" dir="ltr" min="-180" max="180" step="0.1">
+        <div class="geoEnds"><span>شرقًا</span><span>غرينتش</span><span>غربًا</span></div>
+      </div>
+    </div>
+    <p id="geoError" role="alert" hidden></p>
+    <h3 id="geoTableTitle">أثر الإحداثيين معًا</h3>
+    <table id="geoTable" aria-labelledby="geoTableTitle">
+      <thead><tr><th scope="col">الموعد</th><th scope="col">الأصل</th><th scope="col">التجربة</th><th scope="col">الفرق</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="geoSummary" class="result" style="--c:var(--bar)" aria-live="polite"></p>
+    <p class="sub geoGuide">نحسب الفروق قبل تقريب المواقيت. تعني الشرطة أن الموعد أو المقارنة غير متاح. قد تختلف الساعة المحلية للموقع التجريبي. نأخذ أقصر فرق بين خطّي الطول، لذلك ينقطع المنحنى عند الخط المقابل للأصل.</p>
   </section>
 
   <section id="sunPath" aria-labelledby="sunTitle">

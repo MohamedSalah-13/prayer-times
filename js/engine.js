@@ -119,6 +119,19 @@ const PrayerEngine = (() => {
     return out;
   }
 
+  // أقصر إزاحة شرقًا أو غربًا حتى لا يتحوّل عبور خط 180° إلى فرق يوم كامل.
+  function longitudeShift(from, to) {
+    const delta = to - from;
+    return delta > 180 ? delta - 360 : delta < -180 ? delta + 360 : delta;
+  }
+  function locationTimes(origin, lat, lng) {
+    if (!Number.isFinite(lat) || Math.abs(lat) > 66 || !Number.isFinite(lng) || Math.abs(lng) > 180) {
+      throw new RangeError('Coordinates outside the supported range');
+    }
+    const shift = longitudeShift(origin.lng, lng);
+    return compute({ ...origin, lat, lng: origin.lng + shift });
+  }
+
   // عند ثبات المكان: الوقت = ثابت − معادلة الزمن ± H/15 + فاصل العشاء.
   // نحسب الفروق قبل تقريب المواقيت. في العشاء الثابت نستخدم قيم المغرب الموروثة منه.
   function dailyChange(today, yesterday) {
@@ -211,6 +224,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, twilightTime, twilightWindow, zoneOffset, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

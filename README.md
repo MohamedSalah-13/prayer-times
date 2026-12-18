@@ -18,12 +18,21 @@ The navigation bar stays at the top and highlights the current section. On small
 - **The table of the month**.
 - **Calculation methods side by side**, with a chart of daily Fajr or Isha differences in minutes relative to a reference method throughout the year.
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
+- **A latitude and longitude simulator** isolates each coordinate on its own chart and compares all six times at the combined position.
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
 - **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
 - **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
 - A section that explains the astronomy.
+
+## Exploring latitude and longitude
+
+Choose **الإحداثيات** in the navigation bar and select a prayer. Drag the sliders, click a chart, use the movement buttons or enter a latitude from −66° to +66° and a longitude from −180° to +180°. North and east are positive. **إعادة الضبط** returns both values to the original location.
+
+Each chart shows differences in minutes while keeping the other coordinate at its original value. The table recalculates all six times at the combined location. Try one degree east to see solar noon move about four minutes earlier. Then move north and compare the change in daylight in June and December.
+
+The simulation uses the original location's date, clock offset, calculation method and Asr rule. Longitude follows the shorter direction around the globe. Times across midnight carry a previous-day or next-day label. The test position persists when changing the date or method and resets when selecting another location. Simulated coordinates stay out of the URL.
 
 ## Exploring twilight
 
@@ -68,6 +77,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/calculations.js` | Annual calculations and cached results |
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
 | `js/comparison.js` | Comparisons between methods and cities |
+| `js/coordinates.js` | Coordinate controls, individual effects and combined times |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
 | `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |

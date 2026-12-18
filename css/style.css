@@ -149,6 +149,36 @@ tbody tr.on{background:var(--pick);font-weight:600}
 .keys{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;margin:10px 0 0;padding:0;font-size:14px}
 .keys i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:6px}
 .keys span{color:var(--muted)}
+.geoHead,.geoTools,.geoTools [role=group],.geoEnds{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.geoTools [role=group]{justify-content:flex-start;gap:5px}
+#coordinates button,#coordinates select,.geoAxis input[type=number]{color:var(--ink);background:var(--surface);padding:6px 12px;border:1px solid var(--line);border-radius:7px;min-height:40px}
+#coordinates button:hover,#coordinates select:hover{background:var(--pick);border-color:var(--bar)}
+#coordinates button:disabled{opacity:.45;cursor:default}
+#coordinates select{margin-inline-start:6px}
+#coordinates button,.geoGuide,.geoEnds{font-size:14px}
+.geoGuide{margin:10px 0}
+.geoAxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.geoAxis{padding:14px;border:1px solid var(--line);border-radius:9px;min-width:0}
+.geoAxis label{font-weight:600;font-size:18px}
+.geoAxis input[type=number]{width:115px;font-variant-numeric:tabular-nums}
+.geoAxis output{display:block;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--c);font-weight:600}
+.geoAxis svg{direction:ltr}
+.geoAxis .chart .axis{stroke:var(--muted)}
+.geoAxis input[type=range]{width:calc(100% - 47px);accent-color:var(--c);margin:0 9px 0 38px;display:block;height:30px;cursor:pointer}
+.geoEnds{color:var(--muted);margin-left:38px;margin-right:9px}
+#geoError{color:var(--eqt)}
+#geoTable{table-layout:fixed}
+#geoTable th,#geoTable td{white-space:normal}
+#geoTable [scope=row]{color:var(--ink);font-size:inherit}
+#geoTable .on th{box-shadow:inset -3px 0 var(--bar)}
+@media(max-width:760px){.geoAxes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){
+  .geoAxis{padding:10px}
+  .geoEnds{font-size:12px;gap:3px}
+  #coordinates button{padding:6px 9px}
+  #geoTable th,#geoTable td{padding:7px 3px;font-size:14px}
+  #geoTable [scope=row]{font-size:14px}
+}
 .twHead,.twRead,.twControl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .twHead{margin-bottom:6px}
 .twHead button,.twControl button,#twTry input,#twTry button{min-height:40px;padding:5px 16px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}

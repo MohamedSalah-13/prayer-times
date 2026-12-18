@@ -6,7 +6,7 @@
   const { PRAYERS, NAME, MONTHS, CITIES, METHODS, BY_COUNTRY } = PrayerCatalog;
   const { $, h, iso, dayName, clock, span, change, ltr, deg, signed } = PrayerUI;
   const { state, myZone, useCity, usePlace, validZone, saveHash, selectDate, placeChanged } = PrayerState;
-  const { params, offset, at, year, dayIndex } = PrayerCalculations;
+  const { params, offset, year, dayIndex } = PrayerCalculations;
   const { drawYear, drawAll } = PrayerCharts;
   const { drawEffects, factors } = PrayerAnalysis;
   const { drawMethods, selectMethodPrayer, drawRef } = PrayerComparison;
@@ -24,6 +24,7 @@
         state.prayer = k;
         for (const [i, button] of [...$('cards').children].entries()) button.setAttribute('aria-pressed', PRAYERS[i][0] === k);
         drawSteps(today, offset(state.y, state.m, state.d));
+        PrayerCoordinates.selectPrayer(k);
         if (k === 'fajr' || k === 'isha') selectMethodPrayer(k);
         if (k === 'fajr' || k === 'sunrise') PrayerTwilight.setMorning(true);
         if (k === 'isha' || k === 'maghrib') PrayerTwilight.setMorning(false);
@@ -83,7 +84,8 @@
   }
 
   function render(change = 'all') {
-    const tz = offset(state.y, state.m, state.d), today = at(state.y, state.m, state.d, tz);
+    const { y, m, d, lat, lng, asr } = state, tz = offset(y, m, d);
+    const origin = { y, m, d, lat, lng, tz, asr, ...params() }, today = E.compute(origin);
     $('city').value = state.city; $('date').value = iso(state); $('method').value = state.method;
     $('asr1').setAttribute('aria-pressed', state.asr === 1); $('asr2').setAttribute('aria-pressed', state.asr === 2);
     $('prev').disabled = iso(state) === $('date').min;
@@ -108,11 +110,9 @@
     drawCards(today); drawSteps(today, tz);
     drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
+    PrayerCoordinates.draw(origin, today);
     drawSun();
-    if (change !== 'asr') {
-      const { y, m, d, lat, lng } = state;
-      PrayerTwilight.draw({ y, m, d, lat, lng, tz, ...params() }, today);
-    }
+    if (change !== 'asr') PrayerTwilight.draw(origin, today);
     if (dateOnly || change === 'all' || change === 'asr') drawShadow();
     if (change !== 'asr' && change !== 'isha') drawFast(dateOnly);
     if (dateOnly || change === 'all') drawQibla();
@@ -264,6 +264,7 @@
     e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
   };
   PrayerCharts.observeWidth(() => {
+    PrayerCoordinates.redraw();
     drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawShadow(); drawFast();
   });
   render();
