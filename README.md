@@ -47,13 +47,32 @@ Everything else runs in the browser with no connection and no server.
 
 ## Running it
 
-Open `index.html` in a browser. There is nothing to build or install.
+Open `index.html` directly in a browser. When copying the project, keep the `css/` and `js/` folders alongside it. No installation, build step or server is required.
 
-To check the calculation engine (prayer times, qibla, the sun's direction) against published values and against its own definitions:
+## Source layout
+
+| Files | Responsibility |
+|---|---|
+| `index.html`, `css/style.css` | Page structure and styling |
+| `js/engine.js`, `js/catalog.js` | Astronomy, calendar calculations, cities and methods |
+| `js/ui.js`, `js/state.js` | DOM helpers, formatting, selections and URL state |
+| `js/calculations.js` | Annual calculations and cached results |
+| `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
+| `js/comparison.js` | Comparisons between methods and cities |
+| `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
+| `js/app.js` | Controls, search and startup |
+
+The browser runs the local classic scripts in the order listed in `index.html` using `defer`. Keep `app.js` last so the features it uses are ready at startup.
+
+## Tests
+
+Run all checks with Node.js from the project directory.
 
 ```
 node check.mjs
 ```
+
+Each suite can also run on its own, for example `node tests/engine.test.mjs`. The files suite checks local assets. The other suites cover the engine, daily changes and comparisons. The workflow in `.github/workflows/tests.yml` runs the checks on pushes and pull requests.
 
 The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 15 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
 

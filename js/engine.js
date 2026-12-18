@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+'use strict';
+
+// محرك الحساب: دوال حسابية خالصة، لا تمس الصفحة. يفحصه check.mjs
+const PrayerEngine = (() => {
+  const RAD = Math.PI / 180;
+  const sin = d => Math.sin(d * RAD), cos = d => Math.cos(d * RAD), tan = d => Math.tan(d * RAD);
+  const asin = x => Math.asin(x) / RAD, acos = x => Math.acos(x) / RAD;
+  const fix = (a, n) => ((a % n) + n) % n;
+
+  // اليوم اليولياني عند منتصف الليل بتوقيت غرينتش
+  const julian = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5 + 2440587.5;
+
+  // ميل الشمس بالدرجات ومعادلة الزمن بالساعات (معادلات المرصد البحري الأمريكي المختصرة)
+  function sun(jd) {
+    const D = jd - 2451545;
+    const g = fix(357.529 + 0.98560028 * D, 360);
+    const q = fix(280.459 + 0.98564736 * D, 360);
+    const L = fix(q + 1.915 * sin(g) + 0.020 * sin(2 * g), 360);
+    const e = 23.439 - 0.00000036 * D;
+    const ra = fix(Math.atan2(cos(e) * sin(L), cos(L)) / RAD, 360) / 15;
+    let eqt = q / 15 - ra;
+    eqt -= 24 * Math.round(eqt / 24);
+    return { decl: asin(sin(e) * sin(L)), eqt };
+  }
+
+  // ارتفاع الشمس وقت العصر: ظل الشيء = factor من طوله + ظله عند الزوال
+  const asrAltitude = (factor, lat, decl) => Math.atan(1 / (factor + tan(Math.abs(lat - decl)))) / RAD;
+
+  // التاريخ المدني في منطقة المكان، حتى لو كان يوم الجهاز مختلفًا.
+  function localDate(zone, now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const get = key => +parts.find(p => p.type === key).value;
+    return { y: get('year'), m: get('month'), d: get('day') };
+  }
+  function parseDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const [y, m, d] = value.split('-').map(Number);
+    if (y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return null;
+    return { y, m, d };
+  }
+
+  function clock(hours, step = 60, axis = false) {
+    const pad = n => String(n).padStart(2, '0');
+    if (!isFinite(hours)) return '—';
+    const rounded = Math.round(hours * 3600 / step) * step;
+    const t = ((rounded % 86400) + 86400) % 86400;
+    const day = Math.floor(rounded / 86400);
+    const H = Math.floor(t / 3600), M = Math.floor(t % 3600 / 60), S = t % 60;
+    return `${H % 12 || 12}:${pad(M)}${step < 60 ? ':' + pad(S) : ''} ${H < 12 ? 'ص' : 'م'}` + (axis || !day ? '' : day > 0 ? ' (اليوم التالي)' : ' (اليوم السابق)');
+  }
+  const hijriFormat = (() => {
+    try {
+      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+      return f.resolvedOptions().calendar === 'islamic-umalqura' ? f : null;
+    } catch { return null }
+  })();
+
+  // تُستخدم التواريخ نفسها للإمساكية ولحساب العشاء في كل المدن.
+  const hijriCache = new Map();
+  function hijriDate(y, m, d) {
+    if (!hijriFormat) return null;
+    const key = Date.UTC(y, m - 1, d, 12);
+    if (!hijriCache.has(key)) {
+      if (hijriCache.size >= 1500) hijriCache.clear();
+      const parts = {};
+      for (const { type, value } of hijriFormat.formatToParts(key)) parts[type] = parseInt(value);
+      hijriCache.set(key, { y: parts.year, m: parts.month, d: parts.day });
+    }
+    return hijriCache.get(key);
+  }
+
+  // o: y m d lat lng tz، fajr و isha زاويتان تحت الأفق، ishaMin دقائق بعد المغرب بدل الزاوية، asr 1 أو 2
+  function compute(o) {
+    const jd0 = julian(o.y, o.m, o.d) - o.tz / 24, base = 12 + o.tz - o.lng / 15;
+    // موقع الشمس يُحسب عند لحظة الصلاة نفسها، فيُعاد الحساب حتى يستقر
+    const solve = (guess, sign, altOf) => {
+      let t = guess, r;
+      for (let i = 0; i < 4; i++) {
+        const s = sun(jd0 + t / 24), alt = altOf ? altOf(s.decl) : null;
+        const cosH = altOf ? (sin(alt) - sin(o.lat) * sin(s.decl)) / (cos(o.lat) * cos(s.decl)) : 1;
+        const H = Math.abs(cosH) > 1 ? NaN : acos(cosH);
+        r = { decl: s.decl, eqt: s.eqt, noon: base - s.eqt, alt, cosH, H, sign, time: base - s.eqt + sign * H / 15 };
+        if (!isFinite(r.time)) break;
+        t = r.time;
+      }
+      return r;
+    };
+    const out = {
+      fajr: solve(5, -1, () => -o.fajr),
+      sunrise: solve(6, -1, () => -0.833),
+      dhuhr: solve(12, 0, null),
+      asr: solve(15, 1, decl => asrAltitude(o.asr || 1, o.lat, decl)),
+      maghrib: solve(18, 1, () => -0.833),
+    };
+    // تبدأ الليلة الهجرية عند المغرب، فتتبع تاريخ نهار الغد.
+    const minutes = o.ramadanMin && hijriDate(o.y, o.m, o.d + 1)?.m === 9 ? o.ramadanMin : o.ishaMin;
+    out.isha = minutes
+      ? { ...out.maghrib, fixed: minutes, time: out.maghrib.time + minutes / 60 }
+      : solve(19, 1, () => -o.isha);
+    return out;
+  }
+
+  // عند ثبات المكان: الوقت = ثابت − معادلة الزمن ± H/15 + فاصل العشاء.
+  // نحسب الفروق قبل تقريب المواقيت. في العشاء الثابت نستخدم قيم المغرب الموروثة منه.
+  function dailyChange(today, yesterday) {
+    if (!Number.isFinite(today.time) || !Number.isFinite(yesterday.time)) return null;
+    const decl = today.sign * (today.H - yesterday.H) * 240;
+    const eqt = (yesterday.eqt - today.eqt) * 3600;
+    const interval = ((today.fixed || 0) - (yesterday.fixed || 0)) * 60;
+    const solar = decl + eqt;
+    return { decl, eqt, solar, interval, total: solar + interval };
+  }
+
+  // فرق التوقيت عن غرينتش بالساعات في ذلك اليوم، ومنه التوقيت الصيفي، من جداول المتصفح نفسه
+  const formats = Object.create(null);
+  function zoneOffset(zone, y, m, d) {
+    const f = formats[zone] ||= new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    const at = t => {
+      const p = {};
+      for (const { type, value } of f.formatToParts(t)) p[type] = +value;
+      return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t) / 36e5;
+    };
+    const noon = Date.UTC(y, m - 1, d, 12);
+    return at(noon - at(noon) * 36e5);
+  }
+
+  // اتجاه القبلة من الشمال الحقيقي مع عقارب الساعة، والمسافة إلى الكعبة على سطح الأرض بالكيلومتر
+  const KAABA = { lat: 21.4225, lng: 39.8262 };
+  function qibla(lat, lng) {
+    const dLng = KAABA.lng - lng, top = sin(dLng), bottom = cos(lat) * tan(KAABA.lat) - sin(lat) * cos(dLng);
+    const a = sin((KAABA.lat - lat) / 2) ** 2 + cos(lat) * cos(KAABA.lat) * sin(dLng / 2) ** 2;
+    return { dLng, top, bottom, bearing: fix(Math.atan2(top, bottom) / RAD, 360), distance: 2 * 6371.0088 * Math.asin(Math.sqrt(a)) };
+  }
+
+  // ارتفاع الشمس واتجاهها (من الشمال مع عقارب الساعة) عند ساعة معينة من يوم o
+  function sunAt(o, hours) {
+    const s = sun(julian(o.y, o.m, o.d) + (hours - o.tz) / 24), H = 15 * (hours - (12 + o.tz - o.lng / 15 - s.eqt));
+    return {
+      alt: asin(sin(o.lat) * sin(s.decl) + cos(o.lat) * cos(s.decl) * cos(H)),
+      az: fix(Math.atan2(-sin(H) * cos(s.decl), cos(o.lat) * sin(s.decl) - sin(o.lat) * cos(s.decl) * cos(H)) / RAD, 360),
+    };
+  }
+
+  // اللحظات التي تقع فيها الشمس في اتجاه معين، أو في عكسه فيشير الظل إليه، بين ساعتين من اليوم
+  function alignments(o, bearing, from, to) {
+    const out = [], off = (t, target) => fix(sunAt(o, t).az - target + 180, 360) - 180;
+    for (const [target, shadow] of [[bearing, false], [bearing + 180, true]]) {
+      for (let t = from; t + 1 / 60 <= to; t += 1 / 60) {
+        const a = off(t, target), b = off(t + 1 / 60, target);
+        if (Math.abs(a) < 90 && Math.abs(b) < 90 && a * b <= 0 && a !== b) out.push({ time: t + a / (a - b) / 60, shadow });
+      }
+    }
+    return out.sort((x, y) => x.time - y.time);
+  }
+
+  // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
+  const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
+})();
+if (typeof module !== 'undefined') module.exports = PrayerEngine;
