@@ -14,12 +14,19 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 - **Why does the time change?** Select a prayer to plot the daily effects of solar declination and the equation of time, plus their sum, in seconds across the year. Toggle lines by their labels and pick a day by clicking the chart or using the arrow keys. Positive means later, negative means earlier.
 - **The shape of the day** across the year: all six times together, with daylight shaded.
 - **The table of the month**.
+- **Calculation methods side by side**, with a chart of daily Fajr or Isha differences in minutes relative to a reference method throughout the year.
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
 - **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
-- A section that explains the astronomy and lists the calculation methods.
+- A section that explains the astronomy.
+
+## Comparing methods
+
+Choose **قارن طرق الحساب** above the prayer cards. The table shows all 15 presets and adds a row for custom angles when selected. The reference defaults to the page's method. You can change the comparison reference independently. Sunrise, Dhuhr, Asr and Maghrib appear once in the footer because the presets share those times for a given place, date and Asr rule.
+
+Choose Fajr or Isha. Positive differences mean later than the reference, negative means earlier. Differences use unrounded times and are displayed to the nearest tenth of a minute. The line breaks when either time is unavailable. Select an angle or interval to isolate the methods sharing that rule, or **الكل** to restore all lines. Click a day or use the arrow keys on the chart to update the table.
 
 ## Reading the daily change
 
@@ -48,7 +55,7 @@ To check the calculation engine (prayer times, qibla, the sun's direction) again
 node check.mjs
 ```
 
-The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights. No additional packages are required.
+The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 15 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
 
 ## Limits to know about
 

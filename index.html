@@ -160,6 +160,34 @@ tbody tr.on{background:var(--pick);font-weight:600}
 @media (max-width:700px){.qibla{grid-template-columns:minmax(0,1fr)}}
 .with{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .with select{min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+#compare{--m0:#3e5ca8;--m1:#a53b6f;--m2:#087e72;--m3:#ae5908;--m4:#7547be;--m5:#347d9e;--m6:#778015;--m7:#c43830;--m8:#485472}
+@media(prefers-color-scheme:dark){
+  #compare{--m0:#91adff;--m1:#ff85bf;--m2:#46d2c2;--m3:#ffb256;--m4:#c0a0ff;--m5:#74d5ff;--m6:#c9d857;--m7:#ff9185;--m8:#ced8ef}
+}
+.compareTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.compareTools .with{margin:0;max-width:100%}
+#methodBase{max-width:100%;min-width:0}
+.compareTools button,#methodKeys button{background:var(--surface);border:1px solid var(--line);padding:6px 14px;border-radius:6px}
+.compareTools button[aria-pressed=true],#methodKeys button[aria-pressed=true]{background:var(--pick);border-color:var(--bar);font-weight:600}
+#methodKeys{display:flex;flex-wrap:wrap;gap:6px;margin-block:12px}
+#methodKeys button{padding:4px 10px;font-size:14px}
+#compare i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-inline-end:6px}
+#methodChart .axis{stroke:var(--muted)}
+#methodGuide,#methodNote{font-size:14px}
+#methods{table-layout:fixed}
+#methods th,#methods td{white-space:normal}
+#methods th:first-child{width:38%}
+#methods td strong{display:inline-block;min-width:6em}
+#methods small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+#methods tr.on th{color:var(--ink)}
+#methods .marked{box-shadow:inset -3px 0 var(--c)}
+#methods tfoot td{background:var(--page);font-size:14px}
+@media(max-width:700px){
+  #methods th,#methods td{font-size:14px;padding:6px 3px}
+  #methods small{font-size:13px}
+  #methods td strong{display:block;min-width:0}
+  #methodKeys button{padding:5px 8px}
+}
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-inline-end:6px}
 .science p{max-width:75ch;margin:6px 0}
 .science ul{max-width:75ch;margin:6px 0;padding-inline-start:22px}
@@ -208,7 +236,7 @@ footer a{color:inherit;text-underline-offset:3px}
 
   <section aria-labelledby="dayTitle">
     <h2 id="dayTitle"></h2>
-    <p class="sub">اضغط أي صلاة لترى طريقة حسابها ومنحناها السنوي. السطر الصغير هو الفرق عن أمس بعد استبعاد تغيّر الساعة. <a href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a></p>
+    <p class="sub">اضغط أي صلاة لترى طريقة حسابها ومنحناها السنوي. السطر الصغير هو الفرق عن أمس بعد استبعاد تغيّر الساعة. <a href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a> · <a href="#compare" id="compareLink">قارن طرق الحساب</a></p>
     <div class="cards" id="cards"></div>
   </section>
 
@@ -255,6 +283,28 @@ footer a{color:inherit;text-underline-offset:3px}
     <h2 id="monthTitle"></h2>
     <p class="sub">مقرّبة إلى أقرب دقيقة. اضغط أي يوم لاختياره.</p>
     <div class="scroll"><table id="month"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="compare" aria-labelledby="compareTitle">
+    <h2 id="compareTitle"></h2>
+    <p class="sub">تختلف طرق الحساب هنا في زاوية الفجر، وفي زاوية العشاء أو المدة بعد المغرب. اختَر مرجعًا للمقارنة دون تغيير مواقيت الصفحة.</p>
+    <div class="compareTools">
+      <label class="with">المرجع <select id="methodBase"></select></label>
+      <div role="group" aria-label="الصلاة في رسم الفروق">
+        <button type="button" id="compareFajr">الفجر</button>
+        <button type="button" id="compareIsha">العشاء</button>
+      </div>
+    </div>
+    <h3 id="methodChartTitle"></h3>
+    <div id="methodKeys" role="group" aria-label="اعرض كل الطرق أو اختر قاعدة واحدة"></div>
+    <div class="chart" id="methodChart" tabindex="0" role="img" aria-describedby="methodGuide"></div>
+    <p class="sub" id="methodGuide">الموجب بعد المرجع والسالب قبله. تشترك الطرق المتطابقة في خط واحد. اختر زاوية أو مدة لعزل خطّها، واضغط الرسم أو استخدم السهمين لاختيار اليوم.</p>
+    <h3 id="methodDay" aria-live="polite"></h3>
+    <p class="sub" id="methodNote"></p>
+    <table id="methods" aria-labelledby="methodDay">
+      <thead><tr><th scope="col">طريقة الحساب</th><th scope="col">الفجر</th><th scope="col">العشاء</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot>
+    </table>
   </section>
 
   <section aria-labelledby="refTitle">
@@ -354,9 +404,6 @@ footer a{color:inherit;text-underline-offset:3px}
     <span class="formula">a = arccot( t + tan|φ − δ| )        t = 1 أو 2</span>
     <h3>لماذا يتحرك الوقت ثم يثبت أيامًا ثم يعود؟</h3>
     <p>لأن δ و EoT يتغيران كل يوم تغيرًا ناعمًا، فيرسم كل وقت موجة على مدار السنة. في منتصف صعود الموجة يتحرك الوقت عشرات الثواني يوميًا، فتتغير الدقيقة كل يوم أو يومين. وعند قمتها أو قاعها يهبط التغير إلى ثوانٍ قليلة، والتقويم يعرض الدقائق فقط، فيبدو الوقت ثابتًا أسبوعًا أو أكثر، ثم يبدأ الرجوع.</p>
-    <h3>طرق الحساب المعتمدة</h3>
-    <p>الاختلاف بين البلدان في زاوية الفجر والعشاء، وهو اجتهاد في تحديد لحظة ظهور الفجر الصادق وغياب الشفق:</p>
-    <div class="scroll"><table id="methods"><thead><tr><th>الجهة</th><th>الفجر</th><th>العشاء</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <footer>
@@ -519,7 +566,9 @@ const PrayerEngine = (() => {
     return out.sort((x, y) => x.time - y.time);
   }
 
-  return { dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
+  // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
+  const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;
 </script>
@@ -615,7 +664,14 @@ const CITIES = [
   ['sydney', 'سيدني', 'أستراليا', -33.8688, 151.2093, 'Australia/Sydney', 'mwl', 'AU'],
 ].map(([id, name, country, lat, lng, zone, method, cc, capital]) => ({ id, name, country, lat, lng, zone, method, cc, capital: !!capital }));
 
-if (typeof module !== 'undefined') module.exports = { CITIES, METHODS };
+// طريقتان قد تتفقان في الفجر وتختلفان في العشاء، أو تتفقان خارج رمضان فقط.
+function methodRule(method, key) {
+  if (key === 'isha' && method.ishaMin) {
+    return method.ramadanMin ? `${method.ishaMin} د · ${method.ramadanMin} في رمضان` : `${method.ishaMin} د بعد المغرب`;
+  }
+  return `${method[key]}°`;
+}
+if (typeof module !== 'undefined') module.exports = { CITIES, METHODS, methodRule };
 </script>
 
 <script id="ui">
@@ -726,9 +782,9 @@ const deg = (v, n = 2) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(n)}°`;
 const signed = (v, n = 4) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(n)}`;
 
 // ---------- الحساب ----------
-function params() {
-  if (state.method === 'custom') return { fajr: state.fajr, isha: state.isha };
-  const method = METHODS[state.method];
+function params(id = state.method) {
+  if (id === 'custom') return { name: 'زوايا مخصصة', fajr: state.fajr, isha: state.isha };
+  const method = METHODS[id];
   return method.ramadanMin && !state.ramadanIsha ? { ...method, ramadanMin: 0 } : method;
 }
 const offset = (y, m, d) => offsetOf(state.zone, y, m, d);
@@ -757,7 +813,7 @@ function year() {
   yearKey = key;
   return yearData = { days, std, changes: days.some(day => day.tz !== std) };
 }
-// مواقيت كل يوم من السنة المختارة في مكان آخر، بالطريقة المختارة نفسها
+// مواقيت سنة لمكان وطريقة محدّدين. تتشارك المقارنتان النتائج عند تطابق المعطيات.
 const offsets = new Map(), others = new Map();
 function offsetOf(zone, y, m, d) {
   const key = [zone, y, m, d].join('|');
@@ -765,8 +821,8 @@ function offsetOf(zone, y, m, d) {
   if (!offsets.has(key)) offsets.set(key, E.zoneOffset(zone, y, m, d));
   return offsets.get(key);
 }
-function seriesOf(p) {
-  const q = params(), key = [state.y, p.lat, p.lng, p.zone, q.fajr, q.isha, q.ishaMin, q.ramadanMin, state.asr].join('|');
+function seriesOf(p, q = params()) {
+  const key = [state.y, p.lat, p.lng, p.zone, q.fajr, q.isha, q.ishaMin, q.ramadanMin, state.asr].join('|');
   if (others.has(key)) return others.get(key);
   if (others.size > 90) others.clear();
   const out = [];
@@ -1025,9 +1081,101 @@ function drawAll() {
   host.setAttribute('aria-label', `المواقيت الستة في ${state.place} لكل يوم من ${state.y}. الأرقام في الجدول أسفل الصفحة.`);
 }
 
-// ---------- الفرق عن العاصمة ----------
+// ---------- المقارنة بالدقائق ----------
 const MINUTES = [.5, 1, 2, 5, 10, 15, 30, 60, 120, 240];
 const plus = v => !isFinite(v) ? '—' : v === 0 ? '0' : ltr((v > 0 ? '+' : '−') + Math.abs(v));
+const gapLabel = v => Number.isFinite(v) ? plus(Number(v.toFixed(1))) + ' د' : '—';
+let methodPrayer = state.prayer === 'isha' ? 'isha' : 'fajr', isolatedRule = '';
+function drawMethods() {
+  const { days } = year(), i = dayIndex(), key = methodPrayer;
+  const ids = Object.keys(METHODS);
+  if (state.method === 'custom') ids.push('custom');
+  const baseId = $('methodBase').value || state.method;
+  const rows = ids.map(id => {
+    const method = params(id);
+    const times = id === state.method ? days.map(day => day.t) : seriesOf(state, method);
+    return { id, method, times, rule: methodRule(method, key) };
+  });
+  const base = rows.find(row => row.id === baseId);
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.rule)) {
+      const gaps = row.times.map((t, j) => E.minuteGap(t[key], base.times[j][key]));
+      groups.set(row.rule, { rule: row.rule, color: 'm' + groups.size, gaps, names: [] });
+    }
+    groups.get(row.rule).names.push(row.method.name);
+  }
+  if (!groups.has(isolatedRule)) isolatedRule = '';
+  $('compareTitle').textContent = `مقارنة طرق حساب الصلاة في ${state.place}`;
+  $('compareFajr').setAttribute('aria-pressed', key === 'fajr');
+  $('compareIsha').setAttribute('aria-pressed', key === 'isha');
+  $('methodChartTitle').textContent = `فرق ${NAME[key]} بالدقائق عن ${base.method.name} خلال ${state.y}`;
+  const legend = $('methodKeys'), active = document.activeElement;
+  const restore = legend.contains(active) ? active.value : null;
+  const keys = [...groups.values()];
+  legend.replaceChildren(...[{ rule: '' }, ...keys].map(({ rule, color, names }) => h('button', {
+    type: 'button', value: rule, 'aria-pressed': String(isolatedRule === rule),
+    title: names ? names.join('، ') : 'عرض جميع الخطوط',
+    onclick: () => { isolatedRule = isolatedRule === rule ? '' : rule; drawMethods() },
+  }, color ? h('i', { style: `--c:var(--${color})` }) : null, rule || 'الكل')));
+  if (restore !== null) [...legend.children].find(b => b.value === restore)?.focus({ preventScroll: true });
+  const visible = isolatedRule ? [groups.get(isolatedRule)] : keys;
+  drawMethodChart(days, visible, i);
+
+  $('methodDay').textContent = `مواقيت ${dayName(state.m, state.d)} ${state.y} · المرجع ${base.method.name}`;
+  const note = ['الفروق بالدقائق قبل تقريب المواقيت. تعني الشرطة أن الموعد أو المقارنة غير متاح.'];
+  if (!Number.isFinite(base.times[i][key])) note.push(`لا يتحقق وقت ${NAME[key]} للمرجع اليوم، فينقطع الرسم.`);
+  if (isolatedRule) {
+    const line = visible[0], known = line.gaps.filter(Number.isFinite);
+    note.push('الخط المختار يمثّل ' + line.names.join('، ') + '.');
+    if (known.length) {
+      const min = gapLabel(Math.min(...known)), max = gapLabel(Math.max(...known));
+      note.push(min === max ? `الفرق ثابت عند ${min}.` : `يتراوح الفرق من ${min} إلى ${max}.`);
+    }
+    if (known.length < days.length) note.push(`تتعذّر المقارنة في ${days.length - known.length} يومًا.`);
+  }
+  if (!E.hasHijri) note.push('تعذّر تحديد ليالي رمضان، فاستُخدم فاصل 90 دقيقة لأم القرى.');
+  $('methodNote').textContent = note.join(' ');
+  const table = $('methods');
+  table.tBodies[0].replaceChildren(...rows.map(({ id, method, times, rule }) => {
+    const ref = id === baseId, color = groups.get(rule).color;
+    const cell = k => {
+      const value = times[i][k], diff = E.minuteGap(value, base.times[i][k]);
+      return h('td', null, h('strong', null, clock(value)), ref ? null : gapLabel(diff),
+        h('small', null, k === key ? h('i', { style: `--c:var(--${color})` }) : null, methodRule(method, k)));
+    };
+    return h('tr', { class: [ref ? 'on' : '', isolatedRule === rule ? 'marked' : ''].join(' ').trim(), style: `--c:var(--${color})` },
+      h('th', { scope: 'row' }, method.name, ref ? h('small', null, 'المرجع') : null), cell('fajr'), cell('isha'));
+  }));
+  const common = ['sunrise', 'dhuhr', 'asr', 'maghrib'].map(k => NAME[k] + ' ' + clock(days[i].t[k]));
+  table.tFoot.replaceChildren(h('tr', null, h('td', { colSpan: 3 }, 'تتفق الطرق عند تثبيت مذهب العصر على هذه المواقيت. ' + common.join(' · '))));
+}
+
+function drawMethodChart(days, lines, i) {
+  const host = $('methodChart'), n = days.length, W = host.clientWidth || 900;
+  const L = 12, R = 66, top = 12, ph = 230, H = top + ph + 30;
+  const [lo, hi] = range([0, ...lines.flatMap(line => line.gaps)], 2);
+  const x = j => L + j / (n - 1) * (W - L - R), y = v => top + (hi - v) / (hi - lo) * ph;
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+  months(svg, days, x, [top + ph + 18], top, top + ph, W);
+  for (const v of ticks(lo, hi, MINUTES, 6)) {
+    svg.append(s('line', { class: v ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }),
+      text(W - R + 8, y(v) + 4, plus(v) + ' د', 'left'));
+  }
+  svg.append(s('line', { class: 'ref', x1: x(i), x2: x(i), y1: top, y2: top + ph }));
+  for (const { gaps, color } of lines) {
+    svg.append(s('path', { class: 'ln', d: path(gaps, x, y, Infinity), stroke: `var(--${color})` }));
+    if (Number.isFinite(gaps[i])) svg.append(s('circle', { class: 'dot', cx: x(i), cy: y(gaps[i]), r: 4, fill: `var(--${color})` }));
+  }
+  host.replaceChildren(svg);
+  host.setAttribute('aria-label', $('methodChartTitle').textContent + '. ' + lines.map(line => line.rule).join('، '));
+  hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
+    h('b', null, dayName(days[j].m, days[j].d)),
+    ...lines.map(line => tipRow(line.color, line.rule, gapLabel(line.gaps[j]))),
+  ], j => pickDay(days, j));
+}
+
+// ---------- الفرق عن العاصمة ----------
 function drawRef(prayerOnly = false) {
   const ref = refCity(), { days } = year(), base = seriesOf(ref), n = days.length, i = dayIndex(), key = state.prayer;
   const same = Math.abs(ref.lat - state.lat) < .005 && Math.abs(ref.lng - state.lng) < .005;
@@ -1380,6 +1528,7 @@ function drawCards(today) {
       state.prayer = k;
       for (const [i, button] of [...$('cards').children].entries()) button.setAttribute('aria-pressed', PRAYERS[i][0] === k);
       drawSteps(today, offset(state.y, state.m, state.d));
+      if (k === 'fajr' || k === 'isha') selectMethodPrayer(k);
       drawYear(); drawEffects(); drawRef(true); saveHash();
     },
   }, h('b', null, name), h('span', { class: 't num' }, clock(today[k].time)),
@@ -1449,7 +1598,7 @@ function render(change = 'all') {
     if (!E.hasHijri) $('placeNote').textContent += ' تقويم أم القرى غير متاح في هذا المتصفح، فتعذّر تحديد ليالي رمضان.';
   }
 
-  drawCards(today); drawSteps(today, tz); drawYear(); drawEffects(); drawAll(); drawMonth(); drawRef(); drawSun();
+  drawCards(today); drawSteps(today, tz); drawYear(); drawEffects(); drawAll(); drawMonth(); drawMethods(); drawRef(); drawSun();
   if (change === 'all' || change === 'asr') drawShadow();
   if (change !== 'asr' && change !== 'isha') drawFast();
   if (change === 'all') drawQibla();
@@ -1466,7 +1615,16 @@ $('ref').onchange = e => { state.ref = e.target.value; drawRef(); saveHash() };
 const interval = m => `${m.ishaMin} دقيقة بعد المغرب` + (m.ramadanMin ? ` (${m.ramadanMin} في ليالي رمضان حسب الاختيار)` : '');
 const angle = m => m.ishaMin ? `الفجر ${m.fajr}° والعشاء ${interval(m)}` : `الفجر ${m.fajr}° والعشاء ${m.isha}°`;
 $('method').append(...Object.entries(METHODS).map(([id, m]) => h('option', { value: id }, `${m.name}: ${angle(m)}`)), h('option', { value: 'custom' }, 'زوايا أكتبها بنفسي…'));
-$('methods').tBodies[0].append(...Object.values(METHODS).map(m => h('tr', null, h('td', null, m.name), h('td', null, `${m.fajr}°`), h('td', null, m.ishaMin ? interval(m) : `${m.isha}°`))));
+$('methodBase').append(h('option', { value: '' }, 'طريقة الصفحة'), ...Object.entries(METHODS).map(([id, method]) => h('option', { value: id }, method.name)));
+$('methodBase').onchange = drawMethods;
+function selectMethodPrayer(key) {
+  if (methodPrayer === key) return;
+  methodPrayer = key;
+  isolatedRule = '';
+  drawMethods();
+}
+$('compareFajr').onclick = () => selectMethodPrayer('fajr');
+$('compareIsha').onclick = () => selectMethodPrayer('isha');
 const zones = (() => { try { return Intl.supportedValuesOf('timeZone') } catch { return [] } })();
 $('zone').append(...[...new Set([myZone, 'UTC', ...CITIES.map(c => c.zone), ...zones])].map(z => h('option', { value: z, dir: 'ltr' }, z)));
 
@@ -1591,10 +1749,10 @@ $('locate').onclick = () => {
     placeChanged();
   }, fail, { maximumAge: 6e5, timeout: 15000 });
 };
-$('effectLink').onclick = e => {
+for (const [link, section, target] of [['effectLink', 'effects', 'effectChart'], ['compareLink', 'compare', 'methodBase']]) $(link).onclick = e => {
   e.preventDefault(); // نحتفظ باختيارات المكان والتاريخ في الرابط.
-  $('effectChart').focus({ preventScroll: true });
-  $('effects').scrollIntoView();
+  $(target).focus({ preventScroll: true });
+  $(section).scrollIntoView();
 };
 for (const [id] of factors) $(id + 'Key').onclick = e => {
   const button = e.currentTarget, on = button.getAttribute('aria-pressed') === 'true';
@@ -1602,12 +1760,12 @@ for (const [id] of factors) $(id + 'Key').onclick = e => {
   button.setAttribute('aria-pressed', !on);
   drawEffects();
 };
-for (const chart of [$('yearChart'), $('effectChart')]) chart.onkeydown = e => {
+for (const chart of [$('yearChart'), $('effectChart'), $('methodChart')]) chart.onkeydown = e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
 };
 let width = $('yearChart').clientWidth;
-new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawEffects(); drawAll(); drawRef(); drawSun(); drawShadow(); drawFast() } }).observe($('yearChart'));
+new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(); drawSun(); drawShadow(); drawFast() } }).observe($('yearChart'));
 render();
 })();
 </script>
