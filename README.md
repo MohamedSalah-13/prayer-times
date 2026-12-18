@@ -1,0 +1,44 @@
+# Prayer Times: how they are calculated
+
+[العربية](README.ar.md)
+
+One page, in Arabic, that shows the prayer times of any place on any day **and how each time was worked out** from the position of the sun.
+
+Most sites give the times. This one also answers *why*: why Fajr moves later by a minute a day, then stays on the same minute for about two weeks, then starts moving back.
+
+## What the page shows
+
+- **The times of the day** for the chosen place and date, and under each one how many seconds it moved since the day before.
+- **The calculation, step by step**, with the real numbers of that day: the sun's declination, the equation of time, solar noon, the hour angle and the result.
+- **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded, and a second panel shows the daily change in seconds.
+- **The shape of the day** across the year: all six times together, with daylight shaded.
+- **The table of the month**, and a section that explains the astronomy and lists the calculation methods.
+
+## Choosing a place
+
+- Search by name for any city or village in the world. The search needs a connection: it sends the typed name to the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api) (place data from [GeoNames](https://www.geonames.org/)), which returns the coordinates and the time zone.
+- Or pick one of 30 well-known cities, type the coordinates by hand, or use the device's location.
+- The calculation method starts from the country's usual one (15 methods, or your own angles) and can be changed.
+
+Everything else runs in the browser with no connection and no server.
+
+## Running it
+
+Open `index.html` in a browser. There is nothing to build or install.
+
+To check the calculation engine against published timetables and against its own definitions:
+
+```
+node check.mjs
+```
+
+## Limits to know about
+
+- Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
+- At high latitudes in summer the sun never reaches the Fajr and Isha angles. The page says so and leaves a gap; it does not yet apply the estimation rules that timetables use there.
+- The Umm al-Qura method uses 90 minutes after Maghrib for Isha all year, without the 120 minutes used in Ramadan.
+- Places above 66° of latitude are not supported.
+
+## License
+
+The code is free software under the [GNU General Public License, version 3 or later](LICENSE).
