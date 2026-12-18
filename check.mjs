@@ -90,5 +90,19 @@ check(Math.abs(south.bearing) < 1e-6 && Math.abs(south.distance - 111.195) < 0.0
   }
 }
 
+// 8. What the sun-path chart and the shadow simulator draw: the noon height, the shortest shadow, and both Asr rules
+for (const [lat, lng, tz] of [[30.0444, 31.2357, 2], [-6.2088, 106.8456, 7], [51.5074, -0.1278, 0], [-33.8688, 151.2093, 10]]) {
+  for (let day = 0; day < 365; day += 14) {
+    const date = new Date(Date.UTC(2026, 0, 1 + day)), o = { y: 2026, m: date.getUTCMonth() + 1, d: date.getUTCDate(), lat, lng, tz, fajr: 18, isha: 17 };
+    const where = `${lat},${lng} on ${o.m}/${o.d}`, r = E.compute(o), noon = E.sunAt(o, r.dhuhr.time).alt;
+    check(Math.abs(noon - (90 - Math.abs(lat - r.dhuhr.decl))) < 0.002, `${where}: noon height ${noon} is not 90 - |lat - decl|`);
+    check(noon > E.sunAt(o, r.dhuhr.time - 0.1).alt && noon > E.sunAt(o, r.dhuhr.time + 0.1).alt, `${where}: the sun is not highest at Dhuhr`);
+    for (const factor of [1, 2]) {
+      const asr = E.compute({ ...o, asr: factor }).asr, shadow = 1 / Math.tan(E.sunAt(o, asr.time).alt * R);
+      check(Math.abs(shadow - (factor + Math.tan(Math.abs(lat - asr.decl) * R))) < 0.002, `${where}: Asr shadow ${shadow} is not ${factor} + the noon shadow`);
+    }
+  }
+}
+
 if (failed) { console.error(`${failed} prayer-time checks failed`); process.exit(1) }
 console.log('prayer times match their references and their own definitions');
