@@ -27,7 +27,7 @@
 }}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.7 var(--ui)}
+body{overflow-wrap:anywhere;margin:0;background:var(--page);color:var(--ink);font:16px/1.7 var(--ui)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -40,9 +40,11 @@ button{cursor:pointer}
 .band h1{font-size:30px;line-height:1.3;margin:10px 0 0}
 .band p{margin:4px 0 18px;color:var(--night-muted);max-width:60ch}
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 16px;align-items:end}
-.pick label,.pick .field{display:grid;gap:4px;font-size:14px;color:var(--night-muted);min-width:0}
-@media (min-width:900px){#pick{grid-template-columns:1fr 1.5fr 1.4fr 1.3fr}}
-.pick select,.pick input{min-height:42px;padding:6px 10px;border:1px solid #ffffff3d;border-radius:6px;background:#ffffff12;color:var(--night-ink);width:100%}
+.pick label,.pick .field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:14px;color:var(--night-muted);min-width:0}
+#pick{grid-template-columns:1fr}
+@media (min-width:620px){#pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){#pick{grid-template-columns:1fr 1.5fr 1.2fr minmax(250px,1.3fr)}}
+.pick select,.pick input{min-width:0;min-height:42px;padding:6px 10px;border:1px solid #ffffff3d;border-radius:6px;background:#ffffff12;color:var(--night-ink);width:100%}
 .pick select option,.pick select optgroup{background:#fff;color:#1b2140}
 .row{display:flex;gap:6px;min-width:0}
 .pick .row input{flex:1 1 0;width:auto;min-width:0}
@@ -51,7 +53,7 @@ button{cursor:pointer}
 .band .btn:hover{border-color:var(--gold)}
 .band .btn[aria-pressed=true]{background:#ffffff1f;border-color:var(--gold);color:var(--gold)}
 .seg{display:flex}
-.seg .btn{flex:1;border-radius:0;margin-inline-start:-1px}
+.seg .btn{white-space:normal;min-width:0;flex:1;border-radius:0;margin-inline-start:-1px}
 .seg .btn:first-child{border-start-start-radius:6px;border-end-start-radius:6px;margin:0}
 .seg .btn:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
 .extra{margin-top:12px}
@@ -78,7 +80,7 @@ h3{font-size:16px;margin:18px 0 4px}
 .card b{font-size:15px;font-weight:600}
 .card .t{font-size:26px;line-height:1.3;font-weight:700}
 .card small{font-size:13px;color:var(--muted)}
-.steps{margin:0;padding-inline-start:22px;display:grid;gap:10px}
+.steps{margin:0;padding-inline-start:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .steps code,.formula{font-family:var(--mono);font-size:14px;direction:ltr;unicode-bidi:isolate;display:block;background:var(--page);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-top:4px;overflow-x:auto;white-space:pre}
 .result{margin:14px 0 0;padding:10px 14px;border-inline-start:4px solid var(--c);background:var(--page);border-radius:0 6px 6px 0}
 .chart{position:relative;margin-top:8px}
@@ -91,7 +93,7 @@ h3{font-size:16px;margin:18px 0 4px}
 .chart .cross{stroke:var(--muted);stroke-width:1}
 .chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart .dot{stroke:var(--surface);stroke-width:2}
-.tip{position:absolute;z-index:2;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px 12px;font-size:14px;line-height:1.6;white-space:nowrap}
+.tip{position:absolute;max-width:100%;overflow-wrap:anywhere;z-index:2;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px 12px;font-size:14px;line-height:1.6}
 .tip b{display:block}
 .tip div{display:flex;gap:8px;align-items:center}
 .tip i{flex:none;width:14px;height:3px;border-radius:2px;background:var(--c)}
@@ -159,7 +161,7 @@ footer a{color:inherit;text-underline-offset:3px}
   <form class="pick" id="pick">
     <label>أو اختر مدينة معروفة<select id="city"></select></label>
     <div class="field"><label for="date">التاريخ</label>
-      <div class="row"><button class="btn" type="button" id="prev" aria-label="اليوم السابق">→</button><input id="date" type="date" required><button class="btn" type="button" id="next" aria-label="اليوم التالي">←</button><button class="btn" type="button" id="today">اليوم</button></div></div>
+      <div class="row"><button class="btn" type="button" id="prev" aria-label="اليوم السابق">→</button><input id="date" type="date" min="1900-01-01" max="2200-12-31" required><button class="btn" type="button" id="next" aria-label="اليوم التالي">←</button><button class="btn" type="button" id="today">اليوم</button></div></div>
     <label>طريقة الحساب<select id="method"></select></label>
     <div class="field"><span id="asrLabel">وقت العصر: طول الظل</span>
       <div class="seg" role="group" aria-labelledby="asrLabel"><button class="btn" type="button" id="asr1">مِثل الشيء (الجمهور)</button><button class="btn" type="button" id="asr2">مِثلاه (الحنفية)</button></div></div>
@@ -174,6 +176,8 @@ footer a{color:inherit;text-underline-offset:3px}
     <label>زاوية الفجر تحت الأفق (درجة)<input id="fajrAngle" type="number" step="0.1" min="9" max="21" inputmode="decimal"></label>
     <label>زاوية العشاء تحت الأفق (درجة)<input id="ishaAngle" type="number" step="0.1" min="9" max="21" inputmode="decimal"></label>
   </div>
+  <label class="note" id="ramadanRule" hidden><input type="checkbox" id="ramadanIsha"> اجعل العشاء بعد المغرب بساعتين في ليالي رمضان حسب تقويم أم القرى</label>
+  <p class="note" id="inputNote" role="alert"></p>
   <p class="note" id="placeNote"></p>
 </div></div>
 
@@ -196,7 +200,7 @@ footer a{color:inherit;text-underline-offset:3px}
   <section aria-labelledby="yearTitle">
     <h2 id="yearTitle"></h2>
     <p class="sub" id="yearSub"></p>
-    <label class="opt" id="dstBox"><input type="checkbox" id="dst">أظهر التوقيت الصيفي كما في الساعة (قفزة ساعة كاملة)</label>
+    <label class="opt" id="dstBox"><input type="checkbox" id="dst">أظهر تغيّرات توقيت الساعة في هذا المنحنى فقط</label>
     <div class="chart" id="yearChart" tabindex="0" role="img"></div>
     <ul class="turns" id="turns"></ul>
   </section>
@@ -348,6 +352,49 @@ const PrayerEngine = (() => {
   // ارتفاع الشمس وقت العصر: ظل الشيء = factor من طوله + ظله عند الزوال
   const asrAltitude = (factor, lat, decl) => Math.atan(1 / (factor + tan(Math.abs(lat - decl)))) / RAD;
 
+  // التاريخ المدني في منطقة المكان، حتى لو كان يوم الجهاز مختلفًا.
+  function localDate(zone, now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const get = key => +parts.find(p => p.type === key).value;
+    return { y: get('year'), m: get('month'), d: get('day') };
+  }
+  function parseDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const [y, m, d] = value.split('-').map(Number);
+    if (y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return null;
+    return { y, m, d };
+  }
+
+  function clock(hours, step = 60, axis = false) {
+    const pad = n => String(n).padStart(2, '0');
+    if (!isFinite(hours)) return '—';
+    const rounded = Math.round(hours * 3600 / step) * step;
+    const t = ((rounded % 86400) + 86400) % 86400;
+    const day = Math.floor(rounded / 86400);
+    const H = Math.floor(t / 3600), M = Math.floor(t % 3600 / 60), S = t % 60;
+    return `${H % 12 || 12}:${pad(M)}${step < 60 ? ':' + pad(S) : ''} ${H < 12 ? 'ص' : 'م'}` + (axis || !day ? '' : day > 0 ? ' (اليوم التالي)' : ' (اليوم السابق)');
+  }
+  const hijriFormat = (() => {
+    try {
+      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+      return f.resolvedOptions().calendar === 'islamic-umalqura' ? f : null;
+    } catch { return null }
+  })();
+
+  // تُستخدم التواريخ نفسها للإمساكية ولحساب العشاء في كل المدن.
+  const hijriCache = new Map();
+  function hijriDate(y, m, d) {
+    if (!hijriFormat) return null;
+    const key = Date.UTC(y, m - 1, d, 12);
+    if (!hijriCache.has(key)) {
+      if (hijriCache.size >= 1500) hijriCache.clear();
+      const parts = {};
+      for (const { type, value } of hijriFormat.formatToParts(key)) parts[type] = parseInt(value);
+      hijriCache.set(key, { y: parts.year, m: parts.month, d: parts.day });
+    }
+    return hijriCache.get(key);
+  }
+
   // o: y m d lat lng tz، fajr و isha زاويتان تحت الأفق، ishaMin دقائق بعد المغرب بدل الزاوية، asr 1 أو 2
   function compute(o) {
     const jd0 = julian(o.y, o.m, o.d) - o.tz / 24, base = 12 + o.tz - o.lng / 15;
@@ -371,14 +418,16 @@ const PrayerEngine = (() => {
       asr: solve(15, 1, decl => asrAltitude(o.asr || 1, o.lat, decl)),
       maghrib: solve(18, 1, () => -0.833),
     };
-    out.isha = o.ishaMin
-      ? { ...out.maghrib, fixed: o.ishaMin, time: out.maghrib.time + o.ishaMin / 60 }
+    // تبدأ الليلة الهجرية عند المغرب، فتتبع تاريخ نهار الغد.
+    const minutes = o.ramadanMin && hijriDate(o.y, o.m, o.d + 1)?.m === 9 ? o.ramadanMin : o.ishaMin;
+    out.isha = minutes
+      ? { ...out.maghrib, fixed: minutes, time: out.maghrib.time + minutes / 60 }
       : solve(19, 1, () => -o.isha);
     return out;
   }
 
   // فرق التوقيت عن غرينتش بالساعات في ذلك اليوم، ومنه التوقيت الصيفي، من جداول المتصفح نفسه
-  const formats = {};
+  const formats = Object.create(null);
   function zoneOffset(zone, y, m, d) {
     const f = formats[zone] ||= new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
     const at = t => {
@@ -419,28 +468,13 @@ const PrayerEngine = (() => {
     return out.sort((x, y) => x.time - y.time);
   }
 
-  return { julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
+  return { localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, zoneOffset, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;
 </script>
 
-<script>
-(() => {
-const E = PrayerEngine;
-const $ = id => document.getElementById(id);
-const h = (tag, props, ...kids) => {
-  const e = document.createElement(tag);
-  for (const k in props || {}) k === 'class' ? e.className = props[k] : k in e ? e[k] = props[k] : e.setAttribute(k, props[k]);
-  e.append(...kids.filter(x => x != null));
-  return e;
-};
-const s = (tag, attrs, text) => {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (text != null) e.textContent = text;
-  return e;
-};
-
+<script id="catalog">
+// المدن وطرق الحساب مستقلة عن الواجهة ليشملها الفحص الآلي.
 const PRAYERS = [['fajr', 'الفجر'], ['sunrise', 'الشروق'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
 const NAME = Object.fromEntries(PRAYERS);
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -448,7 +482,7 @@ const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي�
 const METHODS = {
   egypt: { name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
   mwl: { name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
-  makkah: { name: 'أم القرى (مكة المكرمة)', fajr: 18.5, ishaMin: 90 },
+  makkah: { name: 'أم القرى (مكة المكرمة)', fajr: 18.5, ishaMin: 90, ramadanMin: 120 },
   karachi: { name: 'جامعة العلوم الإسلامية بكراتشي', fajr: 18, isha: 18 },
   isna: { name: 'الجمعية الإسلامية لأمريكا الشمالية (ISNA)', fajr: 15, isha: 15 },
   kuwait: { name: 'الكويت', fajr: 18, isha: 17.5 },
@@ -530,13 +564,33 @@ const CITIES = [
   ['sydney', 'سيدني', 'أستراليا', -33.8688, 151.2093, 'Australia/Sydney', 'mwl', 'AU'],
 ].map(([id, name, country, lat, lng, zone, method, cc, capital]) => ({ id, name, country, lat, lng, zone, method, cc, capital: !!capital }));
 
+if (typeof module !== 'undefined') module.exports = { CITIES, METHODS };
+</script>
+
+<script id="ui">
+(() => {
+const E = PrayerEngine;
+const $ = id => document.getElementById(id);
+const h = (tag, props, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in props || {}) k === 'class' ? e.className = props[k] : k in e ? e[k] = props[k] : e.setAttribute(k, props[k]);
+  e.append(...kids.filter(x => x != null));
+  return e;
+};
+const s = (tag, attrs, text) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+};
+
 // ---------- الحالة ----------
 const myZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return 'UTC' } })();
-const now = new Date();
+let followToday = true;
 const state = {
   city: (CITIES.find(c => c.zone === myZone) || CITIES[0]).id,
   lat: 0, lng: 0, zone: myZone, place: '', found: false, cc: '', ref: '',
-  y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(),
+  ramadanIsha: E.hasHijri,
   method: 'egypt', fajr: 18, isha: 17, asr: 1, prayer: 'fajr', dst: true,
 };
 const useCity = id => {
@@ -545,9 +599,13 @@ const useCity = id => {
   Object.assign(state, { city: c.id, lat: c.lat, lng: c.lng, zone: c.zone, place: c.name, method: c.method, found: false, cc: c.cc });
   return true;
 };
-const validZone = zone => { try { return isFinite(E.zoneOffset(zone, 2026, 1, 1)) } catch { return false } };
+function validZone(zone) {
+  if (!zone) return false;
+  try { return isFinite(E.zoneOffset(zone, 2026, 1, 1)) } catch { return false }
+}
 // مكان جاء من البحث بالاسم أو من رابط: found تعني أنه مكان عام يصح حفظه في الرابط
 function usePlace(name, lat, lng, zone, method, cc) {
+  if (!String(lat ?? '').trim() || !String(lng ?? '').trim()) return false;
   if (!(Math.abs(lat) <= 66) || !(Math.abs(lng) <= 180) || !validZone(zone)) return false;
   Object.assign(state, { city: 'other', place: String(name).slice(0, 80) || 'المكان المختار', lat: +(+lat).toFixed(4), lng: +(+lng).toFixed(4), zone, found: true, cc: /^[A-Z]{2}$/.test(cc || '') ? cc : '' });
   if (method) state.method = method;
@@ -557,22 +615,39 @@ useCity(state.city);
 // الرابط يحفظ الاختيار ومعه المكان الذي جاء من البحث. الإحداثيات المكتوبة باليد أو المأخوذة من الجهاز لا تُكتب فيه
 (() => {
   const q = new URLSearchParams(location.hash.slice(1));
-  if (q.get('c')) useCity(q.get('c'));
-  else if (q.get('z')) usePlace(q.get('n') || '', +q.get('lat'), +q.get('lng'), q.get('z'), 'mwl', q.get('cc'));
+  const invalid = [];
+  if (q.has('c')) {
+    if (!useCity(q.get('c'))) invalid.push('المدينة');
+  } else if (q.has('z') || q.has('lat') || q.has('lng')) {
+    if (!usePlace(q.get('n') || '', q.get('lat'), q.get('lng'), q.get('z'), 'mwl', q.get('cc'))) invalid.push('الموقع');
+  }
   if (CITIES.some(c => c.id === q.get('r'))) state.ref = q.get('r');
-  const date = /^(\d{4})-(\d\d)-(\d\d)$/.exec(q.get('d') || '');
-  if (date && +date[1] >= 1900 && +date[1] <= 2200) [state.y, state.m, state.d] = [+date[1], +date[2], +date[3]];
-  if (METHODS[q.get('m')] || q.get('m') === 'custom') state.method = q.get('m');
-  for (const k of ['fajr', 'isha']) { const v = +q.get(k[0]); if (v >= 9 && v <= 21) state[k] = v }
+  const date = E.parseDate(q.get('d'));
+  followToday = !date;
+  Object.assign(state, date || E.localDate(state.zone));
+  if (q.has('d') && !date) invalid.push('التاريخ');
+  if (Object.hasOwn(METHODS, q.get('m')) || q.get('m') === 'custom') state.method = q.get('m');
+  else if (q.has('m')) invalid.push('طريقة الحساب');
+  if (q.get('ramadan') === '0') state.ramadanIsha = false;
+  for (const k of ['fajr', 'isha']) {
+    if (!q.has(k[0])) continue;
+    const v = +q.get(k[0]);
+    if (v >= 9 && v <= 21 && Number.isInteger(v * 10)) state[k] = v;
+    else invalid.push('زاوية ' + NAME[k]);
+  }
   if (q.get('a') === '2') state.asr = 2;
-  if (NAME[q.get('p')]) state.prayer = q.get('p');
+  if (Object.hasOwn(NAME, q.get('p'))) state.prayer = q.get('p');
+  else if (q.has('p')) invalid.push('الصلاة');
+  if (invalid.length) $('inputNote').textContent = 'استُخدمت القيم الافتراضية للبيانات غير الصالحة في الرابط (' + invalid.join('، ') + ').';
   if (q.get('dst') === '0') state.dst = false;
 })();
 const saveHash = () => {
   const q = new URLSearchParams();
   if (state.city !== 'other') q.set('c', state.city);
   else if (state.found) { q.set('n', state.place); q.set('lat', state.lat); q.set('lng', state.lng); q.set('z', state.zone); if (state.cc) q.set('cc', state.cc) }
-  q.set('d', iso(state)); q.set('m', state.method);
+  if (!followToday) q.set('d', iso(state));
+  q.set('m', state.method);
+  if (E.hasHijri && !state.ramadanIsha) q.set('ramadan', '0');
   if (state.method === 'custom') { q.set('f', state.fajr); q.set('i', state.isha) }
   if (state.asr === 2) q.set('a', '2');
   q.set('p', state.prayer);
@@ -585,13 +660,7 @@ const saveHash = () => {
 const pad = n => String(n).padStart(2, '0');
 const iso = ({ y, m, d }) => `${y}-${pad(m)}-${pad(d)}`;
 const dayName = (m, d) => `${d} ${MONTHS[m - 1]}`;
-// الساعة 12 ساعة مع ص/م. step بالثواني: 60 لأقرب دقيقة، 1 لأقرب ثانية
-function clock(hours, step = 60) {
-  if (!isFinite(hours)) return '—';
-  const t = ((Math.round(hours * 3600 / step) * step) % 86400 + 86400) % 86400;
-  const H = Math.floor(t / 3600), M = Math.floor(t % 3600 / 60), S = t % 60;
-  return `${H % 12 || 12}:${pad(M)}${step < 60 ? ':' + pad(S) : ''} ${H < 12 ? 'ص' : 'م'}`;
-}
+const clock = E.clock;
 function span(hours) {
   const t = Math.round(Math.abs(hours) * 3600);
   return `${Math.floor(t / 3600)}:${pad(Math.floor(t % 3600 / 60))}:${pad(t % 60)}`;
@@ -606,40 +675,43 @@ const deg = (v, n = 2) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(n)}°`;
 const signed = (v, n = 4) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(n)}`;
 
 // ---------- الحساب ----------
-const params = () => state.method === 'custom' ? { fajr: state.fajr, isha: state.isha } : METHODS[state.method];
-function standardOffset(y) {
-  return Math.min(E.zoneOffset(state.zone, y, 1, 1), E.zoneOffset(state.zone, y, 7, 1));
+function params() {
+  if (state.method === 'custom') return { fajr: state.fajr, isha: state.isha };
+  const method = METHODS[state.method];
+  return method.ramadanMin && !state.ramadanIsha ? { ...method, ramadanMin: 0 } : method;
 }
-const offset = (y, m, d) => state.dst ? E.zoneOffset(state.zone, y, m, d) : standardOffset(y);
+const offset = (y, m, d) => offsetOf(state.zone, y, m, d);
 const at = (y, m, d, tz) => E.compute({ y, m, d, lat: state.lat, lng: state.lng, tz, asr: state.asr, ...params() });
 
 let yearKey = '', yearData = null;
 function year() {
-  const p = params(), key = [state.y, state.lat, state.lng, state.zone, state.dst, p.fajr, p.isha, p.ishaMin, state.asr].join('|');
+  const p = params(), key = [state.y, state.lat, state.lng, state.zone, p.fajr, p.isha, p.ishaMin, p.ramadanMin, state.asr].join('|');
   if (key === yearKey) return yearData;
-  const std = standardOffset(state.y), days = [];
+  const days = [];
   for (let i = 0; ; i++) {
     const date = new Date(Date.UTC(state.y, 0, 1 + i));
     if (date.getUTCFullYear() !== state.y) break;
     const m = date.getUTCMonth() + 1, d = date.getUTCDate(), tz = offset(state.y, m, d), r = at(state.y, m, d, tz);
-    const t = {}, flat = {};
-    for (const [k] of PRAYERS) { t[k] = r[k].time; flat[k] = r[k].time - (tz - std) }
-    days.push({ m, d, tz, t, flat });
+    const t = Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time]));
+    days.push({ m, d, tz, t });
   }
+  // قد يتطابق توقيت يناير ويوليو رغم تغيّر الساعة في شهور أخرى.
+  const std = Math.min(...days.map(day => day.tz));
   // اليوم السابق لأول يناير، ليُعرف تغير اليوم الأول
   const last = new Date(Date.UTC(state.y, 0, 0)), before = at(last.getUTCFullYear(), last.getUTCMonth() + 1, last.getUTCDate(), std);
   yearKey = key;
-  return yearData = { days, std, before };
+  return yearData = { days, std, before, changes: days.some(day => day.tz !== std) };
 }
 // مواقيت كل يوم من السنة المختارة في مكان آخر، بالطريقة المختارة نفسها
 const offsets = new Map(), others = new Map();
 function offsetOf(zone, y, m, d) {
-  const key = [zone, y, m, d, state.dst].join('|');
-  if (!offsets.has(key)) offsets.set(key, state.dst ? E.zoneOffset(zone, y, m, d) : Math.min(E.zoneOffset(zone, y, 1, 1), E.zoneOffset(zone, y, 7, 1)));
+  const key = [zone, y, m, d].join('|');
+  if (offsets.size > 12000) offsets.clear();
+  if (!offsets.has(key)) offsets.set(key, E.zoneOffset(zone, y, m, d));
   return offsets.get(key);
 }
 function seriesOf(p) {
-  const q = params(), key = [state.y, p.lat, p.lng, p.zone, state.dst, q.fajr, q.isha, q.ishaMin, state.asr].join('|');
+  const q = params(), key = [state.y, p.lat, p.lng, p.zone, q.fajr, q.isha, q.ishaMin, q.ramadanMin, state.asr].join('|');
   if (others.has(key)) return others.get(key);
   if (others.size > 90) others.clear();
   const out = [];
@@ -738,12 +810,15 @@ function hover(host, svg, g, build, pick) {
   svg.addEventListener('click', e => pick(index(e)));
 }
 const tipRow = (key, label, value) => h('div', { style: `--c:var(--${key})` }, h('i'), h('strong', { class: 'num' }, value), h('span', null, label));
-const pickDay = (days, i) => { state.m = days[i].m; state.d = days[i].d; render() };
+const pickDay = (days, i) => selectDate({ y: state.y, m: days[i].m, d: days[i].d });
 
 function drawYear() {
-  const host = $('yearChart'), { days, before } = year(), key = state.prayer, n = days.length;
+  const host = $('yearChart'), { days, before, std, changes } = year(), key = state.prayer, n = days.length;
   const W = host.clientWidth || 900, L = 12, R = 76, A = { top: 30, h: 250 }, B = { top: 30 + 250 + 64, h: 110 }, H = B.top + B.h + 30;
-  const shown = days.map(d => d.t[key]), flat = days.map(d => d.flat[key]);
+  const flat = days.map(d => d.t[key] - (d.tz - std));
+  const shown = state.dst ? days.map(d => d.t[key]) : flat;
+  $('dstBox').hidden = !changes;
+  $('dst').checked = state.dst;
   const delta = flat.map((v, i) => (v - (i ? flat[i - 1] : before[key].time)) * 3600);
   const x = i => L + i / (n - 1) * (W - L - R);
   const [lo, hi] = range(shown, 4 / 60), ya = v => A.top + A.h - (v - lo) / (hi - lo) * A.h;
@@ -753,7 +828,7 @@ function drawYear() {
 
   months(svg, days, x, [A.top + A.h + 18, B.top + B.h + 18], A.top, B.top + B.h, W);
   for (const v of ticks(lo, hi, HOURS, 6)) {
-    svg.append(s('line', { class: 'grid', x1: L, x2: W - R, y1: ya(v), y2: ya(v) }), text(W - R + 8, ya(v) + 4, clock(v), 'left'));
+    svg.append(s('line', { class: 'grid', x1: L, x2: W - R, y1: ya(v), y2: ya(v) }), text(W - R + 8, ya(v) + 4, clock(v, 60, true), 'left'));
   }
   for (const v of ticks(dl, dh, SECONDS, 4)) {
     svg.append(s('line', { class: v ? 'grid' : 'axis', x1: L, x2: W - R, y1: yb(v), y2: yb(v) }), text(W - R + 8, yb(v) + 4, v ? `${ltr((v > 0 ? '+' : '−') + Math.abs(v))} ث` : '0', 'left'));
@@ -785,12 +860,14 @@ function drawYear() {
   hover(host, svg, { n, L, R, W, x, top: A.top, bottom: B.top + B.h }, j => [
     h('b', null, dayName(days[j].m, days[j].d)),
     tipRow(key, NAME[key], clock(shown[j], 1)),
-    h('span', null, isFinite(delta[j]) ? `${change(delta[j])} عن اليوم السابق` : 'لا تتحقق العلامة في هذا اليوم'),
+    h('span', null, isFinite(delta[j]) ? `${change(delta[j])} عن اليوم السابق` : isFinite(shown[j]) ? 'لم تتحقق العلامة أمس' : 'لا تتحقق العلامة في هذا اليوم'),
   ], j => pickDay(days, j));
 
   const where = state.place, missing = shown.filter(v => !isFinite(v)).length;
   $('yearTitle').textContent = `${NAME[key]} في ${where} على مدار ${state.y}`;
   $('yearSub').textContent = `الخط المتقطع هو ${dayName(state.m, state.d)}، والأعمدة المظللة هي الأيام التي لا يبعد فيها الوقت عن القمة أو القاع أكثر من دقيقة واحدة. الأسهم ← → على الرسم تنقل اليوم.`;
+  if (key === 'isha' && params().ramadanMin) $('yearSub').textContent += ' يتغير الفاصل بعد المغرب نصف ساعة عند بداية ليالي رمضان ونهايتها.';
+  if (changes && !state.dst) $('yearSub').textContent += ' الرسم وحده بتوقيت ثابت طوال السنة، وتبقى المواقيت والجداول بتوقيت المكان الفعلي.';
   host.setAttribute('aria-label', `منحنى وقت ${NAME[key]} في ${where} لكل يوم من ${state.y}. الأرقام في الجدول أسفل الصفحة.`);
   $('turns').replaceChildren(...[...turns.map(t => h('li', null,
     `${t.kind === 'max' ? 'القمة' : 'القاع'} يوم ${dayName(days[t.i].m, days[t.i].d)} عند ${clock(shown[t.i], 1)}: يبقى الوقت في حدود دقيقة واحدة منها ${t.days} يومًا، من ${dayName(days[t.from].m, days[t.from].d)} إلى ${dayName(days[t.to].m, days[t.to].d)}.`)),
@@ -804,7 +881,7 @@ function drawAll() {
   const [lo, hi] = range(days.flatMap(d => PRAYERS.map(([k]) => d.t[k])), 1), y = v => top + ph - (v - lo) / (hi - lo) * ph;
   const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
   months(svg, days, x, [top + ph + 18], top, top + ph, W);
-  for (const v of ticks(lo, hi, HOURS, 9)) svg.append(s('line', { class: 'grid', x1: L, x2: W - R, y1: y(v), y2: y(v) }), text(W - R + 8, y(v) + 4, clock(v), 'left'));
+  for (const v of ticks(lo, hi, HOURS, 9)) svg.append(s('line', { class: 'grid', x1: L, x2: W - R, y1: y(v), y2: y(v) }), text(W - R + 8, y(v) + 4, clock(v, 60, true), 'left'));
   if (days.every(d => isFinite(d.t.sunrise) && isFinite(d.t.maghrib))) {
     const up = days.map((d, i) => `${x(i).toFixed(1)} ${y(d.t.maghrib).toFixed(1)}`), down = days.map((d, i) => `${x(i).toFixed(1)} ${y(d.t.sunrise).toFixed(1)}`).reverse();
     svg.append(s('path', { d: 'M' + up.concat(down).join('L') + 'Z', fill: 'var(--asr)', opacity: .1 }));
@@ -834,7 +911,7 @@ function drawAll() {
 // ---------- الفرق عن العاصمة ----------
 const MINUTES = [.5, 1, 2, 5, 10, 15, 30, 60, 120, 240];
 const plus = v => !isFinite(v) ? '—' : v === 0 ? '0' : ltr((v > 0 ? '+' : '−') + Math.abs(v));
-function drawRef() {
+function drawRef(prayerOnly = false) {
   const ref = refCity(), { days } = year(), base = seriesOf(ref), n = days.length, i = dayIndex(), key = state.prayer;
   const same = Math.abs(ref.lat - state.lat) < .005 && Math.abs(ref.lng - state.lng) < .005;
   const month = days.map((d, j) => d.m === state.m ? j : -1).filter(j => j >= 0);
@@ -883,6 +960,7 @@ function drawRef() {
       : '') + 'بقية الأوقات يدخل فيها خط العرض، فيتغير فرقها مع الفصول. لذلك الرقم الواحد المكتوب في الجداول المعلّقة تقريب يصح لشهره، لا للسنة كلها.';
   }
 
+  if (prayerOnly) return;
   // جدول المدن كما في الجداول المعلّقة: متوسط الشهر لكل مدينة من البلد نفسه
   const extra = state.city === 'other' && state.cc && state.cc === ref.cc && !same ? [{ id: '', name: state.place, lat: state.lat, lng: state.lng, zone: state.zone }] : [];
   const rows = [...extra, ...CITIES.filter(c => c.cc === ref.cc && c.id !== ref.id)];
@@ -893,7 +971,7 @@ function drawRef() {
   $('poster').tHead.replaceChildren(head('المدينة'));
   $('poster').tBodies[0].replaceChildren(...rows.map(c => {
     const series = c.id ? seriesOf(c) : mine, chosen = c.id ? c.id === state.city : true;
-    return h('tr', { class: chosen ? 'on' : '', onclick: () => { if (c.id) { useCity(c.id); render() } } },
+    return h('tr', { class: chosen ? 'on' : '', onclick: () => { if (c.id) { useCity(c.id); placeChanged() } } },
       h('td', null, c.name), ...PRAYERS.map(([k]) => h('td', null, plus(mean(gap(series, k), month)))));
   }));
 }
@@ -918,16 +996,23 @@ function moveSim(hours) {
 }
 
 function drawSun() {
-  const { o, t } = simDay(), p = params(), n = 289, v = Array.from({ length: n }, (_, j) => E.sunAt(o, j / 12).alt);
+  const { o, t } = simDay(), p = params();
+  // يمتد المنحنى بعد منتصف الليل إذا تأخّر العشاء، حتى تظل العلامات بترتيبها الزمني.
+  const times = PRAYERS.map(([k]) => t[k].time).filter(Number.isFinite);
+  const start = Math.floor(Math.min(0, ...times)), end = Math.ceil(Math.max(24, ...times));
+  const n = (end - start) * 12 + 1, hour = j => start + j / 12;
+  const v = Array.from({ length: n }, (_, j) => E.sunAt(o, hour(j)).alt);
   const host = $('sunChart'), W = host.clientWidth || 900, L = 12, R = 56, top = 16, ph = 210, H = top + ph + 30;
   // عمق الليل لا حدث فيه، فيُقطع الرسم تحت أعمق زاوية شفق بقليل
   const deepest = Math.min(...v), floor = -(Math.max(p.fajr || 0, p.isha || 0, 18) + 6), lo = Math.max(deepest, floor) - 3, hi = Math.max(...v) + 6;
-  const x = j => L + j / (n - 1) * (W - L - R), xt = hours => L + hours / 24 * (W - L - R), y = a => top + ph - (a - lo) / (hi - lo) * ph;
+  const x = j => L + j / (n - 1) * (W - L - R), xt = hours => x((hours - start) * 12), y = a => top + ph - (a - lo) / (hi - lo) * ph;
   const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
   const clip = s('clipPath', { id: 'sunClip' }); clip.append(s('rect', { x: L, y: top, width: W - L - R, height: ph })); svg.append(clip);
   if (lo < 0 && hi > 0) svg.append(s('rect', { x: L, y: y(0), width: W - L - R, height: top + ph - y(0), fill: 'var(--ink)', opacity: .06 }));
-  for (let hr = W < 620 ? 6 : 3; hr < 24; hr += W < 620 ? 6 : 3) {
-    svg.append(s('line', { class: 'grid', x1: xt(hr), x2: xt(hr), y1: top, y2: top + ph }), text(xt(hr), top + ph + 18, `${hr % 12 || 12} ${hr < 12 ? 'ص' : 'م'}`));
+  const step = W < 620 ? 6 : 3;
+  for (let hr = 0; hr <= 24; hr += step) {
+    if (hr <= start || hr >= end) continue;
+    svg.append(s('line', { class: 'grid', x1: xt(hr), x2: xt(hr), y1: top, y2: top + ph }), text(xt(hr), top + ph + 18, `${hr % 12 || 12} ${hr % 24 < 12 ? 'ص' : 'م'}`));
   }
   for (const a of ticks(lo, hi, [5, 10, 15, 30], 7)) {
     svg.append(s('line', { class: a ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(a), y2: y(a) }), text(W - R + 8, y(a) + 4, a ? ltr(deg(a, 0)) : 'الأفق', 'left'));
@@ -938,7 +1023,7 @@ function drawSun() {
   const marks = PRAYERS.map(([k, name]) => ({ k, name, time: t[k].time, alt: isFinite(t[k].time) ? E.sunAt(o, t[k].time).alt : NaN }));
   for (const { k, name, time, alt } of marks) {
     if (!isFinite(time)) continue;
-    const px = xt((time % 24 + 24) % 24), py = y(alt), lift = k === 'sunrise' || k === 'maghrib' ? 8 : 0;
+    const px = xt(time), py = y(alt), lift = k === 'sunrise' || k === 'maghrib' ? 8 : 0;
     svg.append(s('circle', { class: 'dot', cx: px, cy: py, r: 5.5, fill: `var(--${k})` }));
     if (W < 620) continue;
     // الاسم في الجهة التي لا يمر بها الخط: يسار النقطة صباحًا، ويمينها مساءً
@@ -949,13 +1034,13 @@ function drawSun() {
   }
   host.replaceChildren(svg);
   hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => {
-    const a = E.sunAt(o, j / 12);
+    const a = E.sunAt(o, hour(j));
     return [
-      h('b', null, clock(j / 12)),
+      h('b', null, clock(hour(j))),
       h('div', { style: '--c:var(--bar)' }, h('i'), h('strong', { class: 'num' }, ltr(deg(a.alt, 1))), h('span', null, a.alt > 0 ? 'ارتفاع الشمس عن الأفق' : 'الشمس تحت الأفق')),
       h('span', null, `جهة ${toward(a.az)}` + (a.alt > 1 ? ` · الظل ${shadowOf(a.alt).toFixed(2)} من طول الشاخص` : '')),
     ];
-  }, j => moveSim(j / 12));
+  }, j => moveSim(hour(j)));
   host.setAttribute('aria-label', `ارتفاع الشمس عن الأفق في ${state.place} لكل ساعة من يوم ${dayName(state.m, state.d)}، وعليه مواقيت الصلاة.`);
 
   $('sunTitle').textContent = `مسار الشمس يوم ${dayName(state.m, state.d)} في ${state.place}`;
@@ -1043,30 +1128,13 @@ $('simTime').addEventListener('input', e => moveSim(e.target.value / 60));
 
 // ---------- ساعات الصيام ----------
 const HIJRI = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
-// التاريخ الهجري بتقويم أم القرى من جداول المتصفح. بعض المتصفحات القديمة لا تعرفه، فيُترك ما يخص رمضان
-const hijriFormat = (() => {
-  try {
-    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
-    return f.resolvedOptions().calendar === 'islamic-umalqura' ? f : null;
-  } catch { return null }
-})();
-const hijriKept = new Map();
-function hijriDays(y, days) {
-  if (!hijriFormat) return null;
-  if (!hijriKept.has(y)) hijriKept.set(y, days.map(({ m, d }) => {
-    const p = {};
-    for (const { type, value } of hijriFormat.formatToParts(Date.UTC(y, m - 1, d, 12))) p[type] = parseInt(value);
-    return { y: p.year, m: p.month, d: p.day };
-  }));
-  return hijriKept.get(y);
-}
 function hm(hours) {
   if (!isFinite(hours)) return '—';
   const t = Math.round(hours * 60);
   return `${Math.floor(t / 60)} س` + (t % 60 ? ` ${t % 60} د` : '');
 }
 function drawFast() {
-  const { days } = year(), n = days.length, i = dayIndex(), v = days.map(d => d.t.maghrib - d.t.fajr), hij = hijriDays(state.y, days);
+  const { days } = year(), n = days.length, i = dayIndex(), v = days.map(d => d.t.maghrib - d.t.fajr), hij = E.hasHijri ? days.map(({ m, d }) => E.hijriDate(state.y, m, d)) : null;
   // أيام رمضان الواقعة في هذه السنة الميلادية، وقد تكون قطعتين
   const runs = [];
   if (hij) hij.forEach((x, j) => { if (x.m !== 9) return; const last = runs[runs.length - 1]; last && last.to === j - 1 ? last.to = j : runs.push({ from: j, to: j, y: x.y }) });
@@ -1189,9 +1257,15 @@ function drawCards(today, yesterday) {
   $('dayTitle').textContent = `مواقيت ${dayName(state.m, state.d)} ${state.y} في ${state.place}`;
   $('cards').replaceChildren(...PRAYERS.map(([k, name]) => h('button', {
     class: 'card', type: 'button', style: `--c:var(--${k})`, 'aria-pressed': String(k === state.prayer),
-    onclick: () => { state.prayer = k; render() },
+    onclick: () => {
+      if (state.prayer === k) return;
+      state.prayer = k;
+      for (const [i, button] of [...$('cards').children].entries()) button.setAttribute('aria-pressed', PRAYERS[i][0] === k);
+      drawSteps(today, offset(state.y, state.m, state.d));
+      drawYear(); drawRef(true); saveHash();
+    },
   }, h('b', null, name), h('span', { class: 't num' }, clock(today[k].time)),
-    h('small', null, isFinite(today[k].time) ? `${change((today[k].time - yesterday[k].time) * 3600)} عن أمس` : 'لا تتحقق العلامة'))));
+    h('small', null, !isFinite(today[k].time) ? 'لا تتحقق العلامة' : !isFinite(yesterday[k].time) ? 'لم تتحقق أمس' : `${change((today[k].time - yesterday[k].time) * 3600)} عن أمس`))));
 }
 
 function drawSteps(today, tz) {
@@ -1234,13 +1308,11 @@ function drawMonth() {
   const { days } = year(), rows = days.filter(d => d.m === state.m);
   $('monthTitle').textContent = `جدول ${MONTHS[state.m - 1]} ${state.y} في ${state.place}`;
   $('month').tHead.replaceChildren(h('tr', null, h('th', null, 'اليوم'), ...PRAYERS.map(([k, name]) => h('th', null, h('i', { class: 'key', style: `--c:var(--${k})` }), name))));
-  $('month').tBodies[0].replaceChildren(...rows.map(d => h('tr', { class: d.d === state.d ? 'on' : '', onclick: () => { state.d = d.d; render() } },
+  $('month').tBodies[0].replaceChildren(...rows.map(d => h('tr', { class: d.d === state.d ? 'on' : '', onclick: () => selectDate({ y: state.y, m: state.m, d: d.d }) },
     h('td', null, String(d.d)), ...PRAYERS.map(([k]) => h('td', null, clock(d.t[k]))))));
 }
 
-function render() {
-  const last = new Date(Date.UTC(state.y, state.m, 0)).getUTCDate();
-  if (state.d > last) state.d = last;
+function render(change = 'all') {
   const tz = offset(state.y, state.m, state.d), today = at(state.y, state.m, state.d, tz);
   const prev = new Date(Date.UTC(state.y, state.m - 1, state.d - 1));
   // أمس بفرق توقيت اليوم نفسه، ليظهر التغير الفلكي لا قفزة الساعة
@@ -1248,17 +1320,26 @@ function render() {
 
   $('city').value = state.city; $('date').value = iso(state); $('method').value = state.method;
   $('asr1').setAttribute('aria-pressed', state.asr === 1); $('asr2').setAttribute('aria-pressed', state.asr === 2);
-  $('dst').checked = state.dst;
+  $('prev').disabled = iso(state) === $('date').min;
+  $('next').disabled = iso(state) === $('date').max;
+  $('ramadanRule').hidden = state.method !== 'makkah' || !E.hasHijri;
+  $('ramadanIsha').checked = state.ramadanIsha;
   $('place').hidden = state.city !== 'other'; $('angles').hidden = state.method !== 'custom';
   if (document.activeElement !== $('lat')) $('lat').value = state.lat;
   if (document.activeElement !== $('lng')) $('lng').value = state.lng;
   if (![...$('zone').options].some(o => o.value === state.zone)) $('zone').append(h('option', { value: state.zone, dir: 'ltr' }, state.zone));
   $('zone').value = state.zone; $('fajrAngle').value = state.fajr; $('ishaAngle').value = state.isha;
-  const summer = E.zoneOffset(state.zone, state.y, state.m, state.d) !== standardOffset(state.y);
-  $('dstBox').hidden = E.zoneOffset(state.zone, state.y, 1, 1) === E.zoneOffset(state.zone, state.y, 7, 1);
-  $('placeNote').textContent = `خط العرض ${ltr(deg(state.lat))}، خط الطول ${ltr(deg(state.lng))}، التوقيت ${ltr((tz >= 0 ? '+' : '−') + Math.abs(tz))} عن غرينتش${summer && state.dst ? ' (توقيت صيفي)' : ''}.`;
+  $('placeNote').textContent = `خط العرض ${ltr(deg(state.lat))}، خط الطول ${ltr(deg(state.lng))}، التوقيت ${ltr((tz >= 0 ? '+' : '−') + Math.abs(tz))} عن غرينتش.`;
+  if (state.method === 'makkah') {
+    $('placeNote').textContent += ` العشاء بعد المغرب بـ ${today.isha.fixed} دقيقة.`;
+    if (!E.hasHijri) $('placeNote').textContent += ' تقويم أم القرى غير متاح في هذا المتصفح، فتعذّر تحديد ليالي رمضان.';
+  }
 
-  drawCards(today, yesterday); drawSteps(today, tz); drawYear(); drawAll(); drawMonth(); drawRef(); drawSun(); drawShadow(); drawFast(); drawQibla(); saveHash();
+  drawCards(today, yesterday); drawSteps(today, tz); drawYear(); drawAll(); drawMonth(); drawRef(); drawSun();
+  if (change === 'all' || change === 'asr') drawShadow();
+  if (change !== 'asr' && change !== 'isha') drawFast();
+  if (change === 'all') drawQibla();
+  saveHash();
 }
 
 // ---------- عناصر الاختيار ----------
@@ -1267,65 +1348,100 @@ for (const c of CITIES) groups.set(c.country, [...(groups.get(c.country) || []),
 $('city').append(...[...groups].map(([country, list]) => h('optgroup', { label: country }, ...list.map(c => h('option', { value: c.id }, c.name)))),
   h('option', { value: 'other' }, 'مكان آخر بالإحداثيات…'));
 $('ref').append(h('option', { value: '' }, 'عاصمة البلد (تلقائيًا)'), ...[...groups].map(([country, list]) => h('optgroup', { label: country }, ...list.map(c => h('option', { value: c.id }, c.name)))));
-$('ref').onchange = e => { state.ref = e.target.value; render() };
-const angle = m => m.ishaMin ? `الفجر ${m.fajr}° والعشاء بعد المغرب بـ ${m.ishaMin} دقيقة` : `الفجر ${m.fajr}° والعشاء ${m.isha}°`;
+$('ref').onchange = e => { state.ref = e.target.value; drawRef(); saveHash() };
+const interval = m => `${m.ishaMin} دقيقة بعد المغرب` + (m.ramadanMin ? ` (${m.ramadanMin} في ليالي رمضان حسب الاختيار)` : '');
+const angle = m => m.ishaMin ? `الفجر ${m.fajr}° والعشاء ${interval(m)}` : `الفجر ${m.fajr}° والعشاء ${m.isha}°`;
 $('method').append(...Object.entries(METHODS).map(([id, m]) => h('option', { value: id }, `${m.name}: ${angle(m)}`)), h('option', { value: 'custom' }, 'زوايا أكتبها بنفسي…'));
-$('methods').tBodies[0].append(...Object.values(METHODS).map(m => h('tr', null, h('td', null, m.name), h('td', null, `${m.fajr}°`), h('td', null, m.ishaMin ? `${m.ishaMin} دقيقة بعد المغرب` : `${m.isha}°`))));
+$('methods').tBodies[0].append(...Object.values(METHODS).map(m => h('tr', null, h('td', null, m.name), h('td', null, `${m.fajr}°`), h('td', null, m.ishaMin ? interval(m) : `${m.isha}°`))));
 const zones = (() => { try { return Intl.supportedValuesOf('timeZone') } catch { return [] } })();
 $('zone').append(...[...new Set([myZone, 'UTC', ...CITIES.map(c => c.zone), ...zones])].map(z => h('option', { value: z, dir: 'ltr' }, z)));
 
-$('city').onchange = e => {
-  if (!useCity(e.target.value)) Object.assign(state, { city: 'other', place: 'المكان المختار', found: false });
+// يتبع «اليوم» المنطقة الزمنية للمكان، بينما يظل التاريخ المختار يدويًا ثابتًا.
+function selectDate(date) {
+  followToday = !date;
+  Object.assign(state, date || E.localDate(state.zone));
+  $('inputNote').textContent = '';
   render();
+}
+function placeChanged() {
+  state.dst = true;
+  if (followToday) Object.assign(state, E.localDate(state.zone));
+  $('inputNote').textContent = '';
+  render();
+}
+$('city').onchange = e => {
+  if (!useCity(e.target.value)) Object.assign(state, { city: 'other', place: 'المكان المختار', found: false, cc: '' });
+  placeChanged();
 };
+$('pick').onsubmit = e => e.preventDefault();
 $('date').onchange = e => {
-  const v = /^(\d{4})-(\d\d)-(\d\d)$/.exec(e.target.value);
-  if (v && +v[1] >= 1900 && +v[1] <= 2200) { [state.y, state.m, state.d] = [+v[1], +v[2], +v[3]]; render() }
+  const date = E.parseDate(e.target.value);
+  if (date) return selectDate(date);
+  e.target.value = iso(state);
+  $('inputNote').textContent = 'اختر تاريخًا صحيحًا من 1900 إلى 2200. أُعيد التاريخ السابق.';
 };
 const shift = n => {
   const t = new Date(Date.UTC(state.y, state.m - 1, state.d + n));
-  [state.y, state.m, state.d] = [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; render();
+  const date = E.parseDate(t.toISOString().slice(0, 10));
+  if (date) selectDate(date);
 };
 $('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
-$('today').onclick = () => { const t = new Date(); [state.y, state.m, state.d] = [t.getFullYear(), t.getMonth() + 1, t.getDate()]; render() };
+$('today').onclick = () => selectDate(null);
 $('method').onchange = e => {
   const old = params();
   state.method = e.target.value;
   // الزوايا المخصصة تبدأ من زوايا الطريقة التي كانت مختارة
   if (state.method === 'custom' && old.fajr) Object.assign(state, { fajr: old.fajr, isha: old.isha || 18 });
-  render();
+  $('inputNote').textContent = '';
+  render('angles');
 };
-$('asr1').onclick = () => { state.asr = 1; render() }; $('asr2').onclick = () => { state.asr = 2; render() };
-$('dst').onchange = e => { state.dst = e.target.checked; render() };
-const number = (id, key, lo, hi) => $(id).onchange = e => { const v = +e.target.value; if (e.target.value !== '' && v >= lo && v <= hi) { state[key] = v; render() } };
-number('fajrAngle', 'fajr', 9, 21); number('ishaAngle', 'isha', 9, 21);
-const byHand = () => { if (state.found) Object.assign(state, { found: false, place: 'المكان المختار' }); state.cc = '' };
-for (const [id, hi] of [['lat', 66], ['lng', 180]]) $(id).onchange = e => {
-  const v = +e.target.value;
-  if (e.target.value !== '' && Math.abs(v) <= hi) { byHand(); state[id] = v; render() }
+$('asr1').onclick = () => { state.asr = 1; render('asr') };
+$('asr2').onclick = () => { state.asr = 2; render('asr') };
+$('dst').onchange = e => { state.dst = e.target.checked; drawYear(); saveHash() };
+$('ramadanIsha').onchange = e => { state.ramadanIsha = e.target.checked; render('isha') };
+const byHand = () => {
+  Object.assign(state, { found: false, place: 'المكان المختار', cc: '' });
+  placeChanged();
 };
-$('zone').onchange = e => { byHand(); state.zone = e.target.value; render() };
+for (const [id, key, label] of [['lat', 'lat', 'خط العرض'], ['lng', 'lng', 'خط الطول'], ['fajrAngle', 'fajr', 'زاوية الفجر'], ['ishaAngle', 'isha', 'زاوية العشاء']]) {
+  const field = $(id);
+  field.onchange = () => {
+    if (!Number.isFinite(field.valueAsNumber) || !field.validity.valid) {
+      field.value = state[key];
+      $('inputNote').textContent = `قيمة ${label} يجب أن تكون بين ${field.min} و${field.max}. أُعيدت القيمة السابقة.`;
+      return;
+    }
+    $('inputNote').textContent = '';
+    state[key] = field.valueAsNumber;
+    if (id === key) byHand();
+    else render(key === 'isha' ? 'isha' : 'angles');
+  };
+}
+$('zone').onchange = e => { state.zone = e.target.value; byHand() };
 
 // البحث بالاسم: الخدمة تعيد الإحداثيات والمنطقة الزمنية ورمز البلد
 let asking = null, waiting = 0;
+const searchHint = $('findNote').textContent;
 const findNote = words => $('findNote').textContent = words;
 async function search(name) {
-  asking?.abort();
+  resetSearch();
   name = name.trim();
-  if (name.length < 2) { $('found').hidden = true; return }
-  asking = new AbortController();
+  if (name.length < 2) return findNote('اكتب حرفين على الأقل للبحث.');
+  const request = new AbortController();
+  asking = request;
   findNote('جارٍ البحث…');
   try {
-    const answer = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ar&format=json&name=' + encodeURIComponent(name), { signal: asking.signal });
+    const answer = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ar&format=json&name=' + encodeURIComponent(name), { signal: request.signal });
     if (!answer.ok) throw new Error(answer.status);
     const all = (await answer.json()).results || [], list = all.filter(p => Math.abs(p.latitude) <= 66 && validZone(p.timezone));
+    if (request !== asking) return;
     $('found').replaceChildren(...list.map(p => h('li', null, h('button', {
       type: 'button',
       onclick: () => {
         if (!usePlace(p.name, p.latitude, p.longitude, p.timezone, BY_COUNTRY[p.country_code] || 'mwl', p.country_code)) return;
-        $('found').hidden = true; $('q').value = '';
+        resetSearch(); $('q').value = '';
         findNote(`اختير «${p.name}». طريقة الحساب وُضعت بحسب البلد، ويمكن تغييرها من القائمة.`);
-        render();
+        placeChanged();
       },
     }, h('b', null, p.name), h('small', null, [p.admin2, p.admin1, p.country].filter((x, i, a) => x && x !== p.name && a.indexOf(x) === i).join('، ')),
       h('small', { class: 'ltr' }, `${p.latitude.toFixed(2)}°, ${p.longitude.toFixed(2)}°`)))));
@@ -1334,27 +1450,38 @@ async function search(name) {
       : all.length ? 'الأماكن التي وُجدت قريبة من القطب، والحساب بالزوايا لا يصلح فيها.'
       : 'لم يُعثر على مكان بهذا الاسم. جرّب كتابته بالإنجليزية، أو اسم أقرب مدينة، أو اكتب الإحداثيات باليد من قائمة المدن.');
   } catch (e) {
-    if (e.name === 'AbortError') return;
+    if (request !== asking || e.name === 'AbortError') return;
     $('found').hidden = true;
     findNote('تعذر البحث الآن. البحث بالاسم يحتاج اتصالًا بالإنترنت، وبدونه يمكن كتابة الإحداثيات باليد من قائمة المدن.');
   }
 }
-$('find').onsubmit = e => { e.preventDefault(); clearTimeout(waiting); search($('q').value) };
-$('q').oninput = e => { clearTimeout(waiting); if (e.target.value.trim().length >= 3) waiting = setTimeout(search, 450, e.target.value) };
+function resetSearch() {
+  clearTimeout(waiting);
+  asking?.abort();
+  asking = null;
+  $('found').replaceChildren();
+  $('found').hidden = true;
+  findNote(searchHint);
+}
+$('find').onsubmit = e => { e.preventDefault(); search($('q').value) };
+$('q').oninput = e => {
+  resetSearch();
+  if (e.target.value.trim().length >= 3) waiting = setTimeout(search, 450, e.target.value);
+};
 $('locate').onclick = () => {
   const fail = () => $('placeNote').textContent = 'تعذر معرفة الموقع من الجهاز. اكتب خط العرض وخط الطول باليد.';
   if (!navigator.geolocation) return fail();
   navigator.geolocation.getCurrentPosition(p => {
     if (Math.abs(p.coords.latitude) > 66) return $('placeNote').textContent = 'هذا المكان قريب من القطب، والحساب بالزوايا لا يصلح فيه.';
     Object.assign(state, { city: 'other', place: 'موقعي', found: false, cc: '', lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), zone: myZone });
-    render();
+    placeChanged();
   }, fail, { maximumAge: 6e5, timeout: 15000 });
 };
 $('yearChart').onkeydown = e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1); $('yearChart').focus();
 };
-let width = 0;
+let width = $('yearChart').clientWidth;
 new ResizeObserver(() => { const w = $('yearChart').clientWidth; if (w && w !== width) { width = w; drawYear(); drawAll(); drawRef(); drawSun(); drawShadow(); drawFast() } }).observe($('yearChart'));
 render();
 })();

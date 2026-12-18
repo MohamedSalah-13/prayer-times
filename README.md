@@ -25,6 +25,9 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 - Search by name for any city or village in the world. The search needs a connection: it sends the typed name to the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api) (place data from [GeoNames](https://www.geonames.org/)), which returns the coordinates and the time zone.
 - Or pick one of 58 well-known cities (21 of them in Egypt), type the coordinates by hand, or use the device's location.
 - The calculation method starts from the country's usual one (15 methods, or your own angles) and can be changed.
+- Today follows the chosen place's local date. An explicitly selected date stays fixed when switching cities and is saved in the link. Dates range from 1900 to 2200.
+- Cards and tables use local clock time. You can hide clock changes on the annual prayer curve alone. Changing places resets this option. Times past midnight carry a next-day label.
+- Umm al-Qura sets Isha 90 minutes after Maghrib, extended to [120 minutes on Ramadan nights](https://www.aleqt.com/2011/07/02/article_555122.html). The first night begins at sunset before the first fasting day. Uncheck the option to keep 90 minutes year-round.
 
 Everything else runs in the browser with no connection and no server.
 
@@ -38,11 +41,13 @@ To check the calculation engine (prayer times, qibla, the sun's direction) again
 node check.mjs
 ```
 
+The offline checks also cover the ordering of available times in all 58 cities every day of 2026, date boundaries, clock changes and Ramadan nights. No additional packages are required.
+
 ## Limits to know about
 
 - Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
 - At high latitudes in summer the sun never reaches the Fajr and Isha angles. The page says so and leaves a gap; it does not yet apply the estimation rules that timetables use there.
-- The Umm al-Qura method uses 90 minutes after Maghrib for Isha all year, without the 120 minutes used in Ramadan.
+- If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
 - Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.
 - The qibla is given from true north. A compass reads from magnetic north, which is a few degrees off, differently in each place.
 - Places above 66° of latitude are not supported.

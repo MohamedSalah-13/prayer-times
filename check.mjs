@@ -3,11 +3,15 @@
 // here so the check needs no connection. A minute of difference is allowed, because that source rounds its own way.
 import { readFileSync } from 'node:fs';
 const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-const code = /<script id="engine">([\s\S]*?)<\/script>/.exec(page);
-if (!code) throw new Error('engine script not found in index.html');
-const holder = {};
-new Function('module', code[1])(holder);
-const E = holder.exports;
+function loadScript(id) {
+  const code = page.split(`<script id="${id}">`)[1]?.split('</script>')[0];
+  if (!code) throw new Error(`${id} script not found in index.html`);
+  const holder = {};
+  new Function('module', code)(holder);
+  return holder.exports;
+}
+const E = loadScript('engine');
+const { CITIES, METHODS } = loadScript('catalog');
 
 let failed = 0;
 const check = (ok, what) => { if (!ok) { failed++; console.error('FAIL ' + what) } };
@@ -104,5 +108,58 @@ for (const [lat, lng, tz] of [[30.0444, 31.2357, 2], [-6.2088, 106.8456, 7], [51
   }
 }
 
+// 9. The date belongs to the selected place. Reject impossible dates before indexing a year.
+const instant = new Date('2026-12-18T19:00:00Z');
+check(E.localDate('Africa/Cairo', instant).d === 18, 'Cairo local date');
+check(E.localDate('Australia/Sydney', instant).d === 19, 'Sydney is already on the next day');
+for (const value of ['1900-01-01', '2000-02-29', '2028-02-29', '2200-12-31']) {
+  check(E.parseDate(value)?.d === +value.slice(-2), `accepted date ${value}`);
+}
+for (const value of [null, '', '2026-13-01', '2026-00-01', '2026-04-31', '2026-01-00', '1900-02-29', '2026-02-29', '1899-12-31', '2201-01-01']) {
+  check(E.parseDate(value) === null, `rejected date ${value}`);
+}
+check(E.clock(24 + 3 / 60) === '12:03 ص (اليوم التالي)', 'Isha after midnight');
+check(E.clock(24 - 10 / 3600) === '12:00 ص (اليوم التالي)', 'rounding to the next day');
+check(E.clock(-0.25) === '11:45 م (اليوم السابق)', 'previous day');
+check(E.clock(0) === '12:00 ص' && E.clock(NaN) === '—', 'midnight and missing times');
+
+// 10. Check both sunset boundaries using the browser/runtime calendar, including the opt-out.
+const makkah = CITIES.find(c => c.id === 'makkah');
+const method = METHODS[makkah.method];
+const evening = (m, d, rule) => E.compute({ ...makkah, y: 2026, m, d, tz: 3, ...rule });
+if (E.hasHijri) {
+  check(evening(3, 1, method).isha.fixed === 120, 'Umm al-Qura in Ramadan');
+  for (let day = 1; day <= 60; day++) {
+    const following = E.hijriDate(2026, 2, day + 1);
+    const r = evening(2, day, method);
+    const expected = following.m === 9 ? 120 : 90;
+    check(Math.abs((r.isha.time - r.maghrib.time) * 60 - expected) < 1e-6, `Umm al-Qura evening ${day}`);
+  }
+}
+check(evening(3, 1, { ...method, ramadanMin: 0 }).isha.fixed === 90, 'Ramadan adjustment off');
+check(evening(3, 1, METHODS.qatar).isha.fixed === 90, 'other fixed intervals are unchanged');
+check(evening(6, 21, method).isha.fixed === 90, 'Umm al-Qura outside Ramadan');
+for (const [m, expected] of [[1, 1], [3, 0], [7, 1]]) {
+  check(E.zoneOffset('Africa/Casablanca', 2026, m, 1) === expected, `Rabat offset in month ${m}`);
+}
+
+// 11. Check every built-in city, using its actual defaults, throughout a full year.
+let cityDays = 0;
+for (const city of CITIES) {
+  const method = METHODS[city.method];
+  check(!!method, `default method for ${city.id}`);
+  for (let i = 1; i <= 365; i++) {
+    const date = new Date(Date.UTC(2026, 0, i)), m = date.getUTCMonth() + 1, d = date.getUTCDate();
+    const tz = E.zoneOffset(city.zone, 2026, m, d);
+    const r = E.compute({ ...city, y: 2026, m, d, tz, ...method });
+    const where = `${city.id} on ${m}/${d}`;
+    const times = KEYS.map(k => r[k].time).filter(Number.isFinite);
+    check(['sunrise', 'dhuhr', 'asr', 'maghrib'].every(k => Number.isFinite(r[k].time)), `${where}: missing daytime event`);
+    check(times.every((t, j) => !j || t > times[j - 1]), `${where}: times out of order`);
+    if (city.id === 'london' && m === 5 && d === 22) check(E.clock(r.isha.time).includes('اليوم التالي'), 'London late Isha');
+    cityDays++;
+  }
+}
+
 if (failed) { console.error(`${failed} prayer-time checks failed`); process.exit(1) }
-console.log('prayer times match their references and their own definitions');
+console.log(`Prayer-time checks passed, including ${cityDays} days across ${CITIES.length} cities.`);
