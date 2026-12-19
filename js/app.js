@@ -6,7 +6,7 @@
   const { PRAYERS, NAME, MONTHS, CITIES, METHODS, BY_COUNTRY } = PrayerCatalog;
   const { $, h, iso, dayName, clock, span, change, ltr, deg, signed } = PrayerUI;
   const { state, myZone, useCity, usePlace, validZone, saveHash, selectDate, placeChanged } = PrayerState;
-  const { params, direction, timeOf, offset, year, dayIndex } = PrayerCalculations;
+  const { params, direction, extra, tableTime, extraLabel, extraNote, offset, year, dayIndex } = PrayerCalculations;
   const { drawYear, drawAll } = PrayerCharts;
   const { drawEffects, factors } = PrayerAnalysis;
   const { drawMethods, selectMethodPrayer, drawRef } = PrayerComparison;
@@ -30,15 +30,16 @@
         if (k === 'isha' || k === 'maghrib') PrayerTwilight.setMorning(false);
         drawYear(); drawEffects(); drawRef(true); saveHash();
       },
-    }, h('b', null, name), h('span', { class: 't num' }, timeOf(k, today[k].time)),
+    }, h('b', null, name), h('span', { class: 't num' }, tableTime(k, today[k].time)),
       h('small', null, !isFinite(today[k].time) ? 'لا تتحقق العلامة' : !effects[k] ? 'لم تتحقق أمس' : `${change(effects[k].total)} عن أمس`))));
   }
 
   function drawSteps(today, tz) {
     const k = state.prayer, r = today[k], p = params(), name = NAME[k], φ = state.lat;
     const li = (words, code) => h('li', null, words, code ? h('code', null, code) : null);
-    const way = direction(k);
-    const shown = `ويُعرض ${timeOf(k, r.time)}` + (way ? ` بعد تقريبه احتياطًا إلى الدقيقة ${way > 0 ? 'التالية' : 'السابقة'}` : '');
+    const way = direction(k), more = extra(k);
+    const shown = `ويُعرض ${tableTime(k, r.time)}` + (more ? ` بعد حساب دقائق الاحتياط (${extraLabel(more)})` : '')
+      + (way ? ` ${more ? 'ثم' : 'بعد'} تقريبه احتياطًا إلى الدقيقة ${way > 0 ? 'التالية' : 'السابقة'}` : '');
     const list = [
       li(`المكان: خط العرض φ وخط الطول L، وفرق التوقيت عن غرينتش TZ في هذا اليوم.`, `φ = ${deg(φ, 4)}    L = ${deg(state.lng, 4)}    TZ = ${tz >= 0 ? '+' : '−'}${Math.abs(tz)} h`),
       li(`موقع الشمس لحظة ${name}: الميل δ ومعادلة الزمن EoT، ويخرجان من التاريخ وحده.`, `δ = ${deg(r.decl, 3)}    EoT = ${signed(r.eqt * 60, 2)} min = ${signed(r.eqt)} h`),
@@ -78,11 +79,13 @@
       for (const row of rows) row.classList.toggle('on', row.sectionRowIndex === state.d - 1);
       return;
     }
-    const { days } = year(), rows = days.filter(d => d.m === state.m);
+    const { days } = year(), rows = days.filter(d => d.m === state.m), added = extraNote();
     $('monthTitle').textContent = `جدول ${MONTHS[state.m - 1]} ${state.y} في ${state.place}`;
+    $('monthSub').textContent = (state.rounding === 'safe' ? 'مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى السابقة.' : 'مقرّبة إلى أقرب دقيقة.')
+      + (added ? ` تتضمن دقائق الاحتياط: ${added}.` : '') + ' اضغط أي يوم لاختياره.';
     $('month').tHead.replaceChildren(h('tr', null, h('th', null, 'اليوم'), ...PRAYERS.map(([k, name]) => h('th', null, h('i', { class: 'key', style: `--c:var(--${k})` }), name))));
     $('month').tBodies[0].replaceChildren(...rows.map(d => h('tr', { class: d.d === state.d ? 'on' : '', onclick: () => selectDate({ y: state.y, m: state.m, d: d.d }) },
-      h('td', null, String(d.d)), ...PRAYERS.map(([k]) => h('td', null, timeOf(k, d.t[k]))))));
+      h('td', null, String(d.d)), ...PRAYERS.map(([k]) => h('td', null, tableTime(k, d.t[k]))))));
   }
 
   function render(change = 'all') {
@@ -96,6 +99,12 @@
     $('ramadanIsha').checked = state.ramadanIsha;
     $('safeRounding').checked = state.rounding === 'safe';
     $('roundingNote').hidden = state.rounding !== 'safe';
+    const added = extraNote();
+    for (const [k] of PRAYERS) if (document.activeElement !== $('adjust-' + k)) $('adjust-' + k).value = state.adjust[k];
+    $('adjustState').textContent = added ? `: ${added}` : '';
+    $('adjustReset').disabled = !added;
+    $('adjustNote').hidden = !added;
+    $('adjustNote').textContent = added ? ` تتضمن دقائق الاحتياط: ${added}.` : '';
     $('place').hidden = state.city !== 'other'; $('angles').hidden = state.method !== 'custom';
     if (document.activeElement !== $('lat')) $('lat').value = state.lat;
     if (document.activeElement !== $('lng')) $('lng').value = state.lng;
@@ -181,6 +190,26 @@
   $('dst').onchange = e => { state.dst = e.target.checked; drawYear(); saveHash() };
   $('ramadanIsha').onchange = e => { state.ramadanIsha = e.target.checked; render('isha') };
   $('safeRounding').onchange = e => { state.rounding = e.target.checked ? 'safe' : 'nearest'; render() };
+  for (const [k, name] of PRAYERS) {
+    const field = $('adjust-' + k);
+    field.onchange = () => {
+      // الحقل الفارغ يعني أن لا دقائق لهذا الموعد.
+      const minutes = field.value.trim() ? field.valueAsNumber : 0;
+      if (field.validity.badInput || !Number.isInteger(minutes) || Math.abs(minutes) > E.ADJUST_LIMIT) {
+        field.value = state.adjust[k];
+        $('inputNote').textContent = `دقائق ${name} عدد صحيح بين ${ltr('−' + E.ADJUST_LIMIT)} و${E.ADJUST_LIMIT}. أُعيدت القيمة السابقة.`;
+        return;
+      }
+      $('inputNote').textContent = '';
+      state.adjust[k] = minutes;
+      render();
+    };
+  }
+  $('adjustReset').onclick = () => {
+    for (const [k] of PRAYERS) state.adjust[k] = 0;
+    $('inputNote').textContent = '';
+    render();
+  };
   const byHand = () => {
     Object.assign(state, { found: false, place: 'المكان المختار', cc: '' });
     placeChanged();

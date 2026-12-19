@@ -1,9 +1,9 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-19
-- **Commit:** reviewed at 99dbb77 (main); precautionary rounding was added in the commit after it
-- **Summary:** 20 done · 7 in progress · 10 remaining
-- **Checks at review time:** `node check.mjs` passed (14 suites, Node 24.14.1); CI and the GitHub Pages deployment for 99dbb77 succeeded; the rounding choice was exercised in a local browser with no console errors.
+- **Commit:** reviewed at 99dbb77 (main); precautionary rounding (49317df) and safety minutes for each time were added after it
+- **Summary:** 21 done · 7 in progress · 10 remaining
+- **Checks:** `node check.mjs` passes (15 suites, Node 24.14.1) with the safety minutes in place; CI and the GitHub Pages deployment for 49317df succeeded; the rounding choice and the safety minutes were exercised in a local browser with no console errors.
 
 The "remaining" list comes from the roadmap agreed in the previous development session (11 proposed features, of which the refraction simulator is now done). No GitHub issues, pull requests, tags, TODO markers or skipped tests exist.
 
@@ -27,19 +27,20 @@ The "remaining" list comes from the roadmap agreed in the previous development s
 - [x] Difference from the capital, city comparison, qibla with sun alignments — `js/comparison.js`, `js/qibla.js`
 - [x] Print/PDF, CSV, ICS and PNG/SVG exports — `js/exports.js`, `js/formats.js`, `js/images.js`
 - [x] Precautionary rounding choice for displayed times, tables and exports — `js/engine.js` (`safeDirection`, `wholeMinutes`), `js/calculations.js` (`timeOf`, `minuteOf`), `tests/rounding.test.mjs`
+- [x] Safety minutes for each time, added before rounding in the day cards, monthly table, night and Duha, fasting and exports, and kept in the link — `js/engine.js` (`parseAdjust`, `adjustText`, `nightTimes`), `js/calculations.js` (`tableTime`, `tableMinute`), `tests/adjustments.test.mjs`
 - [x] Five collapsible groups with navigation, bilingual README, offline test runner and CI — `js/navigation.js`, `check.mjs`, `.github/workflows/tests.yml`
 
 ## In progress
-- [ ] Elevation in the main times — the engine accepts `elevation` (`js/engine.js:185`) but only the simulator passes it (`js/elevation.js:40`); no setting on the main page
-- [ ] High latitudes for the main location — the simulator reaches 89°, the main location stops at 66° (`js/state.js:31`, `js/engine.js:208`); estimated times are shown apart and never enter tables or exports
+- [ ] Elevation in the main times — the engine accepts `elevation` (`js/engine.js:210`) but only the simulator passes it (`js/elevation.js:40`); no setting on the main page
+- [ ] High latitudes for the main location — the simulator reaches 89°, the main location stops at 66° (`js/state.js:35`, `js/engine.js:231`); estimated times are shown apart and never enter tables or exports
 - [ ] Accuracy verification — five reference days read from another calculator with a one-minute tolerance (`tests/engine.test.mjs:12`) and season tables; no comparison with official timetables
-- [ ] Hijri date — taken from the browser's Umm al-Qura calendar (`js/engine.js:91`); no manual day correction
+- [ ] Hijri date — taken from the browser's Umm al-Qura calendar (`js/engine.js:114`); no manual day correction
 - [ ] Offline places — 58 built-in cities (`js/catalog.js:38`); any other place needs the online search or typed coordinates
-- [ ] Settings — choices live in the link only (`js/state.js:67`); nothing is stored locally
-- [ ] Tests — the engine is covered well; browser code is only syntax-checked (`tests/files.test.mjs:21`), so charts, exports and controls are not exercised
+- [ ] Settings — choices live in the link only (`js/state.js:78`); nothing is stored locally
+- [ ] Tests — the engine is covered well; `tests/adjustments.test.mjs` loads the state and calculation scripts with a link, and the rest of the browser code is only syntax-checked (`tests/files.test.mjs:20`), so charts, export dialogs and controls are not exercised
 
 ## Remaining
-- [ ] Earliest sunrise and latest sunset analysis — source: roadmap item 2 (turning points already exist in `js/calculations.js:94`)
+- [ ] Earliest sunrise and latest sunset analysis — source: roadmap item 2 (turning points already exist in `js/calculations.js:108`)
 - [ ] Accuracy verification centre with official timetable import — source: roadmap item 3
 - [ ] Celestial dome simulator — source: roadmap item 4
 - [ ] Zenith sun and vanishing shadow simulator — source: roadmap item 5
@@ -52,8 +53,9 @@ The "remaining" list comes from the roadmap agreed in the previous development s
 
 ## Open questions
 - The previous session reported a hand-made single-file copy. It is not in the repository; where is it kept, and should it be?
-- Official timetables also add fixed safety minutes per prayer. The page rounds the minute only; per-prayer minute adjustments are not offered yet.
+- Safety minutes are typed by hand. Should the page also offer the minutes of known official bodies as ready choices, and from which sources?
 
 ## History
 - 2026-12-19 (99dbb77): First review. Refraction simulator completed since the roadmap was written; page now has 21 sections, 9 simulators, 26 scripts and 13 test suites.
 - 2026-12-19 (commit after 99dbb77): Added the precautionary rounding choice and its test suite (14 suites).
+- 2026-12-19 (after 49317df): Added safety minutes for each time and their test suite (15 suites). The monthly table note now follows the rounding choice.

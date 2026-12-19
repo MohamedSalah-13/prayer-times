@@ -4,6 +4,7 @@
 const PrayerCalculations = (() => {
   const E = PrayerEngine;
   const { PRAYERS, METHODS, CITIES } = PrayerCatalog;
+  const { ltr } = PrayerUI;
   const { state } = PrayerState;
 
   // ---------- الحساب ----------
@@ -16,6 +17,15 @@ const PrayerCalculations = (() => {
   const direction = key => state.rounding === 'safe' ? E.safeDirection(key) : 0;
   const timeOf = (key, hours, axis = false) => E.clock(hours, 60, axis, direction(key));
   const minuteOf = (key, hours) => E.wholeMinutes(hours, direction(key));
+  // دقائق الاحتياط تخصّ مواقيت الجدول: مواقيت اليوم والليل وجدول الشهر والصيام والملفات المحفوظة.
+  // الشروح والمحاكيات والرسوم تعرض اللحظة الفلكية، فتستعمل timeOf مباشرة. الإمساك يأخذ دقائق الفجر.
+  const extra = key => state.adjust[key === 'imsak' ? 'fajr' : key] || 0;
+  const tableTime = (key, hours, axis = false) => timeOf(key, hours + extra(key) / 60, axis);
+  const tableMinute = (key, hours) => minuteOf(key, hours + extra(key) / 60);
+  const extraLabel = minutes => ltr((minutes > 0 ? '+' : '−') + Math.abs(minutes)) + ' د';
+  // مثل «الفجر +2 د، المغرب −1 د» للمواعيد المذكورة في names، أو نص فارغ إن لم يُضف إليها شيء.
+  const extraNote = (names = Object.fromEntries(PRAYERS)) => PRAYERS.filter(([key]) => names[key] && state.adjust[key])
+    .map(([key]) => `${names[key]} ${extraLabel(state.adjust[key])}`).join('، ');
   const offset = (y, m, d) => offsetOf(state.zone, y, m, d);
   const at = (y, m, d, tz) => E.compute({ y, m, d, lat: state.lat, lng: state.lng, tz, asr: state.asr, ...params() });
 
@@ -110,5 +120,5 @@ const PrayerCalculations = (() => {
     return out;
   }
 
-  return { params, direction, timeOf, minuteOf, offset, at, year, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
+  return { params, direction, timeOf, minuteOf, extra, tableTime, tableMinute, extraLabel, extraNote, offset, at, year, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
 })();

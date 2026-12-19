@@ -88,6 +88,19 @@
   </div>
   <label class="note" id="ramadanRule" hidden><input type="checkbox" id="ramadanIsha"> اجعل العشاء بعد المغرب بساعتين في ليالي رمضان حسب تقويم أم القرى</label>
   <label class="note"><input type="checkbox" id="safeRounding"> قرّب المواقيت احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق والإمساك إلى الدقيقة السابقة</label>
+  <details class="note" id="adjustBox">
+    <summary>دقائق الاحتياط لكل موعد<span id="adjustState"></span></summary>
+    <div class="pick extra" id="adjust">
+      <label>الفجر<input id="adjust-fajr" type="number" step="1" min="-30" max="30" value="0"></label>
+      <label>الشروق<input id="adjust-sunrise" type="number" step="1" min="-30" max="30" value="0"></label>
+      <label>الظهر<input id="adjust-dhuhr" type="number" step="1" min="-30" max="30" value="0"></label>
+      <label>العصر<input id="adjust-asr" type="number" step="1" min="-30" max="30" value="0"></label>
+      <label>المغرب<input id="adjust-maghrib" type="number" step="1" min="-30" max="30" value="0"></label>
+      <label>العشاء<input id="adjust-isha" type="number" step="1" min="-30" max="30" value="0"></label>
+      <div class="field"><span>للعودة إلى الحساب</span><button class="btn" type="button" id="adjustReset">صفّر الدقائق</button></div>
+    </div>
+    <p class="note">دقائق تُضاف إلى الموعد المحسوب قبل تقريبه، والعدد السالب يُطرح، كما تفعل بعض الجهات في تقاويمها. تظهر في مواقيت اليوم وأوقات الليل والضحى وجدول الشهر والصيام والملفات المحفوظة، وتبقى الشروح والمحاكيات والرسوم على الحساب الفلكي. دقائق الفجر تنتقل إلى الإمساك كما هي.</p>
+  </details>
   <p class="note" id="inputNote" role="alert"></p>
   <p class="note" id="placeNote"></p>
 </div></div>
@@ -108,7 +121,7 @@
   </summary>
   <section id="times" data-label="مواقيت اليوم" aria-labelledby="dayTitle">
     <h2 id="dayTitle"></h2>
-    <p class="sub">اضغط أي صلاة لاختيارها. السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span></p>
+    <p class="sub">اضغط أي صلاة لاختيارها. السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span><span id="adjustNote" hidden></span></p>
     <div class="cards" id="cards"></div>
     <div class="timeLinks">
       <a href="#stepsSection" id="stepsLink">كيف حُسب الوقت؟</a>
@@ -166,7 +179,7 @@
 
   <section id="monthly" data-label="جدول الشهر" aria-labelledby="monthTitle">
     <h2 id="monthTitle"></h2>
-    <p class="sub">مقرّبة إلى أقرب دقيقة. اضغط أي يوم لاختياره.</p>
+    <p class="sub" id="monthSub">مقرّبة إلى أقرب دقيقة. اضغط أي يوم لاختياره.</p>
     <div class="scroll"><table id="month"><thead></thead><tbody></tbody></table></div>
   </section>
 
@@ -177,7 +190,7 @@
     <ul class="turns" id="fastFacts"></ul>
     <div id="ramadanBox">
       <h3 id="ramadanTitle"></h3>
-      <p class="sub">بداية رمضان هنا بحساب تقويم أم القرى، وقد تتقدم أو تتأخر يومًا بحسب رؤية الهلال في بلدك. الإمساك عند الفجر والإفطار عند المغرب. اضغط أي يوم لاختياره.<span id="imsakNote" hidden> في التقريب الاحتياطي يتقدّم الإمساك إلى الدقيقة السابقة ويتأخر الإفطار إلى التالية، فقد يسبق الإمساك هنا فجر الجدول الشهري بدقيقة.</span></p>
+      <p class="sub">بداية رمضان هنا بحساب تقويم أم القرى، وقد تتقدم أو تتأخر يومًا بحسب رؤية الهلال في بلدك. الإمساك عند الفجر والإفطار عند المغرب. اضغط أي يوم لاختياره.<span id="imsakNote" hidden> في التقريب الاحتياطي يتقدّم الإمساك إلى الدقيقة السابقة ويتأخر الإفطار إلى التالية، فقد يسبق الإمساك هنا فجر الجدول الشهري بدقيقة.</span><span id="fastAdjust" hidden></span></p>
       <div class="scroll"><table id="ramadan"><thead></thead><tbody></tbody></table></div>
     </div>
   </section>

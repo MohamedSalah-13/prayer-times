@@ -65,7 +65,15 @@ The page shows times rounded to the nearest minute. A displayed time may fall up
 
 Precautionary rounding moves the start of each prayer to the next minute. Sunrise moves to the previous minute because it ends the time of Fajr. In the Ramadan timetable Fajr marks the start of fasting, so it moves to the previous minute and Maghrib to the next. Fajr there can therefore fall a minute before Fajr in the monthly table. A time that falls exactly on a minute stays where it is.
 
-The choice applies to the day cards, tables and simulators that show times to the minute, and to printing, CSV and ICS. It is kept in the link and stated on printed timetables. Calculations, differences, durations and charts stay unchanged, and the parts of the night and the Duha window keep the nearest minute. This rounds the minute only. It does not add the safety minutes some official timetables use.
+The choice applies to the day cards, tables and simulators that show times to the minute, and to printing, CSV and ICS. It is kept in the link and stated on printed timetables. Calculations, differences, durations and charts stay unchanged, and the parts of the night and the Duha window keep the nearest minute. This rounds the minute only. The safety minutes some official timetables use are a separate choice, described next.
+
+## Safety minutes for each time
+
+Some official bodies add fixed minutes to a computed time before publishing it. To do the same, open **دقائق الاحتياط لكل موعد** under the place and date settings and enter a whole number from −30 to 30 for each time. A positive number moves the time later and a negative one earlier. The minutes are added to the computed moment first, then the result is rounded by the chosen rounding.
+
+The minutes apply to the day cards, the monthly table, the fasting section and the Ramadan timetable, and to printing, CSV and ICS for these tables. The night is divided and the Duha window estimated from the times after the minutes are added. Fajr shown for fasting takes the minutes of Fajr unchanged, so moving Fajr later moves the start of fasting with it. The calculation steps, comparisons, simulators and charts keep the astronomical moment without these minutes. The page lists the added minutes next to every table that includes them.
+
+The minutes are kept in the link as `adj`, in the order Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha, for example `adj=2_0_0_0_3_0`. The page does not know the minutes of any particular body. Take them from the timetable you follow.
 
 ## Reading night and Duha times
 
@@ -168,7 +176,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/engine.js`, `js/catalog.js` | Astronomy, calendar calculations, cities and methods |
 | `js/night.js` | Night timeline, local dates and Duha window |
 | `js/ui.js`, `js/state.js` | DOM helpers, formatting, selections and URL state |
-| `js/calculations.js` | Annual calculations, cached results and rounding of displayed times |
+| `js/calculations.js` | Annual calculations, cached results, rounding of displayed times and safety minutes |
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
@@ -211,13 +219,15 @@ Run `node tests/analemma.test.mjs` to check the sign of the equation term, mean-
 
 Run `node tests/rounding.test.mjs` to check the precautionary direction of every time in 58 cities during 2026, that a time exactly on a minute stays in place, and that calendar events match the displayed minute.
 
+Run `node tests/adjustments.test.mjs` to check that safety minutes are read from the link and invalid values refused, that every time in 58 cities during 2026 moves by exactly the minutes entered under both kinds of rounding, and their effect on night fractions, the Duha window and calendar events.
+
 Run `node tests/exports.test.mjs` to check Arabic CSV, Ramadan dates, leap years and calendar events across clock changes, missing times and midnight boundaries.
 
 Run `node tests/refraction.test.mjs` to check reference agreement, shift directions and solar altitudes in 58 cities, plus disappearing and returning horizon crossings at both latitude limits in a leap year.
 
 ## Limits to know about
 
-- Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
+- Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and the page adds such minutes only when you enter them, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
 - In summer the Sun may never reach the Fajr or Isha angle. Night fractions require both a sunset and the following sunrise.
 - If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
 - Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.
