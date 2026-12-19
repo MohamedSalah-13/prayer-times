@@ -12,6 +12,10 @@ const PrayerCalculations = (() => {
     const method = METHODS[id];
     return method.ramadanMin && !state.ramadanIsha ? { ...method, ramadanMin: 0 } : method;
   }
+  // المواقيت المعروضة بالدقيقة تتبع اختيار التقريب. المفتاح imsak يخصّ الفجر حين يُعرض للإمساك.
+  const direction = key => state.rounding === 'safe' ? E.safeDirection(key) : 0;
+  const timeOf = (key, hours, axis = false) => E.clock(hours, 60, axis, direction(key));
+  const minuteOf = (key, hours) => E.wholeMinutes(hours, direction(key));
   const offset = (y, m, d) => offsetOf(state.zone, y, m, d);
   const at = (y, m, d, tz) => E.compute({ y, m, d, lat: state.lat, lng: state.lng, tz, asr: state.asr, ...params() });
 
@@ -106,5 +110,5 @@ const PrayerCalculations = (() => {
     return out;
   }
 
-  return { params, offset, at, year, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
+  return { params, direction, timeOf, minuteOf, offset, at, year, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
 })();

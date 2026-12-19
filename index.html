@@ -87,6 +87,7 @@
     <label>زاوية العشاء تحت الأفق (درجة)<input id="ishaAngle" type="number" step="0.1" min="9" max="21" inputmode="decimal"></label>
   </div>
   <label class="note" id="ramadanRule" hidden><input type="checkbox" id="ramadanIsha"> اجعل العشاء بعد المغرب بساعتين في ليالي رمضان حسب تقويم أم القرى</label>
+  <label class="note"><input type="checkbox" id="safeRounding"> قرّب المواقيت احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق والإمساك إلى الدقيقة السابقة</label>
   <p class="note" id="inputNote" role="alert"></p>
   <p class="note" id="placeNote"></p>
 </div></div>
@@ -107,7 +108,7 @@
   </summary>
   <section id="times" data-label="مواقيت اليوم" aria-labelledby="dayTitle">
     <h2 id="dayTitle"></h2>
-    <p class="sub">اضغط أي صلاة لاختيارها. السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.</p>
+    <p class="sub">اضغط أي صلاة لاختيارها. السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span></p>
     <div class="cards" id="cards"></div>
     <div class="timeLinks">
       <a href="#stepsSection" id="stepsLink">كيف حُسب الوقت؟</a>
@@ -176,7 +177,7 @@
     <ul class="turns" id="fastFacts"></ul>
     <div id="ramadanBox">
       <h3 id="ramadanTitle"></h3>
-      <p class="sub">بداية رمضان هنا بحساب تقويم أم القرى، وقد تتقدم أو تتأخر يومًا بحسب رؤية الهلال في بلدك. الإمساك عند الفجر والإفطار عند المغرب. اضغط أي يوم لاختياره.</p>
+      <p class="sub">بداية رمضان هنا بحساب تقويم أم القرى، وقد تتقدم أو تتأخر يومًا بحسب رؤية الهلال في بلدك. الإمساك عند الفجر والإفطار عند المغرب. اضغط أي يوم لاختياره.<span id="imsakNote" hidden> في التقريب الاحتياطي يتقدّم الإمساك إلى الدقيقة السابقة ويتأخر الإفطار إلى التالية، فقد يسبق الإمساك هنا فجر الجدول الشهري بدقيقة.</span></p>
       <div class="scroll"><table id="ramadan"><thead></thead><tbody></tbody></table></div>
     </div>
   </section>

@@ -4,7 +4,8 @@
 const PrayerCoordinates = (() => {
   const E = PrayerEngine;
   const { PRAYERS, NAME } = PrayerCatalog;
-  const { $, h, s, dayName, clock, ltr, deg, hm } = PrayerUI;
+  const { $, h, s, dayName, ltr, deg, hm } = PrayerUI;
+  const { timeOf } = PrayerCalculations;
   const { ticks, path, range } = PrayerCharts;
   const axes = [
     { key: 'lat', id: 'geoLat', limit: 66, step: 1, name: 'العرض' },
@@ -85,14 +86,14 @@ const PrayerCoordinates = (() => {
       if (editing !== key) $(id).value = value;
       $(id + 'Range').value = value;
       $(id + 'Range').setAttribute('aria-valuetext', deg(value, 4));
-      $(id + 'Read').textContent = `${NAME[prayer]} ${clock(times[prayer].time)} · ${minutes(delta)}`;
+      $(id + 'Read').textContent = `${NAME[prayer]} ${timeOf(prayer, times[prayer].time)} · ${minutes(delta)}`;
       axis.mark(delta);
     }
     for (const [i, [key]] of PRAYERS.entries()) {
       const row = $('geoTable').tBodies[0].rows[i];
       row.classList.toggle('on', key === prayer);
-      row.cells[1].textContent = clock(base[key].time);
-      row.cells[2].textContent = clock(result[key].time);
+      row.cells[1].textContent = timeOf(key, base[key].time);
+      row.cells[2].textContent = timeOf(key, result[key].time);
       row.cells[3].textContent = minutes(gap(result, key));
     }
     const duration = t => t.maghrib.time - t.sunrise.time;

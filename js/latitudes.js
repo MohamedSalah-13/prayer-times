@@ -6,7 +6,7 @@ const PrayerLatitudes = (() => {
   const { NAME } = PrayerCatalog;
   const { $, h, s, ltr, deg, clock, dayName, hm } = PrayerUI;
   const { state, selectDate } = PrayerState;
-  const { year, dayIndex } = PrayerCalculations;
+  const { year, dayIndex, timeOf } = PrayerCalculations;
   const { chartWidth, dayMarker, path, text, months, hover, pickDay } = PrayerCharts;
   const rules = [['half', 'نصف الليل'], ['seventh', 'سُبع الليل'], ['angle', 'نسبة الزاوية']];
   const keys = ['fajr', 'isha', 'sunrise', 'maghrib'];
@@ -26,7 +26,7 @@ const PrayerLatitudes = (() => {
     }
     const estimates = E.latitudeEstimates(origin, base, state.zone);
     $('missingResult').replaceChildren(...absent.map(k => h('strong', null, estimates[k]
-      ? `${NAME[k]} تقديريًا ${clock(estimates[k][rule.value])}. `
+      ? `${NAME[k]} تقديريًا ${timeOf(k, estimates[k][rule.value])}. `
       : `تعذّر تقدير ${NAME[k]} لغياب الشروق أو الغروب اللازم. `)),
       'للمقارنة فقط. اتّبع تقويم بلدك المعتمد.');
   }
@@ -36,12 +36,12 @@ const PrayerLatitudes = (() => {
     const fixed = times.isha.fixed;
     const cell = (key, id) => {
       const raw = times[key], value = parts[key]?.[id];
-      if (!id) return h('td', null, clock(raw.time), h('small', null,
+      if (!id) return h('td', null, timeOf(key, raw.time), h('small', null,
         !finite(raw.time) ? 'غير متاح' : raw.fixed ? 'فاصل ثابت' : 'فلكي'));
-      if (raw.fixed) return h('td', null, clock(raw.time), h('small', null, 'فاصل ثابت'));
+      if (raw.fixed) return h('td', null, timeOf(key, raw.time), h('small', null, 'فاصل ثابت'));
       if (!finite(value)) return h('td', null, '—');
       const needed = !finite(raw.time);
-      return h('td', { class: needed ? 'estimated' : '' }, clock(value),
+      return h('td', { class: needed ? 'estimated' : '' }, timeOf(key, value),
         h('small', null, needed ? 'تقديري' : 'للمقارنة'));
     };
     const row = ([id, label]) => h('tr', null, h('th', { scope: 'row' }, label), cell('fajr', id), cell('isha', id));
@@ -51,10 +51,10 @@ const PrayerLatitudes = (() => {
       : 'عند وجود العلامة الفلكية تظل أوقات التقدير أمثلة للمقارنة فقط. الشرطة تعني تعذّر الحساب.';
     const describe = (key, period) => {
       const p = parts[key];
-      return p ? `${period} من ${clock(p.start)} إلى ${clock(p.end)}، ومدتها ${hm(p.duration)}.` : `${period} غير مكتملة.`;
+      return p ? `${period} من ${timeOf('maghrib', p.start)} إلى ${timeOf('sunrise', p.end)}، ومدتها ${hm(p.duration)}.` : `${period} غير مكتملة.`;
     };
     $('polarNights').textContent = describe('fajr', 'ليلة تقدير الفجر') + (fixed ? '' : ' ' + describe('isha', 'ليلة تقدير العشاء'));
-    $('polarEdges').textContent = `الشروق ${clock(times.sunrise.time)} · المغرب ${clock(times.maghrib.time)}`;
+    $('polarEdges').textContent = `الشروق ${timeOf('sunrise', times.sunrise.time)} · المغرب ${timeOf('maghrib', times.maghrib.time)}`;
     const notes = [];
     if (!finite(times.sunrise.time) && !finite(times.maghrib.time)) {
       notes.push(E.sunAt(o, times.dhuhr.time).alt > -.833

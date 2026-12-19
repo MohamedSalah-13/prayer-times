@@ -4,9 +4,9 @@
 const PrayerSeasons = (() => {
   const E = PrayerEngine;
   const { PRAYERS } = PrayerCatalog;
-  const { $, h, dayName, clock, deg, ltr, hm } = PrayerUI;
+  const { $, h, dayName, deg, ltr, hm } = PrayerUI;
   const { state } = PrayerState;
-  const { year } = PrayerCalculations;
+  const { year, timeOf } = PrayerCalculations;
   const { create, labels, names, shifted } = PrayerYearPreview;
   const ref = $('seasonRef');
   const sameClock = $('seasonClock'), table = $('seasonTable');
@@ -42,8 +42,8 @@ const PrayerSeasons = (() => {
       const cells = table.tBodies[0].rows[i].cells;
       const a = current.t[key], b = base.t[key] + correction;
       const gap = Math.round(E.minuteGap(a, b) * 10) / 10;
-      cells[1].textContent = clock(a);
-      cells[2].textContent = clock(b);
+      cells[1].textContent = timeOf(key, a);
+      cells[2].textContent = timeOf(key, b);
       cells[3].textContent = !Number.isFinite(gap) ? '—' : !gap ? '0' : ltr((gap > 0 ? '+' : '−') + Math.abs(gap));
       cells[3].className = gap < 0 ? 'early' : gap > 0 ? 'late' : '';
       if (!Number.isFinite(gap)) missing = true;

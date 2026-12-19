@@ -4,9 +4,9 @@
 const PrayerComparison = (() => {
   const E = PrayerEngine;
   const { PRAYERS, NAME, MONTHS, CITIES, METHODS, methodRule } = PrayerCatalog;
-  const { $, h, s, ltr, clock, seconds, dayName } = PrayerUI;
+  const { $, h, s, ltr, seconds, dayName } = PrayerUI;
   const { state, useCity, placeChanged } = PrayerState;
-  const { params, year, seriesOf, methodTime, refCity, dayIndex, offsetOf } = PrayerCalculations;
+  const { params, timeOf, minuteOf, year, seriesOf, methodTime, refCity, dayIndex, offsetOf } = PrayerCalculations;
   const { chartWidth, dayMarker, ticks, range, path, area, text, months, hover, tipRow, pickDay } = PrayerCharts;
 
   // ---------- المقارنة بالدقائق ----------
@@ -88,13 +88,13 @@ const PrayerComparison = (() => {
       const ref = id === base.id, color = groups.get(rule).color;
       const cell = k => {
         const value = times[k](i), diff = E.minuteGap(value, base.times[k](i));
-        return h('td', null, h('strong', null, clock(value)), ref ? null : gapLabel(diff),
+        return h('td', null, h('strong', null, timeOf(k, value)), ref ? null : gapLabel(diff),
           h('small', null, k === key ? h('i', { style: `--c:var(--${color})` }) : null, methodRule(method, k)));
       };
       return h('tr', { class: [ref ? 'on' : '', isolatedRule === rule ? 'marked' : ''].join(' ').trim(), style: `--c:var(--${color})` },
         h('th', { scope: 'row' }, method.name, ref ? h('small', null, 'المرجع') : null), cell('fajr'), cell('isha'));
     }));
-    const common = ['sunrise', 'dhuhr', 'asr', 'maghrib'].map(k => NAME[k] + ' ' + clock(days[i].t[k]));
+    const common = ['sunrise', 'dhuhr', 'asr', 'maghrib'].map(k => NAME[k] + ' ' + timeOf(k, days[i].t[k]));
     table.tFoot.replaceChildren(h('tr', null, h('td', { colSpan: 3 }, 'تتفق الطرق عند تثبيت مذهب العصر على هذه المواقيت. ' + common.join(' · '))));
   }
 
@@ -149,7 +149,7 @@ const PrayerComparison = (() => {
       const span = v => { const a = v.filter(isFinite); if (!a.length) return '—'; const lo = whole(Math.min(...a)), hi = whole(Math.max(...a)); return lo === hi ? plus(lo) : `${plus(lo)} إلى ${plus(hi)}` };
       $('diff').tHead.replaceChildren(head(''));
       $('diff').tBodies[0].replaceChildren(
-        h('tr', { class: 'on' }, h('td', null, dayName(state.m, state.d)), ...PRAYERS.map(([k]) => h('td', null, plus(Math.round(days[i].t[k] * 60) - Math.round(base[i][k] * 60))))),
+        h('tr', { class: 'on' }, h('td', null, dayName(state.m, state.d)), ...PRAYERS.map(([k]) => h('td', null, plus(minuteOf(k, days[i].t[k]) - minuteOf(k, base[i][k]))))),
         h('tr', null, h('td', null, `متوسط ${MONTHS[state.m - 1]}`), ...PRAYERS.map(([k]) => h('td', null, plus(monthMean(mine, k))))),
         h('tr', null, h('td', null, `المدى في ${state.y}`), ...PRAYERS.map(([k]) => h('td', null, span(all[k])))));
 
@@ -167,7 +167,7 @@ const PrayerComparison = (() => {
       host.replaceChildren(svg);
       hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
         h('b', null, dayName(days[j].m, days[j].d)),
-        tipRow(key, `${NAME[key]}: ${state.place} ${clock(mine[j][key])}، ${ref.name} ${clock(base[j][key])}`, isFinite(v[j]) ? (Math.abs(v[j]) < 1 / 120 ? 'لا فرق' : (v[j] > 0 ? 'بعدها بـ ' : 'قبلها بـ ') + seconds(v[j] * 60)) : '—'),
+        tipRow(key, `${NAME[key]}: ${state.place} ${timeOf(key, mine[j][key])}، ${ref.name} ${timeOf(key, base[j][key])}`, isFinite(v[j]) ? (Math.abs(v[j]) < 1 / 120 ? 'لا فرق' : (v[j] > 0 ? 'بعدها بـ ' : 'قبلها بـ ') + seconds(v[j] * 60)) : '—'),
       ], j => pickDay(days, j));
       host.setAttribute('aria-label', `فرق وقت ${NAME[key]} بين ${state.place} و${ref.name} لكل يوم من ${state.y}.`);
       $('gapTitle').textContent = `فرق ${NAME[key]} على مدار ${state.y}`;

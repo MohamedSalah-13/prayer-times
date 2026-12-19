@@ -2,10 +2,10 @@
 'use strict';
 
 const PrayerExports = (() => {
-  const { $, h, clock, iso, hm } = PrayerUI;
+  const { $, h, iso, hm } = PrayerUI;
   const { PRAYERS, MONTHS, HIJRI } = PrayerCatalog;
   const { state } = PrayerState;
-  const { year, dayIndex, params } = PrayerCalculations;
+  const { year, dayIndex, params, timeOf, minuteOf } = PrayerCalculations;
   const E = PrayerEngine, F = PrayerFormats;
   const dialog = $('exportDialog'), period = $('exportPeriod');
   const hijri = $('exportHijri'), coords = $('exportCoords');
@@ -18,6 +18,10 @@ const PrayerExports = (() => {
   };
   let id, rows, prayers;
   const timetable = () => ['cards', 'month', 'ramadan'].includes(id);
+  // في الإمساكية يُعرض الفجر للإمساك، فيأخذ اسمه واتجاه تقريبه كما في جدول الصفحة.
+  const role = key => id === 'ramadan' && key === 'fajr' ? 'imsak' : key;
+  const fasting = { fajr: 'الفجر (الإمساك)', maghrib: 'المغرب (الإفطار)' };
+  const safe = () => state.rounding === 'safe';
   const clean = value => value.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim();
   function download(blob, filename) {
     const url = URL.createObjectURL(blob);
@@ -35,7 +39,7 @@ const PrayerExports = (() => {
       ' · العصر ' + (state.asr === 2 ? 'مِثلان' : 'مِثل واحد');
   }
   const coordinates = () => coords.checked ? `${state.lat}, ${state.lng}` : '';
-  const description = () => [state.zone, method(), coordinates()].filter(Boolean).join(' · ');
+  const description = () => [state.zone, method(), safe() ? 'تقريب احتياطي' : '', coordinates()].filter(Boolean).join(' · ');
   const selected = () => period.value === 'year' ? 'سنة ' + state.y : period.selectedOptions[0].textContent;
 
   function update() {
@@ -43,7 +47,8 @@ const PrayerExports = (() => {
     if (timetable()) {
       const scope = id === 'ramadan' ? id : Number(period.value) || period.value;
       rows = F.schedule(year().days, state.y, scope, dayIndex(), E.hijriDate);
-      prayers = PRAYERS.filter(([key]) => $('pick-' + key).checked);
+      prayers = PRAYERS.filter(([key]) => $('pick-' + key).checked)
+        .map(([key, name]) => [key, id === 'ramadan' && fasting[key] || name]);
       const count = rows.reduce((sum, row) => sum + prayers.filter(([key]) => Number.isFinite(row.t[key])).length, 0);
       const missing = rows.length * prayers.length - count;
       valid = prayers.length > 0 && rows.length > 0;
@@ -89,16 +94,18 @@ const PrayerExports = (() => {
         if (ramadan) headers.push('مدة الصيام');
         pages.set(group, { title, headers, data: [], note: ramadan
           ? 'أيام رمضان الواقعة في السنة المختارة حسب تقويم أم القرى. قد تختلف البداية حسب الرؤية المحلية.'
-          : 'المواقيت بتوقيت المكان مقربة لأقرب دقيقة. الشرطة تعني غياب العلامة الفلكية.' });
+            + (safe() ? ' التقريب احتياطي: الإمساك والشروق إلى الدقيقة السابقة، وبقية المواقيت إلى التالية.' : '')
+          : (safe() ? 'المواقيت بتوقيت المكان مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى السابقة.'
+            : 'المواقيت بتوقيت المكان مقربة لأقرب دقيقة.') + ' الشرطة تعني غياب العلامة الفلكية.' });
       }
       const page = pages.get(group);
       const times = prayers.map(([key]) => {
-        const time = row.t[key];
-        if (!printing || !Number.isFinite(time)) return clock(time);
-        const shift = Math.floor(Math.round(time * 3600 / 60) / 1440);
-        if (!shift) return clock(time);
+        const time = row.t[key], as = role(key);
+        if (!printing || !Number.isFinite(time)) return timeOf(as, time);
+        const shift = Math.floor(minuteOf(as, time) / 1440);
+        if (!shift) return timeOf(as, time);
         page.hasShift = true;
-        return clock(time, 60, true) + (shift > 0 ? '⁺¹' : '⁻¹');
+        return timeOf(as, time, true) + (shift > 0 ? '⁺¹' : '⁻¹');
       });
       const cells = [row.date, ...(hijri.checked ? [hijriLabel(row.hijri)] : []), ...times];
       if (ramadan) cells.push(hm(row.t.maghrib - row.t.fajr));
@@ -152,7 +159,8 @@ const PrayerExports = (() => {
   }
 
   function saveICS() {
-    const result = F.calendar(rows, prayers, { place: state.place, title: filename(), description: description(), hijri: hijri.checked });
+    const result = F.calendar(rows, prayers, { place: state.place, title: filename(), description: description(), hijri: hijri.checked,
+      minute: (key, hours) => minuteOf(role(key), hours) });
     download(new Blob([result.text], { type: 'text/calendar;charset=utf-8' }), filename() + '.ics');
   }
 

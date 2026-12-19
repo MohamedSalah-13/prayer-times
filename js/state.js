@@ -14,6 +14,8 @@ const PrayerState = (() => {
     lat: 0, lng: 0, zone: myZone, place: '', found: false, cc: '', ref: '',
     ramadanIsha: E.hasHijri,
     method: 'egypt', fajr: 18, isha: 17, asr: 1, prayer: 'fajr', dst: true,
+    // nearest لأقرب دقيقة، أو safe للتقريب الاحتياطي في المواقيت المعروضة بالدقيقة.
+    rounding: 'nearest',
   };
   const useCity = id => {
     const c = CITIES.find(c => c.id === id);
@@ -59,6 +61,8 @@ const PrayerState = (() => {
       else invalid.push('زاوية ' + NAME[k]);
     }
     if (q.get('a') === '2') state.asr = 2;
+    if (q.get('round') === 'safe') state.rounding = 'safe';
+    else if (q.has('round')) invalid.push('التقريب');
     if (Object.hasOwn(NAME, q.get('p'))) state.prayer = q.get('p');
     else if (q.has('p')) invalid.push('الصلاة');
     if (invalid.length) $('inputNote').textContent = 'استُخدمت القيم الافتراضية للبيانات غير الصالحة في الرابط (' + invalid.join('، ') + ').';
@@ -73,6 +77,7 @@ const PrayerState = (() => {
     if (E.hasHijri && !state.ramadanIsha) q.set('ramadan', '0');
     if (state.method === 'custom') { q.set('f', state.fajr); q.set('i', state.isha) }
     if (state.asr === 2) q.set('a', '2');
+    if (state.rounding === 'safe') q.set('round', 'safe');
     q.set('p', state.prayer);
     if (!state.dst) q.set('dst', '0');
     if (state.ref) q.set('r', state.ref);

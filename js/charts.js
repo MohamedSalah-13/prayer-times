@@ -5,7 +5,7 @@ const PrayerCharts = (() => {
   const { PRAYERS, NAME, MONTHS } = PrayerCatalog;
   const { $, h, s, clock, dayName, change } = PrayerUI;
   const { state, selectDate } = PrayerState;
-  const { year, dayIndex, params, turningPoints } = PrayerCalculations;
+  const { year, dayIndex, params, turningPoints, timeOf } = PrayerCalculations;
 
   // ---------- الرسم ----------
   // تشترك الرسوم بعرض القسم. نقيسه عند تغيّر العرض فقط، قبل رسم الأقسام.
@@ -167,7 +167,7 @@ const PrayerCharts = (() => {
       const px = x(t.i), py = ya(shown[t.i]), up = t.kind === 'max';
       svg.append(s('circle', { class: 'dot', cx: px, cy: py, r: 5, fill: color }));
       svg.append(text(px < L + 130 ? Math.max(px - 6, L) : px > W - R - 130 ? px + 6 : px, up ? Math.max(py - 12, 14) : Math.min(py + 22, A.top + A.h - 4),
-        `${up ? 'قمة' : 'قاع'}: ${clock(shown[t.i])} · ${dayName(days[t.i].m, days[t.i].d)}`, px < L + 130 ? 'left' : px > W - R - 130 ? 'right' : 'middle', 'strong'));
+        `${up ? 'قمة' : 'قاع'}: ${timeOf(key, shown[t.i])} · ${dayName(days[t.i].m, days[t.i].d)}`, px < L + 130 ? 'left' : px > W - R - 130 ? 'right' : 'middle', 'strong'));
     }
     moveYear = dayMarker(svg, x, A.top, A.top + A.h, i => [[ya(shown[i]), 'var(--ink)']], 5.5);
     host.replaceChildren(svg);
@@ -212,7 +212,7 @@ const PrayerCharts = (() => {
     host.replaceChildren(svg);
     hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
       h('b', null, dayName(days[j].m, days[j].d)),
-      ...PRAYERS.map(([k, name]) => tipRow(k, name, clock(days[j].t[k]))),
+      ...PRAYERS.map(([k, name]) => tipRow(k, name, timeOf(k, days[j].t[k]))),
     ], j => pickDay(days, j));
     $('allTitle').textContent = `شكل اليوم في ${state.place} على مدار ${state.y}`;
     host.setAttribute('aria-label', `المواقيت الستة في ${state.place} لكل يوم من ${state.y}. الأرقام في الجدول أسفل الصفحة.`);

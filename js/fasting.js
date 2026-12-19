@@ -4,9 +4,9 @@
 const PrayerFasting = (() => {
   const E = PrayerEngine;
   const { HIJRI } = PrayerCatalog;
-  const { $, h, s, clock, dayName, seconds, hm } = PrayerUI;
+  const { $, h, s, dayName, seconds, hm } = PrayerUI;
   const { state } = PrayerState;
-  const { year, dayIndex } = PrayerCalculations;
+  const { year, dayIndex, timeOf } = PrayerCalculations;
   const { chartWidth, dayMarker, ticks, HOURS, range, path, text, months, hover, pickDay } = PrayerCharts;
 
   // ---------- ساعات الصيام ----------
@@ -44,7 +44,7 @@ const PrayerFasting = (() => {
     hover(host, svg, { n, L, R, W, x, top, bottom: top + ph }, j => [
       h('b', null, on(j) + (hij ? ` · ${hDate(j)}` : '')),
       h('div', { style: '--c:var(--bar)' }, h('i'), h('strong', { class: 'num' }, hm(v[j])), h('span', null, 'مدة الصيام')),
-      h('span', null, `الفجر ${clock(days[j].t.fajr)} · المغرب ${clock(days[j].t.maghrib)}`),
+      h('span', null, `الفجر ${timeOf('imsak', days[j].t.fajr)} · المغرب ${timeOf('maghrib', days[j].t.maghrib)}`),
     ], j => pickDay(days, j));
     host.setAttribute('aria-label', `مدة الصيام من الفجر إلى المغرب في ${state.place} لكل يوم من ${state.y}.`);
 
@@ -71,13 +71,15 @@ const PrayerFasting = (() => {
       missing ? h('li', null, `في ${missing} يومًا من السنة لا يتحقق وقت الفجر فلكيًا في هذا المكان، فينقطع الخط.`) : null,
     ].filter(Boolean));
 
+    // يُعرض الفجر هنا للإمساك، فيتقدّم في التقريب الاحتياطي بدل أن يتأخر.
+    $('imsakNote').hidden = state.rounding !== 'safe';
     $('ramadanBox').hidden = !runs.length;
     if (!runs.length) return;
     $('ramadanTitle').textContent = `إمساكية رمضان في ${state.place}`;
     $('ramadan').tHead.replaceChildren(h('tr', null, ...['رمضان', 'التاريخ', 'الفجر (الإمساك)', 'المغرب (الإفطار)', 'مدة الصيام'].map(w => h('th', null, w))));
     $('ramadan').tBodies[0].replaceChildren(...runs.flatMap(r => Array.from({ length: r.to - r.from + 1 }, (_, k) => r.from + k)).map(j =>
       h('tr', { 'data-day': j, class: j === i ? 'on' : '', onclick: () => pickDay(days, j) },
-        h('td', null, `${hij[j].d} رمضان ${hij[j].y}`), h('td', null, on(j)), h('td', null, clock(days[j].t.fajr)), h('td', null, clock(days[j].t.maghrib)), h('td', null, hm(v[j])))));
+        h('td', null, `${hij[j].d} رمضان ${hij[j].y}`), h('td', null, on(j)), h('td', null, timeOf('imsak', days[j].t.fajr)), h('td', null, timeOf('maghrib', days[j].t.maghrib)), h('td', null, hm(v[j])))));
   }
 
   return { drawFast };

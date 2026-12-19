@@ -59,6 +59,14 @@ Choose **طباعة وتصدير** beside the daily or monthly timetable. Pick t
 
 The browser creates files offline. Check the place name and visible chart details before sharing a file.
 
+## Rounding times to the minute
+
+The page shows times rounded to the nearest minute. A displayed time may fall up to 30 seconds before or after the computed moment. To change this, tick **قرّب المواقيت احتياطًا** under the place and date settings.
+
+Precautionary rounding moves the start of each prayer to the next minute. Sunrise moves to the previous minute because it ends the time of Fajr. In the Ramadan timetable Fajr marks the start of fasting, so it moves to the previous minute and Maghrib to the next. Fajr there can therefore fall a minute before Fajr in the monthly table. A time that falls exactly on a minute stays where it is.
+
+The choice applies to the day cards, tables and simulators that show times to the minute, and to printing, CSV and ICS. It is kept in the link and stated on printed timetables. Calculations, differences, durations and charts stay unchanged, and the parts of the night and the Duha window keep the nearest minute. This rounds the minute only. It does not add the safety minutes some official timetables use.
+
 ## Reading night and Duha times
 
 Choose **الليل والضحى** to see Duha on the selected date and the night starting at its sunset. Select the preceding date to see the last third ending at the selected morning's Fajr.
@@ -160,7 +168,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/engine.js`, `js/catalog.js` | Astronomy, calendar calculations, cities and methods |
 | `js/night.js` | Night timeline, local dates and Duha window |
 | `js/ui.js`, `js/state.js` | DOM helpers, formatting, selections and URL state |
-| `js/calculations.js` | Annual calculations and cached results |
+| `js/calculations.js` | Annual calculations, cached results and rounding of displayed times |
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
@@ -200,6 +208,8 @@ Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes th
 Run `node tests/seasons.test.mjs` to compare seasonal events with US Naval Observatory tables for [2024](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2024) and [2026](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2026) and check solar positions in 58 cities throughout 2028.
 
 Run `node tests/analemma.test.mjs` to check the sign of the equation term, mean-noon sampling, leap years, clock changes and 58 cities throughout 2028, including fixed-interval Isha and missing events.
+
+Run `node tests/rounding.test.mjs` to check the precautionary direction of every time in 58 cities during 2026, that a time exactly on a minute stays in place, and that calendar events match the displayed minute.
 
 Run `node tests/exports.test.mjs` to check Arabic CSV, Ramadan dates, leap years and calendar events across clock changes, missing times and midnight boundaries.
 
