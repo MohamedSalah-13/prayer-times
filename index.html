@@ -24,6 +24,8 @@
 <script defer src="js/coordinates.js"></script>
 <script defer src="js/elevation.js"></script>
 <script defer src="js/latitudes.js"></script>
+<script defer src="js/orbit.js"></script>
+<script defer src="js/seasons.js"></script>
 <script defer src="js/solar.js"></script>
 <script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
@@ -56,6 +58,7 @@
       <button type="button" data-section="coordinates">الإحداثيات</button>
       <button type="button" data-section="elevation">الارتفاع</button>
       <button type="button" data-section="latitudes">العروض العالية</button>
+      <button type="button" data-section="seasons">الفصول</button>
       <button type="button" data-section="sunPath">الشمس</button>
       <button type="button" data-section="twilight">الشفق</button>
       <button type="button" data-section="shadow">الظل</button>
@@ -407,6 +410,57 @@
       <p id="polarNights" class="num"></p>
       <p>يمتد الرسم 12 ساعة قبل الزوال و12 ساعة بعده، وتُعرض ساعاته بتوقيت الظهر الثابت لتوضيح حركة الشمس.</p>
       <p>تحتاج هذه الطرق إلى غروب وشروق متتاليين. إذا غاب أحدهما نتوقف عن التقدير. المقارنة تعليمية، ويُرجع إلى التقويم المحلي المعتمد في العبادة.</p>
+    </details>
+  </section>
+
+  <section id="seasons" aria-labelledby="seasonTitle">
+    <h2 id="seasonTitle">حركة الأرض والفصول الأربعة</h2>
+    <p class="sub" id="seasonIntro"></p>
+    <div class="seasonGrid">
+      <div>
+        <div class="orbitScene">
+          <canvas id="orbit" width="1240" height="800" role="img" aria-label="مدار الأرض حول الشمس واتجاه محور دورانها"></canvas>
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="seasonDates" id="seasonDates" role="group" aria-label="الانتقال إلى الاعتدالين والانقلابين"></div>
+        <div class="seasonScrub">
+          <button type="button" id="seasonPlay" aria-pressed="false">تشغيل</button>
+          <input id="seasonRange" type="range" min="0" max="364" step="1" dir="ltr" aria-label="اليوم التجريبي في السنة">
+          <button type="button" id="seasonReset">يوم الصفحة</button>
+        </div>
+        <p class="sub heightCaption">اضغط على المدار، أو حرّك المؤشر، أو شغّل السنة. الخط الأبيض محور الأرض المائل بنحو 23.44°، والذهبي على الكرة خط الاستواء. الرسم توضيحي والمقاييس مكبّرة.</p>
+      </div>
+      <div class="seasonRead num">
+        <div class="geoHead">
+          <h3 id="seasonDate"></h3>
+          <button type="button" id="seasonApply">اعرض اليوم في الصفحة</button>
+        </div>
+        <p id="seasonName"></p>
+        <div class="seasonMetrics">
+          <div>ميل الشمس<strong id="seasonDecl"></strong></div>
+          <div>ارتفاعها وقت الظهر<strong id="seasonAltitude"></strong></div>
+          <div>طول النهار<strong id="seasonLength"></strong></div>
+        </div>
+        <div id="seasonBar" aria-hidden="true"><i></i></div>
+        <p id="seasonLight" class="sub heightCaption"></p>
+        <div class="geoHead" id="seasonCompare">
+          <label for="seasonRef">قارن المواقيت مع</label>
+          <select id="seasonRef"></select>
+        </div>
+        <table id="seasonTable" aria-label="مواقيت اليوم التجريبي واليوم المرجعي وفروقها بالدقائق">
+          <thead><tr><th scope="col">الموعد</th><th scope="col" id="seasonCurrent"></th><th scope="col" id="seasonBase"></th><th scope="col">الفرق بالدقائق</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <label class="opt" id="seasonClockBox"><input id="seasonClock" type="checkbox"> وحّد توقيت الساعة لعزل أثر تغييرها</label>
+        <p class="sub heightCaption" id="seasonGuide"></p>
+      </div>
+    </div>
+    <p id="seasonStory" class="result" style="--c:var(--decl)"></p>
+    <details>
+      <summary>كيف يؤثر ميل محور الأرض على مواقيت الصلاة؟</summary>
+      <p>يميل محور دوران الأرض بنحو 23.44° عن العمود على مستوى مدارها، ويحافظ على اتجاهه تقريبًا خلال السنة. عندما يميل أحد نصفي الأرض نحو الشمس يطول فيه النهار، وفي النصف الآخر يقصر. عند خط الاستواء يتغيّر طول النهار قليلًا.</p>
+      <p>يتغيّر ميل الشمس فتتغيّر أوقات عبورها الأفق وزوايا الفجر والعشاء. ويتأثر العصر أيضًا بطول ظل الزوال، أما تغيّر الظهر عند ثبات المكان والساعة فيرجع إلى معادلة الزمن. إذا كان العشاء بفاصل ثابت فهو يتبع المغرب.</p>
+      <p>نحسب تواريخ الاعتدالين والانقلابين تقريبًا عندما يمرّ طول الشمس الظاهري بدرجات 0 و90 و180 و270. نعرض اليوم المحلي للحدث، ونحسب موضع الأرض وميل الشمس عند الزوال. قد يختلف التاريخ يومًا إذا وقع الحدث قريبًا من منتصف الليل.</p>
     </details>
   </section>
 

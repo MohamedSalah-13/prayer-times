@@ -8,3 +8,4 @@ import './tests/comparison.test.mjs';
 import './tests/coordinates.test.mjs';
 import './tests/elevation.test.mjs';
 import './tests/latitudes.test.mjs';
+import './tests/seasons.test.mjs';

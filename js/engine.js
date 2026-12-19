@@ -21,7 +21,34 @@ const PrayerEngine = (() => {
     const ra = fix(Math.atan2(cos(e) * sin(L), cos(L)) / RAD, 360) / 15;
     let eqt = q / 15 - ra;
     eqt -= 24 * Math.round(eqt / 24);
-    return { decl: asin(sin(e) * sin(L)), eqt };
+    return { decl: asin(sin(e) * sin(L)), eqt, longitude: L, obliquity: e };
+  }
+
+  // يبدأ كل ربع فلكي عند عبور طول الشمس الظاهري مضاعفًا لـ90 درجة.
+  function seasonEvents(y, zone) {
+    const jan = julian(y, 1, 1);
+    return [0, 90, 180, 270].map((target, quarter) => {
+      let jd = julian(y, 3 + quarter * 3, 21);
+      for (let i = 0; i < 5; i++) {
+        const error = fix(sun(jd).longitude - target + 180, 360) - 180;
+        jd -= error / .98564736;
+      }
+      const instant = Date.UTC(y, 0, 1) + (jd - jan) * 864e5;
+      const index = Math.floor(jd - jan + offsetAt(zone, instant) / 24);
+      return { quarter, instant, index };
+    });
+  }
+
+  // نعتمد تاريخ الانتقال المحلي لعنوان اليوم، ونرسم موضع الأرض عند الزوال الشمسي.
+  function seasonDay(y, lat, day, index, events) {
+    const { m, d, t, tz } = day;
+    const position = sun(julian(y, m, d) + (t.dhuhr - tz) / 24);
+    const quarter = events.reduce((q, e) => index >= e.index ? e.quarter : q, 3);
+    return {
+      ...position, quarter, north: quarter, south: (quarter + 2) % 4,
+      noonAltitude: 90 - Math.abs(lat - position.decl),
+      daylight: t.maghrib - t.sunrise,
+    };
   }
 
   // ارتفاع الشمس وقت العصر: ظل الشيء = factor من طوله + ظله عند الزوال
@@ -303,6 +330,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, horizonDip, elevationEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

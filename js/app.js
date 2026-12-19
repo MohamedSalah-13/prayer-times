@@ -114,6 +114,7 @@
     PrayerCoordinates.draw(origin, today);
     PrayerElevation.draw(origin, today);
     PrayerLatitudes.draw(origin, today);
+    PrayerSeasons.draw();
     drawSun();
     if (change !== 'asr') PrayerTwilight.draw(origin, today);
     if (dateOnly || change === 'all' || change === 'asr') drawShadow();

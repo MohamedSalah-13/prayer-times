@@ -22,6 +22,7 @@ The navigation bar stays at the top and highlights the current section. On small
 - **A latitude and longitude simulator** isolates each coordinate on its own chart and compares all six times at the combined position.
 - **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
 - **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares three estimates for Fajr and Isha and maps missing events throughout the year.
+- **Earth's orbit and the four seasons** connects orbital position to solar declination, daylight and all six times, with a selectable comparison date.
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
 - **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
@@ -62,6 +63,16 @@ When Fajr or Isha is missing at the original location, a selector below the dail
 Following [PrayTimes' high-latitude definitions](https://praytimes.org/calculation), subtract a fraction of the elapsed time from yesterday's sunset to today's sunrise from that sunrise for Fajr. For Isha, add a fraction of the interval from today's sunset to tomorrow's sunrise to that sunset. The fraction is one half, one seventh or the prayer's angle divided by 60. Clock changes are accounted for. This interval ends at sunrise, whereas the night in **الليل والضحى** ends at Fajr. Fixed-interval Isha keeps its offset from sunset.
 
 The table includes hypothetical estimates for comparison when astronomical events are available. The annual strips identify available times, missing times with usable night boundaries and times that cannot be estimated by these rules. Fajr and Isha can have different statuses on the same date. Follow the relevant local timetable for worship.
+
+## Exploring the four seasons
+
+Select **الفصول** and press **تشغيل** to play a year. Pause, click the orbit, use the slider and arrow keys or jump to an equinox or solstice. The preview stays local until you choose **اعرض اليوم في الصفحة**. Use **يوم الصفحة** to return to the page date.
+
+Compare the June and December solstices in Cairo and Sydney. Positive differences mean later times and negative ones mean earlier times. Differences use unrounded values. A dash indicates an unavailable event. In years with clock changes, the optional checkbox expresses both dates using the preview day's UTC offset.
+
+[Earth's tilted axis](https://science.nasa.gov/helio-and-you-seasons-on-earth-mars-and-beyond/) keeps approximately the same orientation over a year. The diagram samples local solar noon and projects a circular orbit at an angle. Sizes and distances are illustrative. Seasonal labels follow the selected hemisphere, using northern labels at the equator. Both hemispheres are listed beside the selected date.
+
+The [apparent solar longitude](https://aa.usno.navy.mil/faq/sun_approx) crosses 0°, 90°, 180° and 270° at the four transitions. The simulator assigns the whole local event date to the new season. Approximation can shift a date by a day near midnight. Rendering and calculations require no downloads.
 
 ## Exploring twilight
 
@@ -110,6 +121,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
 | `js/elevation.js` | Horizon diagram, comparison at two heights and annual differences |
 | `js/latitudes.js` | Missing-time estimates, high-latitude solar path and annual availability |
+| `js/orbit.js`, `js/seasons.js` | Globe lighting, orbit, annual playback and prayer-time comparison |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
 | `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |
@@ -136,6 +148,8 @@ Run `node tests/night.test.mjs` to check night and Duha times in all 58 cities t
 Run `node tests/elevation.test.mjs` to check horizon dip, five elevations across all 58 cities, fixed-interval Isha and horizon crossings at both latitude limits throughout a leap year.
 
 Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes throughout a leap year, including missing night boundaries, clock changes and year transitions.
+
+Run `node tests/seasons.test.mjs` to compare seasonal events with US Naval Observatory tables for [2024](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2024) and [2026](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2026) and check solar positions in 58 cities throughout 2028.
 
 ## Limits to know about
 
