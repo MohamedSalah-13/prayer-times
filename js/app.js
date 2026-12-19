@@ -253,10 +253,10 @@
       placeChanged();
     }, fail, { maximumAge: 6e5, timeout: 15000 });
   };
-  for (const [link, section, target] of [['effectLink', 'effects', 'effectChart'], ['compareLink', 'compare', 'methodBase']]) $(link).onclick = e => {
-    e.preventDefault(); // نحتفظ باختيارات المكان والتاريخ في الرابط.
-    $(target).focus({ preventScroll: true });
-    $(section).scrollIntoView();
+  const linkFocus = { annualLink: 'yearChart', effectLink: 'effectChart', compareLink: 'methodBase' };
+  for (const link of document.querySelectorAll('.timeLinks a')) link.onclick = e => {
+    e.preventDefault();
+    PrayerNavigation.go(link.hash.slice(1), linkFocus[link.id]);
   };
   for (const [id] of factors) $(id + 'Key').onclick = e => {
     const button = e.currentTarget, on = button.getAttribute('aria-pressed') === 'true';
@@ -268,12 +268,19 @@
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
   };
-  PrayerCharts.observeWidth(() => {
+  // تُقاس الرسوم التي يعتمد عرضها على الأعمدة الداخلية بعد فتح المحاكيات.
+  function redrawSimulators() {
+    if (!$('simulators').open) return;
     PrayerCoordinates.redraw();
-    PrayerElevation.redraw();
     PrayerLatitudes.redraw();
     PrayerAnalemma.redraw();
-    drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawShadow(); drawFast();
+    drawShadow();
+  }
+  $('simulators').addEventListener('toggle', redrawSimulators);
+  PrayerCharts.observeWidth(() => {
+    redrawSimulators();
+    PrayerElevation.redraw();
+    drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawFast();
   });
   render();
 })();

@@ -9,15 +9,17 @@ const PrayerCharts = (() => {
 
   // ---------- الرسم ----------
   // تشترك الرسوم بعرض القسم. نقيسه عند تغيّر العرض فقط، قبل رسم الأقسام.
-  let width = $('yearChart').clientWidth || 900;
+  let width = $('cards').clientWidth || 900;
   const chartWidth = () => width;
   function observeWidth(redraw) {
-    new ResizeObserver(([entry]) => {
-      const next = Math.round(entry.contentRect.width);
+    const observer = new ResizeObserver(entries => {
+      const next = Math.round(entries.find(entry => entry.contentRect.width)?.contentRect.width || 0);
       if (!next || next === width) return;
       width = next;
       redraw();
-    }).observe($('yearChart'));
+    });
+    // قد تكون مجموعة المنحنى السنوي مطويّة. نأخذ العرض من أول قسم ظاهر.
+    for (const section of document.querySelectorAll('.sectionGroup > section:first-of-type')) observer.observe(section);
   }
 
   // نحرك مؤشر اليوم ونقاطه وحدها ما دام المنحنى السنوي نفسه صالحًا.

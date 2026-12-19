@@ -8,28 +8,44 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 
 ## What the page shows
 
-The navigation bar stays at the top and highlights the current section. On smaller screens, open **الأقسام** to choose a section or use **المكان والتاريخ** to return to the settings. Escape closes the menu. Navigation preserves the selections in the page URL.
+The page has 20 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes and method comparison.
+
+Choose a group and section in the sticky bar. On small screens, open **الأقسام** first. Navigation expands the destination group and focuses the section. **المكان والتاريخ** returns to settings. Down Arrow on a group button focuses its first section. Escape closes the menu. Navigation leaves the selected settings in the URL intact.
+
+### Daily prayer times · المواقيت اليومية
 
 - **The times of the day** for the chosen place and date, and under each one how many seconds it moved since the day before.
 - **Night and Duha** shows the midpoint of the night, the start of its last third, their local dates and an approximate window for Duha.
+- **The table of the month**.
+- **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
+
+### Astronomical calculations · الحسابات الفلكية
+
 - **The calculation, step by step**, with the real numbers of that day: the sun's declination, the equation of time, solar noon, the hour angle and the result.
+- **Calculation methods side by side**, with a chart of daily Fajr or Isha differences in minutes relative to a reference method throughout the year.
+- A section that explains the astronomy.
+
+### Analysis and comparisons · التحليل والمقارنات
+
 - **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded.
 - **Why does the time change?** Select a prayer to plot the daily effects of solar declination and the equation of time, plus their sum, in seconds across the year. Toggle lines by their labels and pick a day by clicking the chart or using the arrow keys. Positive means later, negative means earlier.
 - **The shape of the day** across the year: all six times together, with daylight shaded.
-- **The table of the month**.
-- **Calculation methods side by side**, with a chart of daily Fajr or Isha differences in minutes relative to a reference method throughout the year.
-- **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
+
+### Interactive simulators · المحاكيات التفاعلية
+
+- **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
+- **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
+- **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
 - **A latitude and longitude simulator** isolates each coordinate on its own chart and compares all six times at the combined position.
 - **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
 - **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares three estimates for Fajr and Isha and maps missing events throughout the year.
 - **Earth's orbit and the four seasons** connects orbital position to solar declination, daylight and all six times, with a selectable comparison date.
 - **The analemma and equation of time** plots solar declination against the difference between apparent and mean solar time and isolates the effect on each prayer time.
-- **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
-- **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
-- **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
-- **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
+
+### Location and qibla · الموقع والقبلة
+
+- **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
-- A section that explains the astronomy.
 
 ## Reading night and Duha times
 
@@ -134,7 +150,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/yearpreview.js`, `js/analemma.js` | Shared annual preview controls, analemma plot, solar clocks and equation effects |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
-| `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |
+| `js/navigation.js` | Group controls, section menus, focus and current section highlighting |
 | `js/app.js` | Controls, search and startup |
 
 The browser runs the local classic scripts in the order listed in `index.html` using `defer`. Keep `app.js` last so the features it uses are ready at startup.

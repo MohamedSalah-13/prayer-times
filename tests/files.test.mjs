@@ -21,8 +21,28 @@ for (const [tag, path] of scripts) {
 }
 console.log(`Local stylesheet and ${paths.length} browser scripts checked.`);
 
-const targets = [...page.matchAll(/data-section="([^"]+)"/g)].map(m => m[1]);
+// Navigation labels are taken directly from the sections in each group.
+const groups = [...page.matchAll(/^<details class="sectionGroup" id="([^"]+)"( open)?>([\s\S]*?)^<\/details>/gm)];
+const expected = {
+  daily: ['times', 'night', 'monthly', 'fasting'],
+  astronomy: ['stepsSection', 'compare', 'science'],
+  analysis: ['annual', 'effects', 'allTimes'],
+  simulators: ['sunPath', 'twilight', 'shadow', 'coordinates', 'elevation', 'latitudes', 'seasons', 'analemma'],
+  location: ['cities', 'qibla'],
+};
+assert.deepEqual(groups.map(m => m[1]), Object.keys(expected));
+for (const [, key, open, body] of groups) {
+  assert.equal(Boolean(open), key === 'daily');
+  assert.match(body, /<summary>[\s\S]*?class="groupName">[^<]+<\/span>/);
+  const labels = [...body.matchAll(/<section id="([^"]+)"[^>]*data-label="([^"]+)"/g)];
+  assert.deepEqual(labels.map(m => m[1]), expected[key], key);
+  assert.equal(new Set(labels.map(m => m[2])).size, labels.length);
+}
 const sections = [...page.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
-assert.deepEqual(targets, ['settings', ...sections], 'Navigation must cover the sections in page order');
+assert.deepEqual(sections, Object.values(expected).flat(), 'All sections must have a group and a label');
+for (const [, id] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(sections.includes(id), id);
+assert.match(page, /data-section="settings"/);
+const targets = ['settings', 'sectionNav', 'sectionList', 'sectionToggle', 'expandGroups', 'collapseGroups', ...Object.keys(expected), ...sections];
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 for (const id of targets) assert.equal(ids.filter(value => value === id).length, 1, `Missing or duplicate target: ${id}`);
+console.log(`Navigation checked for ${sections.length} sections in ${groups.length} groups.`);

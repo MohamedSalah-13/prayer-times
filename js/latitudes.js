@@ -221,8 +221,7 @@ const PrayerLatitudes = (() => {
   rule.onchange = missing;
   $('compareMissing').onclick = () => {
     setLatitude(origin.lat);
-    field.focus({ preventScroll: true });
-    $('latitudes').scrollIntoView();
+    PrayerNavigation.go('latitudes', 'polarLat');
   };
   return { draw, redraw: () => update(true) };
 })();
