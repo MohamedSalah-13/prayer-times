@@ -145,15 +145,37 @@ const PrayerEngine = (() => {
 
   // فرق التوقيت عن غرينتش بالساعات في ذلك اليوم، ومنه التوقيت الصيفي، من جداول المتصفح نفسه
   const formats = Object.create(null);
-  function zoneOffset(zone, y, m, d) {
+  function offsetAt(zone, instant) {
     const f = formats[zone] ||= new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
-    const at = t => {
-      const p = {};
-      for (const { type, value } of f.formatToParts(t)) p[type] = +value;
-      return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t) / 36e5;
-    };
+    const t = Math.floor(instant / 60000) * 60000, p = {};
+    for (const { type, value } of f.formatToParts(t)) p[type] = +value;
+    return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t) / 36e5;
+  }
+  function zoneOffset(zone, y, m, d) {
     const noon = Date.UTC(y, m - 1, d, 12);
-    return at(noon - at(noon) * 36e5);
+    return offsetAt(zone, noon - offsetAt(zone, noon) * 36e5);
+  }
+
+  // نقسم الزمن المنقضي بين الغروب والفجر قبل التقريب، ثم نقرأ الساعة المحلية عند كل لحظة.
+  function nightTimes(o, today, zone) {
+    const base = Date.UTC(o.y, o.m - 1, o.d);
+    const tomorrow = { ...o, d: o.d + 1, tz: zoneOffset(zone, o.y, o.m, o.d + 1) };
+    const start = today.maghrib.time - o.tz;
+    const end = 24 + dawn(daySolver(tomorrow), o.fajr).time - tomorrow.tz;
+    const offset = hours => offsetAt(zone, base + hours * 36e5);
+    const local = hours => Number.isFinite(hours) ? hours + offset(hours) : NaN;
+    const duration = end > start ? end - start : NaN;
+    const night = {
+      sunset: local(start), dawn: local(end), duration,
+      midpoint: local(start + duration / 2), lastThird: local(start + duration * 2 / 3),
+      clockShift: Number.isFinite(duration) ? offset(end) - offset(start) : 0,
+    };
+
+    // نافذة تقريبية للضحى في صباح اليوم المختار، مستقلة عن توفر فجر الغد.
+    const from = today.sunrise.time - o.tz + 15 / 60;
+    const to = today.dhuhr.time - o.tz - 15 / 60;
+    const duha = to > from ? { from: local(from), to: local(to), duration: to - from } : null;
+    return { night, duha };
   }
 
   // اتجاه القبلة من الشمال الحقيقي مع عقارب الساعة، والمسافة إلى الكعبة على سطح الأرض بالكيلومتر
@@ -224,6 +246,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, asrAltitude, compute, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

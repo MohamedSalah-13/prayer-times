@@ -11,6 +11,7 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 The navigation bar stays at the top and highlights the current section. On smaller screens, open **الأقسام** to choose a section or use **المكان والتاريخ** to return to the settings. Escape closes the menu. Navigation preserves the selections in the page URL.
 
 - **The times of the day** for the chosen place and date, and under each one how many seconds it moved since the day before.
+- **Night and Duha** shows the midpoint of the night, the start of its last third, their local dates and an approximate window for Duha.
 - **The calculation, step by step**, with the real numbers of that day: the sun's declination, the equation of time, solar noon, the hour angle and the result.
 - **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded.
 - **Why does the time change?** Select a prayer to plot the daily effects of solar declination and the equation of time, plus their sum, in seconds across the year. Toggle lines by their labels and pick a day by clicking the chart or using the arrow keys. Positive means later, negative means earlier.
@@ -25,6 +26,14 @@ The navigation bar stays at the top and highlights the current section. On small
 - **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
 - A section that explains the astronomy.
+
+## Reading night and Duha times
+
+Choose **الليل والضحى** to see Duha on the selected date and the night starting at its sunset. Select the preceding date to see the last third ending at the selected morning's Fajr.
+
+The [night](https://binbaz.org.sa/fatwas/17595/كيفية-تقسيم-الليل-لمعرفة-الثلث-الاخير) runs from sunset to the next day's Fajr under the selected method. The midpoint and the start of the last third fall halfway and two thirds through that elapsed interval. The calculation uses unrounded times and applies the local clock offset at each instant, including on nights when clocks change. If sunset or Fajr is unavailable, the page explains why it cannot divide the night.
+
+The [Duha window](https://binbaz.org.sa/fatwas/14700/وقت-صلاة-الضحى-وقيام-الليل) runs from about 15 minutes after sunrise to 15 minutes before solar noon. This is an educational estimate. The Sun's rate of ascent varies with latitude and season. The window is omitted if sunrise is unavailable or the interval is too short.
 
 ## Exploring latitude and longitude
 
@@ -73,6 +82,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 |---|---|
 | `index.html`, `css/style.css` | Page structure and styling |
 | `js/engine.js`, `js/catalog.js` | Astronomy, calendar calculations, cities and methods |
+| `js/night.js` | Night timeline, local dates and Duha window |
 | `js/ui.js`, `js/state.js` | DOM helpers, formatting, selections and URL state |
 | `js/calculations.js` | Annual calculations and cached results |
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
@@ -98,6 +108,8 @@ node check.mjs
 Each suite can also run on its own, for example `node tests/twilight.test.mjs` for morning and evening twilight. The files suite checks local assets. The other suites cover the engine, daily changes and comparisons. The workflow in `.github/workflows/tests.yml` runs the checks on pushes and pull requests.
 
 The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 15 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
+
+Run `node tests/night.test.mjs` to check night and Duha times in all 58 cities throughout 2026, clock changes in Cairo and London, calendar boundaries and missing solar events.
 
 ## Limits to know about
 

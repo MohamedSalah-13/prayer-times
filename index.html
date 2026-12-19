@@ -17,6 +17,7 @@
 <script defer src="js/ui.js"></script>
 <script defer src="js/state.js"></script>
 <script defer src="js/calculations.js"></script>
+<script defer src="js/night.js"></script>
 <script defer src="js/charts.js"></script>
 <script defer src="js/analysis.js"></script>
 <script defer src="js/comparison.js"></script>
@@ -42,6 +43,7 @@
     </button>
     <div id="sectionList">
       <button type="button" data-section="times">المواقيت</button>
+      <button type="button" data-section="night">الليل والضحى</button>
       <button type="button" data-section="stepsSection">الحساب</button>
       <button type="button" data-section="annual">السنة</button>
       <button type="button" data-section="effects">التغيّر اليومي</button>
@@ -99,6 +101,45 @@
     <h2 id="dayTitle"></h2>
     <p class="sub">اضغط أي صلاة لترى طريقة حسابها ومنحناها السنوي. السطر الصغير هو الفرق عن أمس بعد استبعاد تغيّر الساعة. <a href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a> · <a href="#compare" id="compareLink">قارن طرق الحساب</a></p>
     <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="night" aria-labelledby="nightTitle">
+    <h2 id="nightTitle">الليل والضحى</h2>
+    <p class="sub" id="nightDate"></p>
+    <div class="periods num" aria-live="polite">
+      <div class="nightPanel">
+        <h3>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><path d="M17 3v6m-3-3h6"/></svg>
+          طول الليل <span id="nightLength"></span>
+        </h3>
+        <div id="nightValues">
+          <div class="periodTimes">
+            <div>منتصف الليل<strong id="nightMid"></strong></div>
+            <div>بداية الثلث الأخير<strong id="lastThird"></strong></div>
+          </div>
+          <div class="thirds" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="nightEnds"><span id="nightStart"></span><span id="nightEnd"></span></div>
+        </div>
+        <p id="nightNote" hidden></p>
+      </div>
+      <div class="duhaPanel">
+        <h3>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          صلاة الضحى <span id="duhaLength"></span>
+        </h3>
+        <div class="periodTimes" id="duhaValues">
+          <div>من<strong id="duhaStart"></strong></div>
+          <div>إلى<strong id="duhaEnd"></strong></div>
+        </div>
+        <p id="duhaNote"></p>
+      </div>
+    </div>
+    <details>
+      <summary>كيف حُسبت هذه الأوقات؟</summary>
+      <p>نحسب المدة من غروب الشمس إلى فجر اليوم التالي حسب طريقة الحساب المختارة. نضيف نصف المدة إلى الغروب لنحصل على منتصف الليل، وثلثيها لبداية الثلث الأخير، الذي يستمر حتى الفجر. كل جزء من الشريط يمثّل ثلثًا، والعلامة البيضاء تشير إلى المنتصف.</p>
+      <p id="nightMath" class="num"></p>
+      <p>يبدأ وقت الضحى بعد ارتفاع الشمس قدر رمح وينتهي قبل الزوال. استخدمنا ربع ساعة عند كل طرف للتقريب، وقد تختلف مدة ارتفاع الشمس باختلاف المكان والفصل.</p>
+    </details>
   </section>
 
   <section id="stepsSection" aria-labelledby="howTitle">

@@ -108,6 +108,7 @@
 
     const dateOnly = change === 'day' || change === 'month';
     drawCards(today); drawSteps(today, tz);
+    PrayerNight.draw(origin, today, state.zone, state.place);
     drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
     PrayerCoordinates.draw(origin, today);
