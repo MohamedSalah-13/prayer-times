@@ -5,7 +5,7 @@ const PrayerExports = (() => {
   const { $, h, iso, hm } = PrayerUI;
   const { PRAYERS, MONTHS, HIJRI } = PrayerCatalog;
   const { state } = PrayerState;
-  const { year, dayIndex, params, timeOf, minuteOf } = PrayerCalculations;
+  const { year, dayIndex, params, extra, tableTime, tableMinute, extraNote } = PrayerCalculations;
   const E = PrayerEngine, F = PrayerFormats;
   const dialog = $('exportDialog'), period = $('exportPeriod');
   const hijri = $('exportHijri'), coords = $('exportCoords');
@@ -22,6 +22,8 @@ const PrayerExports = (() => {
   const role = key => id === 'ramadan' && key === 'fajr' ? 'imsak' : key;
   const fasting = { fajr: 'الفجر (الإمساك)', maghrib: 'المغرب (الإفطار)' };
   const safe = () => state.rounding === 'safe';
+  // دقائق الاحتياط تدخل جداول المواقيت وحدها، وتُذكر للمواعيد المختارة في الملف.
+  const added = () => timetable() ? extraNote(Object.fromEntries(prayers)) : '';
   const clean = value => value.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim();
   function download(blob, filename) {
     const url = URL.createObjectURL(blob);
@@ -39,7 +41,7 @@ const PrayerExports = (() => {
       ' · العصر ' + (state.asr === 2 ? 'مِثلان' : 'مِثل واحد');
   }
   const coordinates = () => coords.checked ? `${state.lat}, ${state.lng}` : '';
-  const description = () => [state.zone, method(), safe() ? 'تقريب احتياطي' : '', coordinates()].filter(Boolean).join(' · ');
+  const description = () => [state.zone, method(), safe() ? 'تقريب احتياطي' : '', added() && 'دقائق الاحتياط: ' + added(), coordinates()].filter(Boolean).join(' · ');
   const selected = () => period.value === 'year' ? 'سنة ' + state.y : period.selectedOptions[0].textContent;
 
   function update() {
@@ -97,18 +99,19 @@ const PrayerExports = (() => {
             + (safe() ? ' التقريب احتياطي: الإمساك والشروق إلى الدقيقة السابقة، وبقية المواقيت إلى التالية.' : '')
           : (safe() ? 'المواقيت بتوقيت المكان مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى السابقة.'
             : 'المواقيت بتوقيت المكان مقربة لأقرب دقيقة.') + ' الشرطة تعني غياب العلامة الفلكية.' });
+        if (added()) pages.get(group).note += ` تتضمن دقائق الاحتياط: ${added()}.`;
       }
       const page = pages.get(group);
       const times = prayers.map(([key]) => {
         const time = row.t[key], as = role(key);
-        if (!printing || !Number.isFinite(time)) return timeOf(as, time);
-        const shift = Math.floor(minuteOf(as, time) / 1440);
-        if (!shift) return timeOf(as, time);
+        if (!printing || !Number.isFinite(time)) return tableTime(as, time);
+        const shift = Math.floor(tableMinute(as, time) / 1440);
+        if (!shift) return tableTime(as, time);
         page.hasShift = true;
-        return timeOf(as, time, true) + (shift > 0 ? '⁺¹' : '⁻¹');
+        return tableTime(as, time, true) + (shift > 0 ? '⁺¹' : '⁻¹');
       });
       const cells = [row.date, ...(hijri.checked ? [hijriLabel(row.hijri)] : []), ...times];
-      if (ramadan) cells.push(hm(row.t.maghrib - row.t.fajr));
+      if (ramadan) cells.push(hm(row.t.maghrib - row.t.fajr + (extra('maghrib') - extra('imsak')) / 60));
       page.data.push(cells);
     }
     return [...pages.values()];
@@ -160,7 +163,7 @@ const PrayerExports = (() => {
 
   function saveICS() {
     const result = F.calendar(rows, prayers, { place: state.place, title: filename(), description: description(), hijri: hijri.checked,
-      minute: (key, hours) => minuteOf(role(key), hours) });
+      minute: (key, hours) => tableMinute(role(key), hours) });
     download(new Blob([result.text], { type: 'text/calendar;charset=utf-8' }), filename() + '.ics');
   }
 

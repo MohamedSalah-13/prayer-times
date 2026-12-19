@@ -16,6 +16,8 @@ const PrayerState = (() => {
     method: 'egypt', fajr: 18, isha: 17, asr: 1, prayer: 'fajr', dst: true,
     // nearest لأقرب دقيقة، أو safe للتقريب الاحتياطي في المواقيت المعروضة بالدقيقة.
     rounding: 'nearest',
+    // دقائق الاحتياط التي تُضاف إلى كل موعد في الجدول، وتُطرح إن كانت سالبة.
+    adjust: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   };
   const useCity = id => {
     const c = CITIES.find(c => c.id === id);
@@ -63,6 +65,11 @@ const PrayerState = (() => {
     if (q.get('a') === '2') state.asr = 2;
     if (q.get('round') === 'safe') state.rounding = 'safe';
     else if (q.has('round')) invalid.push('التقريب');
+    if (q.has('adj')) {
+      const adjust = E.parseAdjust(q.get('adj'));
+      if (adjust) state.adjust = adjust;
+      else invalid.push('دقائق الاحتياط');
+    }
     if (Object.hasOwn(NAME, q.get('p'))) state.prayer = q.get('p');
     else if (q.has('p')) invalid.push('الصلاة');
     if (invalid.length) $('inputNote').textContent = 'استُخدمت القيم الافتراضية للبيانات غير الصالحة في الرابط (' + invalid.join('، ') + ').';
@@ -78,6 +85,7 @@ const PrayerState = (() => {
     if (state.method === 'custom') { q.set('f', state.fajr); q.set('i', state.isha) }
     if (state.asr === 2) q.set('a', '2');
     if (state.rounding === 'safe') q.set('round', 'safe');
+    if (E.adjustText(state.adjust)) q.set('adj', E.adjustText(state.adjust));
     q.set('p', state.prayer);
     if (!state.dst) q.set('dst', '0');
     if (state.ref) q.set('r', state.ref);

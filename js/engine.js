@@ -79,6 +79,17 @@ const PrayerEngine = (() => {
     return { y, m, d };
   }
 
+  // دقائق الاحتياط: عدد صحيح من الدقائق يضيفه المستخدم إلى كل موعد في جدوله. تُكتب في الرابط بهذا الترتيب.
+  const ADJUSTED = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'], ADJUST_LIMIT = 30;
+  function parseAdjust(value) {
+    if (!/^-?\d{1,2}(_-?\d{1,2}){5}$/.test(value)) return null;
+    const minutes = value.split('_').map(Number);
+    if (minutes.some(n => Math.abs(n) > ADJUST_LIMIT)) return null;
+    // الجمع مع الصفر يحوّل الصفر السالب إلى صفر عادي.
+    return Object.fromEntries(ADJUSTED.map((key, i) => [key, minutes[i] + 0]));
+  }
+  const adjustText = adjust => ADJUSTED.some(key => adjust[key]) ? ADJUSTED.map(key => adjust[key] || 0).join('_') : '';
+
   // في التقريب الاحتياطي يتأخر ما يبدأ به وقت العبادة إلى الدقيقة التالية،
   // ويتقدّم ما ينتهي به، وهو الشروق والإمساك عند الفجر، إلى الدقيقة السابقة.
   const SAFE = { fajr: 1, sunrise: -1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1, imsak: -1 };
@@ -269,11 +280,13 @@ const PrayerEngine = (() => {
   }
 
   // نقسم الزمن المنقضي بين الغروب والفجر قبل التقريب، ثم نقرأ الساعة المحلية عند كل لحظة.
-  function nightTimes(o, today, zone) {
+  // extra دقائق الاحتياط لكل موعد، فتُقسَّم الليلة ويُقدَّر الضحى من مواقيت الجدول نفسها.
+  function nightTimes(o, today, zone, extra = {}) {
     const base = Date.UTC(o.y, o.m - 1, o.d);
     const tomorrow = { ...o, d: o.d + 1, tz: zoneOffset(zone, o.y, o.m, o.d + 1) };
-    const start = today.maghrib.time - o.tz;
-    const end = 24 + dawn(daySolver(tomorrow), o.fajr).time - tomorrow.tz;
+    const more = key => (extra[key] || 0) / 60;
+    const start = today.maghrib.time - o.tz + more('maghrib');
+    const end = 24 + dawn(daySolver(tomorrow), o.fajr).time - tomorrow.tz + more('fajr');
     const offset = hours => offsetAt(zone, base + hours * 36e5);
     const local = hours => Number.isFinite(hours) ? hours + offset(hours) : NaN;
     const duration = end > start ? end - start : NaN;
@@ -284,8 +297,8 @@ const PrayerEngine = (() => {
     };
 
     // نافذة تقريبية للضحى في صباح اليوم المختار، مستقلة عن توفر فجر الغد.
-    const from = today.sunrise.time - o.tz + 15 / 60;
-    const to = today.dhuhr.time - o.tz - 15 / 60;
+    const from = today.sunrise.time - o.tz + more('sunrise') + 15 / 60;
+    const to = today.dhuhr.time - o.tz + more('dhuhr') - 15 / 60;
     const duha = to > from ? { from: local(from), to: local(to), duration: to - from } : null;
     return { night, duha };
   }
@@ -369,6 +382,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, ADJUST_LIMIT, parseAdjust, adjustText, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;
