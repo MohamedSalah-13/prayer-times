@@ -23,6 +23,7 @@
 <script defer src="js/comparison.js"></script>
 <script defer src="js/coordinates.js"></script>
 <script defer src="js/elevation.js"></script>
+<script defer src="js/latitudes.js"></script>
 <script defer src="js/solar.js"></script>
 <script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
@@ -54,6 +55,7 @@
       <button type="button" data-section="cities">المدن</button>
       <button type="button" data-section="coordinates">الإحداثيات</button>
       <button type="button" data-section="elevation">الارتفاع</button>
+      <button type="button" data-section="latitudes">العروض العالية</button>
       <button type="button" data-section="sunPath">الشمس</button>
       <button type="button" data-section="twilight">الشفق</button>
       <button type="button" data-section="shadow">الظل</button>
@@ -103,6 +105,13 @@
     <h2 id="dayTitle"></h2>
     <p class="sub">اضغط أي صلاة لترى طريقة حسابها ومنحناها السنوي. السطر الصغير هو الفرق عن أمس بعد استبعاد تغيّر الساعة. <a href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a> · <a href="#compare" id="compareLink">قارن طرق الحساب</a></p>
     <div class="cards" id="cards"></div>
+    <div id="missingTimes" class="result" style="--c:var(--eqt)" hidden>
+      <div class="geoHead">
+        <label>تقدير المواعيد الغائبة <select id="missingRule"><option value="">بدون تقدير</option></select></label>
+        <button type="button" id="compareMissing">قارن طرق التقدير</button>
+      </div>
+      <p id="missingResult" class="num" aria-live="polite"></p>
+    </div>
   </section>
 
   <section id="night" aria-labelledby="nightTitle">
@@ -341,6 +350,63 @@
       <p>كلما ارتفع الراصد اتّسع الجزء المرئي من سطح الأرض وانخفض الأفق أمامه، فيرى الشمس أبكر عند الشروق وتظلّ ظاهرة مدة أطول عند الغروب. نفترض أرضًا كروية وأفق بحر مفتوحًا، ونهمل التضاريس والمباني وتغيّر الانكسار الجوي.</p>
       <code class="formula">dip = arccos(R / (R + h))    R = 6,371,000 m</code>
       <p id="heightFormula"></p>
+    </details>
+  </section>
+
+  <section id="latitudes" aria-labelledby="latitudeTitle">
+    <h2 id="latitudeTitle">محاكي خطوط العرض العالية</h2>
+    <p class="sub" id="latitudeIntro"></p>
+    <div class="heightControls">
+      <label for="polarLat">خط العرض</label>
+      <input id="polarLat" type="number" min="-89" max="89" step="any" required dir="ltr">
+      <input id="polarRange" type="range" min="-89" max="89" step="0.1" dir="ltr" aria-label="خط العرض من الجنوب إلى الشمال">
+      <div role="group" aria-label="خطوط عرض للتجربة">
+        <button type="button" id="polarReset">مكاني المختار</button>
+        <button type="button" data-polar="60">60° شمالًا</button>
+        <button type="button" data-polar="70">70° شمالًا</button>
+        <button type="button" data-polar="-70">70° جنوبًا</button>
+      </div>
+    </div>
+    <p id="polarError" role="alert" hidden></p>
+    <div class="geoHead">
+      <h3 id="polarDay"></h3>
+      <div role="group" aria-label="تغيير تاريخ الصفحة للمقارنة بين الفصلين">
+        <button type="button" id="polarJune">21 يونيو</button>
+        <button type="button" id="polarDecember">21 ديسمبر</button>
+      </div>
+    </div>
+    <div class="polarLayout">
+      <div>
+        <div id="polarSun" role="img"></div>
+        <ul class="keys" id="polarKey"></ul>
+        <p id="polarBounds" class="sub heightCaption"></p>
+        <p id="polarEdges" class="num"></p>
+      </div>
+      <div>
+        <table id="polarTable" aria-label="مقارنة الفجر والعشاء مع تقديرات أجزاء الليل">
+          <thead><tr><th scope="col">الحساب</th><th scope="col">الفجر</th><th scope="col">العشاء</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="sub heightCaption" id="polarExplanation"></p>
+      </div>
+    </div>
+    <p id="polarSummary" class="result num" style="--c:var(--bar)" aria-live="polite"></p>
+    <h3 id="polarYearTitle"></h3>
+    <ul class="keys">
+      <li><i style="--c:var(--decl)"></i>متاح بالطريقة المختارة</li>
+      <li><i style="--c:var(--eqt)"></i>تقدير فقط</li>
+      <li><i style="--c:var(--axis)"></i>غير متاح</li>
+    </ul>
+    <div class="chart" id="polarYear" tabindex="0" role="img" aria-labelledby="polarYearTitle" aria-describedby="polarGuide"></div>
+    <p class="sub heightCaption" id="polarGuide">مرّر على السنة لقراءة حالة كل موعد. اضغط على الرسم أو استخدم السهمين ← → لتغيير تاريخ الصفحة.</p>
+    <ul class="turns" id="polarPeriods"></ul>
+    <details>
+      <summary>كيف نُقدّر الفجر والعشاء عند غياب العلامة؟</summary>
+      <p>لهذه المقارنة نحسب الليل من الغروب إلى الشروق. أمّا في قسم «الليل والضحى» فينتهي الليل بالفجر. نطرح جزءًا من المدة من شروق اليوم لتقدير الفجر، ونضيف جزءًا إلى غروب اليوم لتقدير العشاء.</p>
+      <p>في طريقة النصف نستخدم نصف المدة، وفي طريقة السُّبع نستخدم سُبعها. وفي طريقة الزاوية نقسم زاوية كل صلاة على 60، فزاوية 18° تعني 30٪ من المدة. نراعي تغيّر الساعة بين اليومين.</p>
+      <p id="polarNights" class="num"></p>
+      <p>يمتد الرسم 12 ساعة قبل الزوال و12 ساعة بعده، وتُعرض ساعاته بتوقيت الظهر الثابت لتوضيح حركة الشمس.</p>
+      <p>تحتاج هذه الطرق إلى غروب وشروق متتاليين. إذا غاب أحدهما نتوقف عن التقدير. المقارنة تعليمية، ويُرجع إلى التقويم المحلي المعتمد في العبادة.</p>
     </details>
   </section>
 

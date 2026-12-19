@@ -21,6 +21,7 @@ The navigation bar stays at the top and highlights the current section. On small
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
 - **A latitude and longitude simulator** isolates each coordinate on its own chart and compares all six times at the combined position.
 - **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
+- **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares three estimates for Fajr and Isha and maps missing events throughout the year.
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
 - **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
@@ -51,6 +52,16 @@ Select **الارتفاع** and use the slider, presets or an integer height fro
 The diagram exaggerates height and angle. For an unobstructed sea horizon, the [geometric dip](https://aty.sdsu.edu/explain/atmos_refr/dip.html) in degrees is `arccos(R / (R + h))`, with Earth's radius set to 6,371,000 m. We subtract it from the [standard solar centre altitude at sunrise and sunset](https://aa.usno.navy.mil/faq/RST_defs), approximated here as −0.833°. This model omits local terrain, buildings and changes in refraction. A plateau can have a very different skyline.
 
 Fajr and angle-based Isha keep their angles relative to the horizontal. Dhuhr and Asr stay fixed. An Isha interval measured from Maghrib follows the shifted sunset. The table reports differences from unrounded times in minutes and seconds. The annual chart plots sunrise and Maghrib differences in minutes. Click or use the arrow keys to choose a day. Gaps mean an event is unavailable at one or both heights.
+
+## Exploring high latitudes
+
+Choose **العروض العالية**, try 60° north on 21 June, then compare 70° north in June and December for polar day and night. The experiment keeps longitude, time zone and method fixed. Latitude from −89° to 89° affects this section alone. **مكاني المختار** restores the original latitude. The June and December buttons and annual chart change the date across the page.
+
+When Fajr or Isha is missing at the original location, a selector below the daily cards offers a separate, labelled estimate. It defaults to no estimate. The astronomical results, other tables and fasting durations remain unchanged. Neither the rule nor the simulated latitude is saved to the URL.
+
+Following [PrayTimes' high-latitude definitions](https://praytimes.org/calculation), subtract a fraction of the elapsed time from yesterday's sunset to today's sunrise from that sunrise for Fajr. For Isha, add a fraction of the interval from today's sunset to tomorrow's sunrise to that sunset. The fraction is one half, one seventh or the prayer's angle divided by 60. Clock changes are accounted for. This interval ends at sunrise, whereas the night in **الليل والضحى** ends at Fajr. Fixed-interval Isha keeps its offset from sunset.
+
+The table includes hypothetical estimates for comparison when astronomical events are available. The annual strips identify available times, missing times with usable night boundaries and times that cannot be estimated by these rules. Fajr and Isha can have different statuses on the same date. Follow the relevant local timetable for worship.
 
 ## Exploring twilight
 
@@ -98,6 +109,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
 | `js/elevation.js` | Horizon diagram, comparison at two heights and annual differences |
+| `js/latitudes.js` | Missing-time estimates, high-latitude solar path and annual availability |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
 | `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |
@@ -123,14 +135,16 @@ Run `node tests/night.test.mjs` to check night and Duha times in all 58 cities t
 
 Run `node tests/elevation.test.mjs` to check horizon dip, five elevations across all 58 cities, fixed-interval Isha and horizon crossings at both latitude limits throughout a leap year.
 
+Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes throughout a leap year, including missing night boundaries, clock changes and year transitions.
+
 ## Limits to know about
 
 - Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
-- At high latitudes in summer the sun never reaches the Fajr and Isha angles. The page says so and leaves a gap; it does not yet apply the estimation rules that timetables use there.
+- In summer the Sun may never reach the Fajr or Isha angle. Night fractions require both a sunset and the following sunrise.
 - If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
 - Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.
 - The qibla is given from true north. A compass reads from magnetic north, which is a few degrees off, differently in each place.
-- Places above 66° of latitude are not supported.
+- Main location selection extends to 66° north or south. The high-latitude simulator extends to 89° in both hemispheres.
 
 ## License
 
