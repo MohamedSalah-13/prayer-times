@@ -20,6 +20,7 @@ The navigation bar stays at the top and highlights the current section. On small
 - **Calculation methods side by side**, with a chart of daily Fajr or Isha differences in minutes relative to a reference method throughout the year.
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
 - **A latitude and longitude simulator** isolates each coordinate on its own chart and compares all six times at the combined position.
+- **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
 - **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
@@ -42,6 +43,14 @@ Choose **الإحداثيات** in the navigation bar and select a prayer. Drag 
 Each chart shows differences in minutes while keeping the other coordinate at its original value. The table recalculates all six times at the combined location. Try one degree east to see solar noon move about four minutes earlier. Then move north and compare the change in daylight in June and December.
 
 The simulation uses the original location's date, clock offset, calculation method and Asr rule. Longitude follows the shorter direction around the globe. Times across midnight carry a previous-day or next-day label. The test position persists when changing the date or method and resets when selecting another location. Simulated coordinates stay out of the URL.
+
+## Exploring elevation
+
+Select **الارتفاع** and use the slider, presets or an integer height from 0 to 9,000 metres. The initial 1,000 m is an example. Location, date and method stay fixed. The experiment leaves the main timetable and URL untouched. Select **سطح البحر** to compare at zero height.
+
+The diagram exaggerates height and angle. For an unobstructed sea horizon, the [geometric dip](https://aty.sdsu.edu/explain/atmos_refr/dip.html) in degrees is `arccos(R / (R + h))`, with Earth's radius set to 6,371,000 m. We subtract it from the [standard solar centre altitude at sunrise and sunset](https://aa.usno.navy.mil/faq/RST_defs), approximated here as −0.833°. This model omits local terrain, buildings and changes in refraction. A plateau can have a very different skyline.
+
+Fajr and angle-based Isha keep their angles relative to the horizontal. Dhuhr and Asr stay fixed. An Isha interval measured from Maghrib follows the shifted sunset. The table reports differences from unrounded times in minutes and seconds. The annual chart plots sunrise and Maghrib differences in minutes. Click or use the arrow keys to choose a day. Gaps mean an event is unavailable at one or both heights.
 
 ## Exploring twilight
 
@@ -88,6 +97,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
+| `js/elevation.js` | Horizon diagram, comparison at two heights and annual differences |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
 | `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |
@@ -110,6 +120,8 @@ Each suite can also run on its own, for example `node tests/twilight.test.mjs` f
 The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 15 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
 
 Run `node tests/night.test.mjs` to check night and Duha times in all 58 cities throughout 2026, clock changes in Cairo and London, calendar boundaries and missing solar events.
+
+Run `node tests/elevation.test.mjs` to check horizon dip, five elevations across all 58 cities, fixed-interval Isha and horizon crossings at both latitude limits throughout a leap year.
 
 ## Limits to know about
 

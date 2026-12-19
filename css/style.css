@@ -28,7 +28,7 @@ button{cursor:pointer}
 html{scroll-padding-top:66px}
 #sectionNav{position:sticky;top:0;background:var(--surface);z-index:10;border-bottom:1px solid var(--line);box-shadow:0 2px 10px #101e4510}
 .navBar,#sectionList{display:flex;align-items:center;justify-content:space-between;gap:2px}
-.navBar{min-height:52px;gap:10px}
+.navBar{min-height:52px;gap:10px;max-width:1180px}
 #sectionList{flex:1}
 .navBar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--muted);min-height:42px;padding:4px 3px;font-size:14px;font-weight:600;white-space:nowrap;border-radius:6px}
 .navBar button:hover{color:var(--ink);background:var(--page)}
@@ -36,7 +36,7 @@ html{scroll-padding-top:66px}
 .navBar button[aria-current]{box-shadow:inset 0 -3px var(--bar)}
 .navBar button:focus-visible{outline-color:var(--bar);outline-offset:0}
 #sectionToggle,#currentSection{display:none}
-@media(max-width:1079px){
+@media(max-width:1159px){
   #sectionToggle{display:inline-flex;color:var(--ink)}
   #currentSection{display:block;color:var(--muted);font-size:14px;text-align:center}
   #sectionList{display:none;position:absolute;inset-inline:0;top:100%;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;padding:12px;background:var(--surface);border-block:1px solid var(--line);max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 8px 16px #101e4520}
@@ -117,8 +117,8 @@ h3{font-size:16px;margin:18px 0 4px}
 .nightEnds bdi{white-space:nowrap;font-weight:600;color:var(--night-ink)}
 .nightEnds span:last-child{text-align:end}
 .periods p{margin:12px 0 0}
-#night summary{cursor:pointer;margin-top:10px;font-weight:600}
-#night details p{margin:6px 0 0}
+#night summary,#elevation summary{cursor:pointer;margin-top:10px;font-weight:600}
+#night details p,#elevation details p{margin:6px 0 0}
 @media(max-width:760px){.periods{grid-template-columns:1fr}}
 @media(max-width:520px){
   .periods>div{padding:12px}
@@ -187,6 +187,35 @@ tbody tr.on{background:var(--pick);font-weight:600}
 #coordinates select{margin-inline-start:6px}
 #coordinates button,.geoGuide,.geoEnds{font-size:14px}
 .geoGuide{margin:10px 0}
+.heightControls,.heightControls [role=group]{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.heightControls{margin-bottom:16px}
+.heightControls label{font-weight:600}
+.heightControls button,#heightInput{font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 12px;min-height:40px}
+.heightControls button:hover,.heightControls button[aria-pressed=true]{background:var(--pick);border-color:var(--bar)}
+#heightInput{width:96px}
+#heightRange{flex:1;min-width:150px;accent-color:var(--bar);height:34px;cursor:pointer}
+.heightLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(430px,1fr);gap:20px}
+#horizonScene{display:block;width:100%;border-radius:10px}
+#horizonScene text{font-weight:600;font-size:21px;fill:white;paint-order:stroke;stroke:#14224755;stroke-width:3px}
+.heightCaption{margin:8px 0 0;font-size:14px}
+#heightError{color:var(--eqt)}
+#heightTable th,#heightTable td{padding:6px 4px;white-space:normal}
+#heightTable [scope=row]{color:var(--ink)}
+#heightTable .earlier,#heightTable .later{font-weight:600;color:var(--eqt)}
+#heightTable .later{color:var(--solar)}
+@media(max-width:920px){
+  .heightLayout{grid-template-columns:minmax(0,1fr);gap:12px}
+  .heightControls [role=group]{width:100%}
+  .heightControls button{flex:1;white-space:nowrap}
+}
+@media(max-width:520px){
+  .heightControls{justify-content:space-between;gap:4px}
+  .heightControls [role=group]{gap:4px}
+  .heightControls button{font-size:13px;padding:5px 3px}
+  #heightRange{flex-basis:100%}
+  #heightTable th,#heightTable td{padding:6px 2px;font-size:13px}
+  #horizonScene text{font-size:24px}
+}
 .geoAxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .geoAxis{padding:14px;border:1px solid var(--line);border-radius:9px;min-width:0}
 .geoAxis label{font-weight:600;font-size:18px}

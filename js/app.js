@@ -112,6 +112,7 @@
     drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
     PrayerCoordinates.draw(origin, today);
+    PrayerElevation.draw(origin, today);
     drawSun();
     if (change !== 'asr') PrayerTwilight.draw(origin, today);
     if (dateOnly || change === 'all' || change === 'asr') drawShadow();
@@ -260,12 +261,13 @@
     button.setAttribute('aria-pressed', !on);
     drawEffects();
   };
-  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart')]) chart.onkeydown = e => {
+  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart'), $('elevationChart')]) chart.onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
   };
   PrayerCharts.observeWidth(() => {
     PrayerCoordinates.redraw();
+    PrayerElevation.redraw();
     drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawShadow(); drawFast();
   });
   render();

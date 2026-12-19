@@ -6,3 +6,4 @@ import './tests/twilight.test.mjs';
 import './tests/analysis.test.mjs';
 import './tests/comparison.test.mjs';
 import './tests/coordinates.test.mjs';
+import './tests/elevation.test.mjs';
