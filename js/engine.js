@@ -24,6 +24,18 @@ const PrayerEngine = (() => {
     return { decl: asin(sin(e) * sin(L)), eqt, longitude: L, obliquity: e };
   }
 
+  // عيّنة الأنالِمّا عند الظهر الشمسي المتوسط كل يوم، مستقلة عن توقيت الساعة.
+  function analemmaPoint(y, m, d, lng) {
+    const { decl, eqt } = sun(julian(y, m, d) + .5 - lng / 360);
+    return { decl, minutes: eqt * 60, apparent: 12 + eqt };
+  }
+
+  // نعزل حد المعادلة مع تثبيت الميل وزاوية الساعة. يرث العشاء الثابت قيمة المغرب.
+  function equationImpact(event) {
+    if (!Number.isFinite(event.time)) return null;
+    return { baseline: event.time + event.eqt, shift: -event.eqt * 3600 };
+  }
+
   // يبدأ كل ربع فلكي عند عبور طول الشمس الظاهري مضاعفًا لـ90 درجة.
   function seasonEvents(y, zone) {
     const jan = julian(y, 1, 1);
@@ -330,6 +342,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

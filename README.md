@@ -23,6 +23,7 @@ The navigation bar stays at the top and highlights the current section. On small
 - **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
 - **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares three estimates for Fajr and Isha and maps missing events throughout the year.
 - **Earth's orbit and the four seasons** connects orbital position to solar declination, daylight and all six times, with a selectable comparison date.
+- **The analemma and equation of time** plots solar declination against the difference between apparent and mean solar time and isolates the effect on each prayer time.
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
 - **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
@@ -74,6 +75,14 @@ Compare the June and December solstices in Cairo and Sydney. Positive difference
 
 The [apparent solar longitude](https://aa.usno.navy.mil/faq/sun_approx) crosses 0°, 90°, 180° and 270° at the four transitions. The simulator assigns the whole local event date to the new season. Approximation can shift a date by a day near midnight. Rendering and calculations require no downloads.
 
+## Reading the analemma
+
+Choose **الأنالِمّا**, press **تشغيل** or select a point on the curve. The slider and arrow keys help choose a day near the crossing. Colours follow the selected hemisphere, with northern seasons at the equator. Jump to either equinox or solstice, or the largest annual sundial lead and lag. The preview stays local until you apply its date to the page.
+
+Each sample is taken at local mean solar noon, unaffected by civil clock changes. The vertical axis shows declination in degrees. The horizontal axis shows the [equation of time](https://aa.usno.navy.mil/faq/eqtime) in minutes, defined as apparent minus mean solar time. The axes use different scales. The orientation of a [photographic analemma](https://science.nasa.gov/image-article/apod-2002-july-9-analemma/) also depends on location and camera direction.
+
+The table uses local civil times. To isolate the equation term, the reference column omits it while holding declination and hour angle fixed at each event. A positive equation of time moves the event earlier, so the displayed shift is negative. Differences use unrounded event values. Fixed-interval Isha inherits Maghrib's shift. The day-to-day change in Dhuhr is shown separately. A dash indicates an unavailable time.
+
 ## Exploring twilight
 
 Choose **الشفق** in the navigation bar, then morning or evening. Move the time slider, select an event or try a depression angle from 0° to 22° without changing prayer settings. The table shows differences between successive times before rounding. For fixed-interval Isha, the simulator displays the actual solar altitude at the end of the interval.
@@ -122,6 +131,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/elevation.js` | Horizon diagram, comparison at two heights and annual differences |
 | `js/latitudes.js` | Missing-time estimates, high-latitude solar path and annual availability |
 | `js/orbit.js`, `js/seasons.js` | Globe lighting, orbit, annual playback and prayer-time comparison |
+| `js/yearpreview.js`, `js/analemma.js` | Shared annual preview controls, analemma plot, solar clocks and equation effects |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
 | `js/navigation.js` | Section navigation, the small-screen menu and current section highlighting |
@@ -150,6 +160,8 @@ Run `node tests/elevation.test.mjs` to check horizon dip, five elevations across
 Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes throughout a leap year, including missing night boundaries, clock changes and year transitions.
 
 Run `node tests/seasons.test.mjs` to compare seasonal events with US Naval Observatory tables for [2024](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2024) and [2026](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2026) and check solar positions in 58 cities throughout 2028.
+
+Run `node tests/analemma.test.mjs` to check the sign of the equation term, mean-noon sampling, leap years, clock changes and 58 cities throughout 2028, including fixed-interval Isha and missing events.
 
 ## Limits to know about
 

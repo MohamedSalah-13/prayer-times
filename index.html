@@ -25,7 +25,9 @@
 <script defer src="js/elevation.js"></script>
 <script defer src="js/latitudes.js"></script>
 <script defer src="js/orbit.js"></script>
+<script defer src="js/yearpreview.js"></script>
 <script defer src="js/seasons.js"></script>
+<script defer src="js/analemma.js"></script>
 <script defer src="js/solar.js"></script>
 <script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
@@ -59,6 +61,7 @@
       <button type="button" data-section="elevation">الارتفاع</button>
       <button type="button" data-section="latitudes">العروض العالية</button>
       <button type="button" data-section="seasons">الفصول</button>
+      <button type="button" data-section="analemma">الأنالِمّا</button>
       <button type="button" data-section="sunPath">الشمس</button>
       <button type="button" data-section="twilight">الشفق</button>
       <button type="button" data-section="shadow">الظل</button>
@@ -461,6 +464,49 @@
       <p>يميل محور دوران الأرض بنحو 23.44° عن العمود على مستوى مدارها، ويحافظ على اتجاهه تقريبًا خلال السنة. عندما يميل أحد نصفي الأرض نحو الشمس يطول فيه النهار، وفي النصف الآخر يقصر. عند خط الاستواء يتغيّر طول النهار قليلًا.</p>
       <p>يتغيّر ميل الشمس فتتغيّر أوقات عبورها الأفق وزوايا الفجر والعشاء. ويتأثر العصر أيضًا بطول ظل الزوال، أما تغيّر الظهر عند ثبات المكان والساعة فيرجع إلى معادلة الزمن. إذا كان العشاء بفاصل ثابت فهو يتبع المغرب.</p>
       <p>نحسب تواريخ الاعتدالين والانقلابين تقريبًا عندما يمرّ طول الشمس الظاهري بدرجات 0 و90 و180 و270. نعرض اليوم المحلي للحدث، ونحسب موضع الأرض وميل الشمس عند الزوال. قد يختلف التاريخ يومًا إذا وقع الحدث قريبًا من منتصف الليل.</p>
+    </details>
+  </section>
+
+  <section id="analemma" aria-labelledby="anaTitle">
+    <h2 id="anaTitle">الأنالِمّا ومعادلة الزمن</h2>
+    <p class="sub" id="anaIntro"></p>
+    <div class="seasonGrid">
+      <div>
+        <div id="anaPlot" tabindex="0" role="img" aria-describedby="anaGuide"></div>
+        <div class="seasonScrub">
+          <button type="button" id="anaPlay" aria-pressed="false">تشغيل</button>
+          <input id="anaRange" type="range" min="0" max="364" step="1" dir="ltr" aria-label="يوم المعاينة على منحنى الأنالِمّا">
+          <button type="button" id="anaReset">يوم الصفحة</button>
+        </div>
+        <div class="seasonDates" id="anaDates" role="group" aria-label="الاعتدالان والانقلابان على الأنالِمّا"></div>
+        <p class="sub heightCaption" id="anaGuide">اختر نقطة على المنحنى أو استخدم السهمين ← →. كل لون يبدأ في يوم الاعتدال أو الانقلاب المبيّن تحته.</p>
+      </div>
+      <div class="num">
+        <div class="geoHead">
+          <h3 id="anaDate"></h3>
+          <button type="button" id="anaApply">اعرض اليوم في الصفحة</button>
+        </div>
+        <div class="anaClocks">
+          <div>الوقت الشمسي المتوسط<strong dir="ltr">12:00:00</strong></div>
+          <div>الوقت الشمسي الحقيقي<strong id="anaApparent" dir="ltr"></strong></div>
+        </div>
+        <p id="anaReading"></p>
+        <h3>أثر معادلة الزمن على المواقيت</h3>
+        <table id="anaTable" aria-label="المواقيت المحلية مع معادلة الزمن وبدونها وأثرها بالدقائق والثواني">
+          <thead><tr><th scope="col">الموعد</th><th scope="col">بدون المعادلة</th><th scope="col">بالمعادلة</th><th scope="col">الأثر</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="sub heightCaption" id="anaImpactGuide">نحسب الأثر قبل التقريب ونعرضه بالدقائق والثواني. السالب تقديم والموجب تأخير. الشرطة تعني أن الموعد غير متاح.</p>
+        <div id="anaExtremes" class="seasonDates" role="group" aria-label="أكبر فرقين بين الوقت الشمسي الحقيقي والمتوسط"></div>
+      </div>
+    </div>
+    <p id="anaStory" class="result num" style="--c:var(--eqt)"></p>
+    <details>
+      <summary>لماذا يظهر شكل 8؟ ولماذا يتحرّك الظهر؟</summary>
+      <p>لو رصدت الشمس كل يوم في نفس الوقت الشمسي المتوسط، لرسمت مواضعها شكلًا يشبه رقم 8. يميل محور الأرض وتتغيّر سرعتها في مدارها البيضاوي، فتتغيّر زاوية ميل الشمس ويتفاوت الوقت الذي تشير إليه المزولة عن الوقت المتوسط.</p>
+      <p>هنا نرسم ميل الشمس رأسيًا ومعادلة الزمن أفقيًا بمقياسين مختلفين. الرسم يوضح العلاقة بينهما، وشكل المسار في صورة حقيقية يتأثر كذلك بالمكان واتجاه الكاميرا.</p>
+      <p>معادلة الزمن هي الوقت الشمسي الحقيقي ناقص الوقت الشمسي المتوسط. إذا سبقت المزولة الوقت المتوسط بخمس دقائق، حلّ الظهر أبكر بنحو خمس دقائق. قد يختلف توقيت الساعة المحلية عن الوقتين بسبب خط الطول والمنطقة الزمنية والتوقيت الصيفي.</p>
+      <p>نعزل أثر المعادلة في كل صف بتثبيت الميل وزاوية الساعة عند لحظة الموعد وإلغاء حدّ المعادلة وحده. العشاء المحدّد بفاصل بعد المغرب يرث أثر المغرب. عمود «بدون المعادلة» تجربة حسابية فقط.</p>
     </details>
   </section>
 

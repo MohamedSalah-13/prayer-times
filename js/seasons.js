@@ -5,33 +5,27 @@ const PrayerSeasons = (() => {
   const E = PrayerEngine;
   const { PRAYERS } = PrayerCatalog;
   const { $, h, dayName, clock, deg, ltr, hm } = PrayerUI;
-  const { state, selectDate } = PrayerState;
-  const { year, dayIndex } = PrayerCalculations;
-  const labels = ['اعتدال مارس', 'انقلاب يونيو', 'اعتدال سبتمبر', 'انقلاب ديسمبر'];
-  const names = ['الربيع', 'الصيف', 'الخريف', 'الشتاء'];
-  const tones = ['#68e4ae', '#ffce65', '#ffa07a', '#8fcaff'];
-  const slider = $('seasonRange'), play = $('seasonPlay'), ref = $('seasonRef');
+  const { state } = PrayerState;
+  const { year } = PrayerCalculations;
+  const { create, labels, names, shifted } = PrayerYearPreview;
+  const ref = $('seasonRef');
   const sameClock = $('seasonClock'), table = $('seasonTable');
-  let days, events, positions, index, timer;
+  let days, events, positions, index;
   const date = i => dayName(days[i].m, days[i].d);
-  const shifted = i => (i + (state.lat < 0 ? 2 : 0)) % 4;
 
-  function setup() {
-    events = E.seasonEvents(state.y, state.zone);
+  function setup(calendar, transitions, colors) {
+    days = calendar;
+    events = transitions;
     positions = days.map((day, i) => E.seasonDay(state.y, state.lat, day, i, events));
-    slider.max = days.length - 1;
-    const colors = events.map((_, i) => tones[shifted(i)]);
     PrayerOrbit.prepare(colors);
     const corners = document.querySelectorAll('.orbitScene span');
     const selected = ref.value || '0';
     ref.replaceChildren();
-    $('seasonDates').replaceChildren(...events.map(({ index: at }, i) => {
+    events.forEach(({ index: at }, i) => {
       corners[i].textContent = names[shifted(i)];
       corners[i].style.color = colors[i];
       ref.append(h('option', { value: i }, labels[i] + ' · ' + date(at)));
-      return h('button', { type: 'button', style: `--tone:${colors[i]}`, onclick: () => preview(at) },
-        labels[i], h('small', null, date(at)));
-    }));
+    });
     ref.value = selected;
     $('seasonClockBox').hidden = !year().changes;
     $('seasonIntro').textContent = `${state.place} · ${state.y}. أسماء الفصول على المدار تخصّ النصف ${state.lat < 0 ? 'الجنوبي' : 'الشمالي'}. جرّب يومًا ثم اعرضه في باقي الصفحة إذا أردت.`;
@@ -69,16 +63,9 @@ const PrayerSeasons = (() => {
     $('seasonStory').textContent = tilt + ' ' + (index === at ? 'اليومان متطابقان. اختر يومًا آخر من المدار أو غيّر مرجع المقارنة لرؤية الفروق.' : change);
   }
 
-  function show(i) {
+  function show(i, title, event) {
     index = i;
-    slider.value = i;
     const p = positions[i];
-    const title = date(i) + ' ' + state.y;
-    $('seasonDate').textContent = title;
-    slider.setAttribute('aria-valuetext', title);
-    $('seasonApply').disabled = $('seasonReset').disabled = i === dayIndex();
-    const event = events.findIndex(e => e.index === i);
-    for (const [j, button] of [...$('seasonDates').children].entries()) button.setAttribute('aria-pressed', event === j);
     const north = names[p.north] + ' شمالًا', south = names[p.south] + ' جنوبًا';
     $('seasonName').textContent = (event < 0 ? '' : labels[event] + ' · ') +
       (state.lat < 0 ? south + ' · ' + north : north + ' · ' + south);
@@ -95,26 +82,8 @@ const PrayerSeasons = (() => {
     compare();
   }
 
-  // المعاينة تقرأ سنة محسوبة مسبقًا. لا نعيد رسم الصفحة مع كل يوم من الحركة.
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    play.textContent = 'تشغيل';
-    play.setAttribute('aria-pressed', 'false');
-  }
-  function preview(i) { stop(); show(i) }
-  function draw() {
-    stop();
-    const next = year().days;
-    if (next !== days) {
-      days = next;
-      setup();
-    }
-    show(dayIndex());
-  }
-
+  const { preview, draw } = create('seasons', 'season', setup, show);
   table.tBodies[0].append(...PRAYERS.map(([, name]) => h('tr', null, h('th', { scope: 'row' }, name), h('td'), h('td'), h('td'))));
-  slider.oninput = () => preview(slider.valueAsNumber);
   $('orbit').onclick = event => {
     const target = PrayerOrbit.longitudeAt(event);
     if (target == null) return;
@@ -122,21 +91,5 @@ const PrayerSeasons = (() => {
     preview(positions.reduce((best, p, i) => distance(p) < distance(positions[best]) ? i : best, 0));
   };
   ref.onchange = sameClock.onchange = compare;
-  $('seasonReset').onclick = () => preview(dayIndex());
-  $('seasonApply').onclick = () => {
-    const { m, d } = days[index];
-    selectDate({ y: state.y, m, d });
-  };
-  play.onclick = () => {
-    if (timer) return stop();
-    play.textContent = 'إيقاف';
-    play.setAttribute('aria-pressed', 'true');
-    timer = setInterval(() => {
-      const bounds = $('seasons').getBoundingClientRect();
-      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return stop();
-      show((index + 1) % days.length);
-    }, 60);
-  };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop() });
   return { draw };
 })();

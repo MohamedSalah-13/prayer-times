@@ -115,6 +115,7 @@
     PrayerElevation.draw(origin, today);
     PrayerLatitudes.draw(origin, today);
     PrayerSeasons.draw();
+    PrayerAnalemma.draw();
     drawSun();
     if (change !== 'asr') PrayerTwilight.draw(origin, today);
     if (dateOnly || change === 'all' || change === 'asr') drawShadow();
@@ -271,6 +272,7 @@
     PrayerCoordinates.redraw();
     PrayerElevation.redraw();
     PrayerLatitudes.redraw();
+    PrayerAnalemma.redraw();
     drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawShadow(); drawFast();
   });
   render();

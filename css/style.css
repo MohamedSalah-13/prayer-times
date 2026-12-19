@@ -117,8 +117,8 @@ h3{font-size:16px;margin:18px 0 4px}
 .nightEnds bdi{white-space:nowrap;font-weight:600;color:var(--night-ink)}
 .nightEnds span:last-child{text-align:end}
 .periods p{margin:12px 0 0}
-#night summary,#elevation summary,#latitudes summary,#seasons summary{cursor:pointer;margin-top:10px;font-weight:600}
-#night details p,#elevation details p,#latitudes details p,#seasons details p{margin:6px 0 0}
+:is(#night,#elevation,#latitudes,#seasons,#analemma) summary{cursor:pointer;margin-top:10px;font-weight:600}
+:is(#night,#elevation,#latitudes,#seasons,#analemma) details p{margin:6px 0 0}
 @media(max-width:760px){.periods{grid-template-columns:1fr}}
 @media(max-width:520px){
   .periods>div{padding:12px}
@@ -225,17 +225,17 @@ tbody tr.on{background:var(--pick);font-weight:600}
 .orbitScene span:nth-of-type(3){bottom:5%;right:5%}
 .orbitScene span:nth-of-type(4){top:5%;right:5%}
 .orbitScene span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-inline-end:6px;vertical-align:middle}
-#seasons button,#seasonRef{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:5px 10px;min-height:40px;font-size:14px}
-#seasons button:hover:not(:disabled),#seasons button[aria-pressed=true]{background:var(--pick);border-color:var(--bar)}
-#seasons button:disabled{color:var(--muted);cursor:default}
+:is(#seasons,#analemma) button,#seasonRef{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:5px 10px;min-height:40px;font-size:14px}
+:is(#seasons,#analemma) button:is(:hover:not(:disabled),[aria-pressed=true]){background:var(--pick);border-color:var(--bar)}
+:is(#seasons,#analemma) button:disabled{color:var(--muted);cursor:default}
 .seasonDates,.seasonMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
-#seasonDates button{border-top:3px solid var(--tone);padding:6px 2px;font-weight:600}
+:is(#seasonDates,#anaDates) button{border-top:3px solid var(--tone);padding:6px 2px;font-weight:600}
 .seasonDates small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 .seasonScrub{display:flex;align-items:center;gap:8px;margin-top:10px}
-#seasonRange{min-width:0;flex:1;accent-color:var(--bar);height:32px;cursor:pointer}
-#seasons #seasonPlay{min-width:70px;background:var(--night);color:var(--night-ink)}
-#seasons #seasonPlay[aria-pressed=true]{color:var(--gold)}
-#seasonDate{font-size:20px;margin:0}
+.seasonScrub input{min-width:0;flex:1;accent-color:var(--bar);height:32px;cursor:pointer}
+#seasons #seasonPlay,#analemma #anaPlay{min-width:70px;background:var(--night);color:var(--night-ink)}
+#seasons #seasonPlay[aria-pressed=true],#analemma #anaPlay[aria-pressed=true]{color:var(--gold)}
+#seasonDate,#anaDate{font-size:20px;margin:0}
 #seasonName{color:var(--decl);font-weight:600;margin:3px 0}
 .seasonMetrics{grid-template-columns:1fr 1.2fr 1fr;background:var(--page);border-radius:8px;padding:10px 4px;text-align:center;color:var(--muted);font-size:14px}
 .seasonMetrics strong{display:block;color:var(--ink);font-size:19px}
@@ -243,23 +243,40 @@ tbody tr.on{background:var(--pick);font-weight:600}
 #seasonBar i{display:block;background:var(--gold);height:100%}
 #seasonCompare{margin:14px 0 4px;font-weight:600}
 #seasonRef{font-weight:400;max-width:100%}
-#seasonTable th,#seasonTable td{white-space:normal;padding:6px 3px;font-size:15px;text-align:center}
-#seasonTable th{font-size:14px}
-#seasonTable [scope=row]{color:var(--ink);text-align:start}
-#seasonTable td:nth-child(2){background:var(--page);font-weight:600}
-#seasonTable .early{color:var(--eqt)}
-#seasonTable .late{color:var(--solar)}
+:is(#seasonTable,#anaTable) :is(th,td){white-space:normal;padding:6px 3px;font-size:15px;text-align:center}
+:is(#seasonTable,#anaTable) th{font-size:14px}
+:is(#seasonTable,#anaTable) [scope=row]{color:var(--ink);text-align:start}
+#seasonTable td:nth-child(2),#anaTable td:nth-child(3){background:var(--page);font-weight:600}
+:is(#seasonTable,#anaTable) .early{color:var(--eqt)}
+:is(#seasonTable,#anaTable) .late{color:var(--solar)}
 #seasonClockBox{margin-top:8px;font-size:14px}
+#anaPlot{background:radial-gradient(ellipse at 55% 40%,#183766,#08142c);border-radius:10px;color:#f5f7ff;overflow:hidden;position:relative}
+#anaPlot svg{display:block;width:100%;direction:ltr;touch-action:pan-y;cursor:crosshair}
+#anaPlot text{fill:#c7d6ee;font:13px var(--ui)}
+#anaPlot .readout{fill:white;font-weight:600;font-size:15px}
+#anaPlot .tip{color:var(--ink);text-align:center}
+.anaClocks{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:10px 0;background:var(--page);border-radius:8px;color:var(--muted);margin-top:12px;font-size:14px}
+.anaClocks div+div{border-inline-start:1px solid var(--line)}
+.anaClocks strong{display:block;font:600 23px/1.5 var(--mono);color:var(--ink)}
+#anaApparent{color:var(--decl)}
+#anaReading{margin:7px 0 0}
+#anaExtremes{grid-template-columns:1fr 1fr}
+#anaExtremes button{font-weight:600;padding:5px}
+#anaExtremes small{font-size:14px}
 @media(max-width:900px){.seasonGrid{grid-template-columns:minmax(0,1fr);gap:14px}}
 @media(max-width:520px){
   .orbitScene span{font-size:13px}
   .seasonDates{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #seasonDates button{padding:4px 2px}
-  #seasonTable th,#seasonTable td,.seasonMetrics{font-size:13px}
+  :is(#seasonDates,#anaDates) button{padding:4px 2px}
+  :is(#seasonTable,#anaTable) :is(th,td),.seasonMetrics{font-size:13px}
   .seasonMetrics strong{font-size:16px}
-  #seasonDate{font-size:17px}
-  #seasons button{padding-inline:6px}
-  #seasonTable{table-layout:fixed}
+  #seasonDate,#anaDate{font-size:17px}
+  :is(#seasons,#analemma) button{padding-inline:6px}
+  #seasonTable,#anaTable{table-layout:fixed}
+  .anaClocks strong{font-size:19px}
+  #anaTable :is(th,td){padding-inline:1px}
+  #anaTable th:first-child{width:18%}
+  #anaTable th:last-child{width:20%}
 }
 .polarLayout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(375px,1fr);gap:20px;margin-top:12px}
 #polarDay{margin:0}
