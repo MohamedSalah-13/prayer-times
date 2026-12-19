@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+'use strict';
+
+const PrayerExports = (() => {
+  const { $, h, clock, iso, hm } = PrayerUI;
+  const { PRAYERS, MONTHS, HIJRI } = PrayerCatalog;
+  const { state } = PrayerState;
+  const { year, dayIndex, params } = PrayerCalculations;
+  const E = PrayerEngine, F = PrayerFormats;
+  const dialog = $('exportDialog'), period = $('exportPeriod');
+  const hijri = $('exportHijri'), coords = $('exportCoords');
+  const reports = {
+    cards: 'مواقيت اليوم', month: 'جدول المواقيت', ramadan: 'إمساكية رمضان',
+    methods: 'مقارنة طرق الحساب', diff: 'فرق المواقيت بين المدينتين', poster: 'فروق المدن',
+    geoTable: 'تأثير الإحداثيات', heightTable: 'أثر الارتفاع', polarTable: 'تقديرات العروض العالية',
+    seasonTable: 'مقارنة الفصول', anaTable: 'أثر معادلة الزمن', twEvents: 'مراحل الشفق',
+  };
+  let id, rows, prayers;
+  const timetable = () => ['cards', 'month', 'ramadan'].includes(id);
+  const clean = value => value.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim();
+  function download(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = h('a', { href: url, download: clean(filename) });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  const hijriLabel = d => d ? `${d.d} ${HIJRI[d.m - 1]} ${d.y}` : '—';
+  function method() {
+    const p = params();
+    return p.name + (state.method === 'custom' ? ` (${p.fajr}°، ${p.isha}°)` : '') +
+      (p.ishaMin ? ` · العشاء بعد ${p.ishaMin} د` + (p.ramadanMin ? ` و${p.ramadanMin} د في رمضان` : '') : '') +
+      ' · العصر ' + (state.asr === 2 ? 'مِثلان' : 'مِثل واحد');
+  }
+  const coordinates = () => coords.checked ? `${state.lat}, ${state.lng}` : '';
+  const description = () => [state.zone, method(), coordinates()].filter(Boolean).join(' · ');
+  const selected = () => period.value === 'year' ? 'سنة ' + state.y : period.selectedOptions[0].textContent;
+
+  function update() {
+    let valid = true;
+    if (timetable()) {
+      const scope = id === 'ramadan' ? id : Number(period.value) || period.value;
+      rows = F.schedule(year().days, state.y, scope, dayIndex(), E.hijriDate);
+      prayers = PRAYERS.filter(([key]) => $('pick-' + key).checked);
+      const count = rows.reduce((sum, row) => sum + prayers.filter(([key]) => Number.isFinite(row.t[key])).length, 0);
+      const missing = rows.length * prayers.length - count;
+      valid = prayers.length > 0 && rows.length > 0;
+      $('exportSummary').textContent = !prayers.length ? 'اختر موعدًا واحدًا على الأقل.' : !rows.length ? 'لا توجد أيام متاحة.'
+        : `عدد الأيام ${rows.length} · عدد أحداث التقويم ${count}` +
+          (missing ? `. المواعيد غير المتاحة (${missing}) تظهر بشرطة في الجدول وتُستبعد من التقويم.` : '');
+      $('exportICS').disabled = !count;
+    } else {
+      $('exportSummary').textContent = 'سيُحفظ الجدول المعروض باختياراته الحالية.';
+    }
+    $('exportPrint').disabled = $('exportCSV').disabled = !valid;
+  }
+
+  function open(key) {
+    id = key;
+    const play = key === 'anaTable' ? $('anaPlay') : key === 'seasonTable' ? $('seasonPlay') : null;
+    if (play?.getAttribute('aria-pressed') === 'true') play.click();
+    $('exportTitle').textContent = reports[id];
+    $('exportPlace').textContent = `${state.place} · ${state.y} · ${state.zone} · ${method()}`;
+    $('periodLabel').hidden = !timetable() || key === 'ramadan';
+    $('exportPrayers').hidden = $('exportICS').hidden = !timetable();
+    hijri.disabled = !E.hasHijri;
+    hijri.checked = E.hasHijri;
+    coords.checked = false;
+    if (timetable()) {
+      period.replaceChildren(h('option', { value: 'day' }, iso(state)),
+        ...MONTHS.map((m, i) => h('option', { value: i + 1 }, m + ' ' + state.y)),
+        h('option', { value: 'year' }, 'السنة كاملة ' + state.y));
+      period.value = key === 'cards' ? 'day' : state.m;
+      for (const [k] of PRAYERS) $('pick-' + k).checked = id !== 'ramadan' || k === 'fajr' || k === 'maghrib';
+    }
+    update();
+    dialog.showModal();
+  }
+
+  function schedulePages(printing = false) {
+    const ramadan = id === 'ramadan', pages = new Map();
+    for (const row of rows) {
+      const group = ramadan ? row.hijri.y : row.m;
+      if (!pages.has(group)) {
+        const title = ramadan ? `إمساكية رمضان ${group} هـ · ${state.y}` : `مواقيت ${MONTHS[group - 1]} ${state.y}`;
+        const headers = ['الميلادي', ...(hijri.checked ? ['الهجري'] : []), ...prayers.map(([, name]) => name)];
+        if (ramadan) headers.push('مدة الصيام');
+        pages.set(group, { title, headers, data: [], note: ramadan
+          ? 'أيام رمضان الواقعة في السنة المختارة حسب تقويم أم القرى. قد تختلف البداية حسب الرؤية المحلية.'
+          : 'المواقيت بتوقيت المكان مقربة لأقرب دقيقة. الشرطة تعني غياب العلامة الفلكية.' });
+      }
+      const page = pages.get(group);
+      const times = prayers.map(([key]) => {
+        const time = row.t[key];
+        if (!printing || !Number.isFinite(time)) return clock(time);
+        const shift = Math.floor(Math.round(time * 3600 / 60) / 1440);
+        if (!shift) return clock(time);
+        page.hasShift = true;
+        return clock(time, 60, true) + (shift > 0 ? '⁺¹' : '⁻¹');
+      });
+      const cells = [row.date, ...(hijri.checked ? [hijriLabel(row.hijri)] : []), ...times];
+      if (ramadan) cells.push(hm(row.t.maghrib - row.t.fajr));
+      page.data.push(cells);
+    }
+    return [...pages.values()];
+  }
+
+  function reportDay() {
+    const day = id === 'seasonTable' ? 'seasonRange' : id === 'anaTable' ? 'anaRange' : null;
+    return day ? year().days[$(day).valueAsNumber] : state;
+  }
+  // بعض خلايا المقارنات تجمع الموعد والفرق والقاعدة. نفصل بينها كي تظل مقروءة في الملف.
+  function snapshot() {
+    const table = $(id), source = table.closest('section');
+    const { m, d } = reportDay();
+    const date = F.date(state.y, m, d);
+    const header = [date, hijri.checked ? hijriLabel(E.hijriDate(state.y, m, d)) + ' هـ' : ''].filter(Boolean).join(' · ');
+    const note = {
+      methods: ['methodDay'], diff: ['refTitle', 'refSub'], poster: ['posterTitle'],
+      geoTable: coords.checked ? ['geoLat', 'geoLng'] : [], heightTable: ['heightSummary'],
+      polarTable: coords.checked ? ['polarLat', 'polarExplanation'] : ['polarExplanation'],
+      seasonTable: ['seasonGuide'], anaTable: ['anaImpactGuide'], twEvents: ['twIntro'],
+    }[id].map(k => {
+      if (k === 'geoLat' || k === 'polarLat') return 'خط العرض ' + $(k).value + '°';
+      if (k === 'geoLng') return 'خط الطول ' + $(k).value + '°';
+      return $(k).textContent;
+    });
+    const cells = tr => [...tr.children].map(cell => [...cell.childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' · '));
+    const twilight = id === 'twEvents';
+    const headers = twilight ? cells(source.querySelector('.twColumns')) : cells(table.tHead.rows[0]);
+    const data = [...(twilight ? table.children : table.tBodies[0].rows)].map(cells);
+    if (!headers[0]) headers[0] = 'الفترة';
+    if (table.tFoot) note.push(table.tFoot.textContent);
+    return [{ title: reports[id] + ' · ' + header, headers, data, note: note.join(' · ') }];
+  }
+  const pages = printing => timetable() ? schedulePages(printing) : snapshot();
+  function filename() {
+    const date = id === 'ramadan' ? state.y : timetable() ? selected() : iso({ y: state.y, ...reportDay() });
+    return `${timetable() && id !== 'ramadan' ? reports.month : reports[id]} - ${state.place} - ${date}`;
+  }
+
+  function saveCSV() {
+    const sheets = pages();
+    const out = [[...sheets[0].headers, 'المكان', 'المنطقة الزمنية', 'طريقة الحساب', ...(coords.checked ? ['الإحداثيات'] : []), 'الجدول', 'ملاحظة']];
+    for (const page of sheets) for (const row of page.data) {
+      out.push([...row, state.place, state.zone, method(), ...(coords.checked ? [coordinates()] : []), page.title, page.note]);
+    }
+    download(new Blob([F.csv(out)], { type: 'text/csv;charset=utf-8' }), filename() + '.csv');
+  }
+
+  function saveICS() {
+    const result = F.calendar(rows, prayers, { place: state.place, title: filename(), description: description(), hijri: hijri.checked });
+    download(new Blob([result.text], { type: 'text/calendar;charset=utf-8' }), filename() + '.ics');
+  }
+
+  function printPages() {
+    const sheets = pages(true).map(({ title, headers, data, note, hasShift }) => {
+      if (hasShift) note += ' ⁺¹ لليوم التالي و⁻¹ لليوم السابق.';
+      const row = (tag, values) => h('tr', null, ...values.map(value => h(tag, null, value)));
+      return h('article', null, h('h1', null, title), h('strong', null, state.place),
+        h('p', null, description()), h('table', { class: timetable() ? 'timetable' + (hijri.checked ? ' hijri' : '') : '' }, h('thead', null, row('th', headers)),
+          h('tbody', null, ...data.map(values => row('td', values)))),
+        h('p', null, note), h('small', null, 'للاسترشاد · يُرجع إلى تقويم الجهة المحلية المعتمدة.'));
+    });
+    $('printSheets').replaceChildren(...sheets);
+    dialog.close();
+    document.body.classList.add('printing');
+    window.print();
+  }
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing');
+    $('printSheets').replaceChildren();
+  });
+
+  $('prayerChoices').append(...PRAYERS.map(([key, name]) => h('label', null, h('input', { type: 'checkbox', id: 'pick-' + key }), name)));
+  dialog.onchange = update;
+  $('exportClose').onclick = () => dialog.close();
+  $('exportPrint').onclick = printPages;
+  $('exportCSV').onclick = saveCSV;
+  $('exportICS').onclick = saveICS;
+  for (const [key, name] of Object.entries(reports)) {
+    const target = $(key);
+    const button = h('button', { type: 'button', class: 'saveTable', 'data-export': key, 'aria-haspopup': 'dialog',
+      'aria-label': 'طباعة وتصدير ' + name, onclick: () => open(key) }, 'طباعة وتصدير');
+    if (key === 'cards') document.querySelector('.timeLinks').append(button);
+    else (key === 'twEvents' ? document.querySelector('.twColumns') : target.closest('.scroll') || target).before(h('div', { class: 'fileTools' }, button));
+  }
+  return { download };
+})();

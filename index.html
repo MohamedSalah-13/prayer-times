@@ -33,6 +33,9 @@
 <script defer src="js/fasting.js"></script>
 <script defer src="js/qibla.js"></script>
 <script defer src="js/navigation.js"></script>
+<script defer src="js/formats.js"></script>
+<script defer src="js/exports.js"></script>
+<script defer src="js/images.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -671,7 +674,7 @@
     <h2 id="qiblaTitle"></h2>
     <p class="sub" id="qiblaSub"></p>
     <div class="qibla" id="qiblaBox">
-      <div id="compass" role="img"></div>
+      <div><div id="compass" role="img"></div></div>
       <ol class="steps" id="qiblaSteps"></ol>
     </div>
     <div id="qiblaSunBox">
@@ -687,5 +690,27 @@
     <p>قد يختلف الناتج دقيقة أو دقيقتين عن التقويم الرسمي لبلدك، لأن الجهات الرسمية تضيف دقائق احتياط وتقرّب بطريقتها، ولأن ارتفاع المكان عن سطح البحر يغيّر الشروق والغروب قليلًا. هذه الصفحة لشرح الطريقة، وتقويم بلدك الرسمي هو المرجع في العبادة.</p>
   </footer>
 </main>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+  <div class="geoHead">
+    <h2 id="exportTitle">طباعة وتصدير</h2>
+    <button type="button" id="exportClose" aria-label="إغلاق">×</button>
+  </div>
+  <p class="sub" id="exportPlace"></p>
+  <label id="periodLabel">الفترة <select id="exportPeriod"></select></label>
+  <fieldset id="exportPrayers">
+    <legend>المواقيت المطلوبة</legend>
+    <div id="prayerChoices"></div>
+  </fieldset>
+  <label class="opt"><input id="exportHijri" type="checkbox" checked> إضافة التاريخ الهجري بتقويم أم القرى</label>
+  <label class="opt"><input id="exportCoords" type="checkbox"> تضمين إحداثيات المكان</label>
+  <p id="exportSummary" role="status"></p>
+  <div id="exportActions">
+    <button type="button" id="exportPrint">طباعة أو حفظ PDF</button>
+    <button type="button" id="exportCSV">جدول CSV</button>
+    <button type="button" id="exportICS">تقويم ICS</button>
+  </div>
+  <p class="heightCaption sub">لحفظ PDF اختر «حفظ بتنسيق PDF» في نافذة الطباعة. تبقى الملفات على جهازك.</p>
+</dialog>
+<div id="printSheets"></div>
 </body>
 </html>

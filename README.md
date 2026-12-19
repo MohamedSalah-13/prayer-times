@@ -47,6 +47,17 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
 
+## Printing and exporting
+
+Choose **طباعة وتصدير** beside the daily or monthly timetable. Pick the selected day, any month in the current year or the full year, then choose which times to include. Change the page date first to switch years. Reports include the place, time zone and calculation method. You can hide Hijri dates or opt into including coordinates.
+
+- **Print or save PDF** opens the browser print dialog. Choose A4 or save as PDF. Each month starts on its own page. The marks ⁺¹ and ⁻¹ indicate the following and previous days. The Ramadan timetable defaults to Fajr, Maghrib and fasting duration for the Ramadan dates within the selected Gregorian year.
+- **CSV** saves an Arabic spreadsheet for Excel. Comparison and simulation tables also support printing and CSV with the displayed settings.
+- **ICS** saves selected events for import into a calendar. Each event uses that day's offset to convert the time to UTC. Missing times appear as dashes in tables and are skipped in the calendar. Check the event count before saving.
+- **Save chart** exports PNG or scalable SVG. The Earth orbit scene supports PNG only.
+
+The browser creates files offline. Check the place name and visible chart details before sharing a file.
+
 ## Reading night and Duha times
 
 Choose **الليل والضحى** to see Duha on the selected date and the night starting at its sunset. Select the preceding date to see the last third ending at the selected morning's Fajr.
@@ -151,6 +162,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
 | `js/navigation.js` | Group controls, section menus, focus and current section highlighting |
+| `js/formats.js`, `js/exports.js`, `js/images.js` | CSV and ICS formatting, date selection, printing and chart downloads |
 | `js/app.js` | Controls, search and startup |
 
 The browser runs the local classic scripts in the order listed in `index.html` using `defer`. Keep `app.js` last so the features it uses are ready at startup.
@@ -178,6 +190,8 @@ Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes th
 Run `node tests/seasons.test.mjs` to compare seasonal events with US Naval Observatory tables for [2024](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2024) and [2026](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2026) and check solar positions in 58 cities throughout 2028.
 
 Run `node tests/analemma.test.mjs` to check the sign of the equation term, mean-noon sampling, leap years, clock changes and 58 cities throughout 2028, including fixed-interval Isha and missing events.
+
+Run `node tests/exports.test.mjs` to check Arabic CSV, Ramadan dates, leap years and calendar events across clock changes, missing times and midnight boundaries.
 
 ## Limits to know about
 
