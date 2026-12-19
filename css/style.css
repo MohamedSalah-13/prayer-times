@@ -165,8 +165,8 @@ h3{font-size:16px;margin:18px 0 4px}
 .nightEnds bdi{white-space:nowrap;font-weight:600;color:var(--night-ink)}
 .nightEnds span:last-child{text-align:end}
 .periods p{margin:12px 0 0}
-:is(#night,#elevation,#latitudes,#seasons,#analemma) summary{cursor:pointer;margin-top:10px;font-weight:600}
-:is(#night,#elevation,#latitudes,#seasons,#analemma) details p{margin:6px 0 0}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma) summary{cursor:pointer;margin-top:10px;font-weight:600}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma) details p{margin:6px 0 0}
 @media(max-width:760px){.periods{grid-template-columns:1fr}}
 @media(max-width:520px){
   .periods>div{padding:12px}
@@ -243,8 +243,25 @@ tbody tr.on{background:var(--pick);font-weight:600}
 .heightControls input[type=number]{width:106px}
 .heightControls input[type=range]{flex:1;min-width:150px;accent-color:var(--bar);height:34px;cursor:pointer}
 .heightLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(430px,1fr);gap:20px}
-#horizonScene{display:block;width:100%;border-radius:10px}
-#horizonScene text{font-weight:600;font-size:21px;fill:white;paint-order:stroke;stroke:#14224755;stroke-width:3px}
+#horizonScene,#airScene{display:block;width:100%;border-radius:10px}
+#horizonScene text,#airScene text{font-weight:600;font-size:21px;fill:white;paint-order:stroke;stroke:#14224755;stroke-width:3px}
+#airScene text{text-anchor:middle}
+.airControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin-block:12px}
+.airControls label{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.airControls output{color:var(--solar);font-variant-numeric:tabular-nums}
+.airControls input{display:block;width:100%;margin:0;accent-color:var(--bar);height:32px;cursor:pointer}
+#airConditions{margin:0;font-size:14px}
+#airTable{table-layout:fixed}
+#airTable :is(td,th){padding:6px 2px;white-space:normal;text-align:center}
+#airTable [scope=row]{color:var(--ink)}
+#airTable small{display:block;font-weight:600}
+#airTable td:nth-child(3) small{color:var(--eqt)}
+#airTable td:nth-child(4) small{color:var(--solar)}
+@media(max-width:620px){
+  .airControls{grid-template-columns:minmax(0,1fr)}
+  #airTable :is(td,th){font-size:13px}
+  #airScene text{font-size:24px}
+}
 .heightCaption{margin:8px 0 0;font-size:14px}
 #heightError,#polarError{color:var(--eqt)}
 #heightTable th,#heightTable td{padding:6px 4px;white-space:normal}

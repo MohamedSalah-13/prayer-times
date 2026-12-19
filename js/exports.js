@@ -13,6 +13,7 @@ const PrayerExports = (() => {
     cards: 'مواقيت اليوم', month: 'جدول المواقيت', ramadan: 'إمساكية رمضان',
     methods: 'مقارنة طرق الحساب', diff: 'فرق المواقيت بين المدينتين', poster: 'فروق المدن',
     geoTable: 'تأثير الإحداثيات', heightTable: 'أثر الارتفاع', polarTable: 'تقديرات العروض العالية',
+    airTable: 'أثر الانكسار الجوي على الشروق والغروب',
     seasonTable: 'مقارنة الفصول', anaTable: 'أثر معادلة الزمن', twEvents: 'مراحل الشفق',
   };
   let id, rows, prayers;
@@ -119,6 +120,7 @@ const PrayerExports = (() => {
     const note = {
       methods: ['methodDay'], diff: ['refTitle', 'refSub'], poster: ['posterTitle'],
       geoTable: coords.checked ? ['geoLat', 'geoLng'] : [], heightTable: ['heightSummary'],
+      airTable: ['airConditions', 'airSummary', 'airRule'],
       polarTable: coords.checked ? ['polarLat', 'polarExplanation'] : ['polarExplanation'],
       seasonTable: ['seasonGuide'], anaTable: ['anaImpactGuide'], twEvents: ['twIntro'],
     }[id].map(k => {

@@ -159,10 +159,25 @@ const PrayerEngine = (() => {
     return acos(radius / (radius + height));
   }
 
+  function horizonEdges(solve, alt) {
+    return { sunrise: solve(6, -1, alt), maghrib: solve(18, 1, alt) };
+  }
+
   // نثبّت تصحيح الانكسار ونصف قطر القرص، ونغيّر الأفق المرئي وحده في تجربة الارتفاع.
   function elevationEdges(o, height, solve = daySolver(o)) {
-    const alt = -0.833 - horizonDip(height);
-    return { sunrise: solve(6, -1, alt), maghrib: solve(18, 1, alt) };
+    return horizonEdges(solve, -0.833 - horizonDip(height));
+  }
+
+  // تجربة عند أفق مفتوح. نغيّر انكسار الحافة العليا بالدقائق القوسية فقط،
+  // ونحافظ على زاوية الصفحة المقربة عند الضغط والحرارة المرجعيين.
+  function refractionEdges(o, temperature, pressure) {
+    if (!Number.isFinite(temperature) || temperature < -30 || temperature > 50 ||
+        !Number.isFinite(pressure) || pressure < 800 || pressure > 1050) {
+      throw new RangeError('Outside the atmospheric simulation range');
+    }
+    const arcmin = 34 * (pressure / 1010) * (283 / (273 + temperature));
+    const alt = -0.833 - (arcmin - 34) / 60;
+    return { arcmin, ...horizonEdges(daySolver(o), alt) };
   }
 
   // o: y m d lat lng tz، fajr و isha زاويتان تحت الأفق، ishaMin دقائق بعد المغرب بدل الزاوية، asr 1 أو 2
@@ -342,6 +357,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

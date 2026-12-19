@@ -23,6 +23,7 @@
 <script defer src="js/comparison.js"></script>
 <script defer src="js/coordinates.js"></script>
 <script defer src="js/elevation.js"></script>
+<script defer src="js/refraction.js"></script>
 <script defer src="js/latitudes.js"></script>
 <script defer src="js/orbit.js"></script>
 <script defer src="js/yearpreview.js"></script>
@@ -493,6 +494,94 @@
       <p>كلما ارتفع الراصد اتّسع الجزء المرئي من سطح الأرض وانخفض الأفق أمامه، فيرى الشمس أبكر عند الشروق وتظلّ ظاهرة مدة أطول عند الغروب. نفترض أرضًا كروية وأفق بحر مفتوحًا، ونهمل التضاريس والمباني وتغيّر الانكسار الجوي.</p>
       <code class="formula">dip = arccos(R / (R + h))    R = 6,371,000 m</code>
       <p id="heightFormula"></p>
+    </details>
+  </section>
+
+  <section id="refraction" data-label="الانكسار الجوي" aria-labelledby="airTitle">
+    <h2 id="airTitle">محاكي الانكسار الجوي عند الشروق والغروب</h2>
+    <p class="sub" id="airIntro"></p>
+    <div class="airControls">
+      <div>
+        <label for="airTemp">حرارة الهواء <output for="airTemp" id="airTempValue" dir="ltr"></output></label>
+        <input type="range" id="airTemp" min="-30" max="50" value="35" step="1" dir="ltr">
+      </div>
+      <div>
+        <label for="airPressure">الضغط عند الراصد <output for="airPressure" id="airPressureValue" dir="ltr"></output></label>
+        <input type="range" id="airPressure" min="800" max="1050" value="990" step="1" dir="ltr">
+      </div>
+    </div>
+    <div class="heightControls">
+      <div role="group" aria-label="ظروف جوية للتجربة">
+        <button type="button" data-air="10,1010">المرجع</button>
+        <button type="button" data-air="-10,1010">جو بارد</button>
+        <button type="button" data-air="35,1010">جو حار</button>
+        <button type="button" data-air="10,900">ضغط منخفض</button>
+      </div>
+      <span class="sub num" id="airConditions"></span>
+    </div>
+    <div class="heightLayout">
+      <div>
+        <svg id="airScene" viewBox="0 0 560 290" role="img" aria-label="انحناء شعاع من الحافة العليا للشمس حتى يصل إلى عين الراصد موازيًا للأفق">
+          <defs>
+            <linearGradient id="airSky" x2="0" y2="1">
+              <stop stop-color="#101d48"/><stop offset=".5" stop-color="#36588e"/><stop offset="1" stop-color="#b06469"/>
+            </linearGradient>
+            <linearGradient id="airSea" x2="0" y2="1">
+              <stop stop-color="#12627d"/><stop offset="1" stop-color="#0e2145"/>
+            </linearGradient>
+            <radialGradient id="airGlow">
+              <stop stop-color="#ffcd65" stop-opacity=".65"/><stop offset="1" stop-color="#ff9341" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="560" height="290" fill="url(#airSky)"/>
+          <path d="M0 52 Q320 28 560 216 V290 H0Z" fill="#8dcfff" opacity=".12"/>
+          <path d="M0 72 Q340 53 560 270 V290 H0Z" fill="#ffc793" opacity=".2"/>
+          <path d="M0 94 Q327 75 560 326 V290 H0Z" fill="#ffc793" opacity=".3"/>
+          <path d="M0 94 Q300 76 535 314 H0Z" fill="url(#airSea)" stroke="#8ddbe8" stroke-width="2"/>
+          <path d="M0 115 Q252 105 467 290 M0 164 Q228 145 394 290 M0 215 Q160 203 280 290" stroke="#7ec9e2" opacity=".24" stroke-width="2" fill="none"/>
+          <path d="M66 88 H485" stroke="white" stroke-dasharray="8 7" stroke-width="2"/>
+          <circle cx="485" cy="111" r="23" stroke="white" stroke-width="2.5" stroke-dasharray="5 3" fill="#fff9dd" fill-opacity=".13"/>
+          <g id="airDisc">
+            <circle r="76" fill="url(#airGlow)"/><circle r="23" fill="#ffcb61" stroke="#fff3af" stroke-width="2"/>
+          </g>
+          <path id="airRay" stroke="#ffe399" fill="none" stroke-width="4"/>
+          <path id="airLift" stroke="white" fill="none" stroke-width="2"/>
+          <circle cx="66" cy="88" r="7" fill="white" stroke="#17254f" stroke-width="3"/>
+          <text x="66" y="66">الراصد</text>
+          <text x="248" y="69">الأفق</text>
+          <text x="465" y="49">القرص الظاهري</text>
+          <path d="M485 59V81" stroke="white" stroke-width="1.5"/>
+          <text x="457" y="240">القرص الحقيقي</text>
+          <path id="airLeader" stroke="#ffdc85" stroke-width="1.5"/>
+          <text x="122" y="222">سطح الأرض</text>
+          <text x="122" y="259" id="airAngle"></text>
+        </svg>
+        <p class="sub heightCaption">الخط الذهبي مسار الضوء من حافة الشمس. يراها الراصد في اتجاه وصول الضوء، أعلى من موضعها الحقيقي. كبّرنا الانحناء والزوايا للتوضيح.</p>
+      </div>
+      <div>
+        <table id="airTable" aria-label="أثر كل من الحرارة والضغط على الشروق والغروب والفروق بالثواني">
+          <thead><tr><th scope="col">التجربة</th><th scope="col">الانكسار</th><th scope="col">الشروق</th><th scope="col">الغروب</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="sub heightCaption" id="airRule">المرجع 10°م و1010 هكتوباسكال. الفروق بالثواني قبل التقريب. السالب تقديم والموجب تأخير. الرمز ′ للدقيقة القوسية.</p>
+      </div>
+    </div>
+    <p class="result num" id="airSummary" aria-live="polite" style="--c:var(--decl)"></p>
+    <h3 id="airYear"></h3>
+    <ul class="keys">
+      <li><i style="--c:var(--eqt)"></i>الشروق (متقطع)</li>
+      <li><i style="--c:var(--solar)"></i>الغروب (متصل)</li>
+      <li>السالب تقديم والموجب تأخير</li>
+    </ul>
+    <div class="chart" id="airChart" tabindex="0" role="img" aria-labelledby="airYear" aria-describedby="airGuide"></div>
+    <p class="sub heightCaption" id="airGuide">نثبّت الحرارة والضغط طوال السنة. اختر يومًا بالضغط على الرسم أو بالسهمين ← →. إذا غاب الموعد تظهر شرطة وينقطع الخط.</p>
+    <details>
+      <summary>كيف نحسب الانكسار؟ وما حدود التجربة؟</summary>
+      <p>نفترض أفقًا مفتوحًا عند سطح البحر ونصف قطر شمسي يقارب 16 دقيقة قوسية. نعدّل انكسار الحافة العليا عند الأفق، وقيمته المرجعية 34 دقيقة قوسية. يزداد الانكسار في هذا النموذج مع ارتفاع الضغط أو انخفاض الحرارة.</p>
+      <code class="formula">R′ = 34 × (P / 1010) × 283 / (273 + T)
+h° = −0.833 − (R′ − 34) / 60</code>
+      <p>الضغط P بالهكتوباسكال والحرارة T بالدرجة المئوية. نحسب متى يبلغ مركز الشمس الارتفاع الحقيقي h صباحًا ومساءً. أبقينا زاوية المرجع كما في الصفحة لتطابق النتائج عند إعادة الضبط.</p>
+      <p>التجربة تقريبية. تختلف الرؤية الفعلية قرب الأفق حسب توزيع الحرارة في طبقات الهواء والتضاريس. عرض الثواني لتوضيح الفروق الحسابية فقط.</p>
     </details>
   </section>
 

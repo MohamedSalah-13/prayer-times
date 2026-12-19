@@ -27,7 +27,7 @@ const expected = {
   daily: ['times', 'night', 'monthly', 'fasting'],
   astronomy: ['stepsSection', 'compare', 'science'],
   analysis: ['annual', 'effects', 'allTimes'],
-  simulators: ['sunPath', 'twilight', 'shadow', 'coordinates', 'elevation', 'latitudes', 'seasons', 'analemma'],
+  simulators: ['sunPath', 'twilight', 'shadow', 'coordinates', 'elevation', 'refraction', 'latitudes', 'seasons', 'analemma'],
   location: ['cities', 'qibla'],
 };
 assert.deepEqual(groups.map(m => m[1]), Object.keys(expected));

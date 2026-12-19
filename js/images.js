@@ -13,6 +13,7 @@
     twSky: 'الشفق', shadowScene: 'الظل من الجانب', shadowPlan: 'الظل من أعلى',
     geoLatChart: 'أثر خط العرض', geoLngChart: 'أثر خط الطول', horizonScene: 'انخفاض الأفق',
     elevationChart: 'أثر الارتفاع', polarSun: 'الشمس في العروض العالية', polarYear: 'توفر المواعيد',
+    airScene: 'انكسار الضوء عند الأفق', airChart: 'أثر الانكسار الجوي',
     orbit: 'حركة الأرض والفصول', anaPlot: 'الأنالِمّا', gapChart: 'فرق المدن', compass: 'القبلة',
   };
   const attributes = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap',
@@ -48,6 +49,7 @@
       methodChart: $('methodKeys').querySelector('button[value=""][aria-pressed=true]')
         ? '#methodKeys button:not([value=""])' : '#methodKeys button[aria-pressed=true]',
       elevationChart: '#heightYear + .keys li', polarYear: '#polarYearTitle + .keys li', polarSun: '#polarKey li',
+      airChart: '#airYear + .keys li',
     };
     if (!selectors[id]) return [];
     return [...document.querySelectorAll(selectors[id])].map(node => {
@@ -131,9 +133,9 @@
     status.textContent = '';
     try {
       const titleId = { yearChart: 'yearTitle', effectChart: 'effectTitle', methodChart: 'methodChartTitle',
-        gapChart: 'gapTitle', elevationChart: 'heightYear', polarYear: 'polarYearTitle' }[id];
+        gapChart: 'gapTitle', elevationChart: 'heightYear', airChart: 'airYear', polarYear: 'polarYearTitle' }[id];
       const subtitle = { twSky: $('twClock').textContent, shadowScene: $('simClock').textContent,
-        shadowPlan: $('simClock').textContent, horizonScene: $('heightInput').value + ' م',
+        shadowPlan: $('simClock').textContent, horizonScene: $('heightInput').value + ' م', airScene: $('airConditions').textContent,
         polarSun: $('polarLat').value + '°', gapChart: PrayerCalculations.refCity().name,
         geoLatChart: $('geoLatRead').textContent, geoLngChart: $('geoLngRead').textContent }[id];
       const label = [titleId ? $(titleId).textContent : labels[id], subtitle].filter(Boolean).join(' · ');

@@ -113,6 +113,7 @@
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
     PrayerCoordinates.draw(origin, today);
     PrayerElevation.draw(origin, today);
+    PrayerRefraction.draw(origin, today);
     PrayerLatitudes.draw(origin, today);
     PrayerSeasons.draw();
     PrayerAnalemma.draw();
@@ -264,7 +265,7 @@
     button.setAttribute('aria-pressed', !on);
     drawEffects();
   };
-  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart'), $('elevationChart'), $('polarYear')]) chart.onkeydown = e => {
+  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart'), $('elevationChart'), $('airChart'), $('polarYear')]) chart.onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
   };
@@ -280,6 +281,7 @@
   PrayerCharts.observeWidth(() => {
     redrawSimulators();
     PrayerElevation.redraw();
+    PrayerRefraction.redraw();
     drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawFast();
   });
   render();

@@ -107,6 +107,32 @@ const PrayerCharts = (() => {
   const tipRow = (key, label, value) => h('div', { style: `--c:var(--${key})` }, h('i'), h('strong', { class: 'num' }, value), h('span', null, label));
   const pickDay = (days, i) => selectDate({ y: state.y, m: days[i].m, d: days[i].d });
 
+  // الشروق والغروب في تجربتي الارتفاع والانكسار. تختلف وحدة المحور والتلميح.
+  function edgeChart(host, days, lines, difference) {
+    const W = chartWidth(), n = days.length;
+    const L = 10, R = 56, top = 10, bottom = 192, H = bottom + 32;
+    const x = i => L + i / (n - 1) * (W - L - R);
+    const [lo, hi] = range([0, ...lines.flatMap(line => line.values)], 1);
+    const y = v => top + (hi - v) / (hi - lo) * (bottom - top);
+    const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+    months(svg, days, x, [bottom + 20], top, bottom, W);
+    for (const v of ticks(lo, hi, [.2, .5, ...SECONDS, 1200, 2400], 6)) {
+      svg.append(s('line', { class: v ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }),
+        text(W - R + 6, y(v) + 4, PrayerUI.ltr((v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v)), 'left'));
+    }
+    for (const { values, color } of lines) {
+      svg.append(s('path', { class: 'ln', stroke: `var(--${color})`, d: path(values, x, y, Infinity),
+        'stroke-dasharray': color === 'eqt' ? '6 4' : 'none' }));
+    }
+    const move = dayMarker(svg, x, top, bottom, i => lines.map(l => [y(l.values[i]), `var(--${l.color})`]));
+    host.replaceChildren(svg);
+    hover(host, svg, { n, L, R, W, x, top, bottom }, i => [
+      h('b', null, dayName(days[i].m, days[i].d)),
+      ...lines.map(l => tipRow(l.color, l.name || NAME[l.key], difference(l.values[i]))),
+    ], i => pickDay(days, i));
+    return move;
+  }
+
   let moveYear, moveAll;
   function drawYear(dateOnly = false) {
     const host = $('yearChart'), { days, std, changes } = year(), key = state.prayer, n = days.length;
@@ -192,5 +218,5 @@ const PrayerCharts = (() => {
     host.setAttribute('aria-label', `المواقيت الستة في ${state.place} لكل يوم من ${state.y}. الأرقام في الجدول أسفل الصفحة.`);
   }
 
-  return { chartWidth, observeWidth, dayMarker, ticks, HOURS, SECONDS, range, path, area, text, months, hover, tipRow, pickDay, drawYear, drawAll };
+  return { chartWidth, observeWidth, dayMarker, ticks, HOURS, SECONDS, range, path, area, text, months, hover, tipRow, pickDay, edgeChart, drawYear, drawAll };
 })();

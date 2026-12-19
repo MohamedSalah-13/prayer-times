@@ -3,10 +3,9 @@
 
 const PrayerElevation = (() => {
   const E = PrayerEngine;
-  const { PRAYERS, NAME } = PrayerCatalog;
-  const { $, h, s, clock, dayName, ltr, deg, seconds } = PrayerUI;
+  const { PRAYERS } = PrayerCatalog;
+  const { $, h, clock, dayName, ltr, deg, seconds } = PrayerUI;
   const { year, dayIndex } = PrayerCalculations;
-  const { chartWidth, dayMarker, ticks, range, path, text, months, hover, tipRow, pickDay } = PrayerCharts;
   const field = $('heightInput'), slider = $('heightRange');
   const presets = document.querySelectorAll('#elevation [data-height]');
   const lines = [{ key: 'sunrise', color: 'eqt' }, { key: 'maghrib', color: 'solar' }];
@@ -63,27 +62,7 @@ const PrayerElevation = (() => {
   }
 
   function redraw() {
-    const days = plottedDays, host = $('elevationChart'), W = chartWidth(), n = days.length;
-    const L = 10, R = 56, top = 10, bottom = 192, H = bottom + 32;
-    const x = i => L + i / (n - 1) * (W - L - R);
-    const [lo, hi] = range([0, ...lines.flatMap(line => line.values)], 1);
-    const y = v => top + (hi - v) / (hi - lo) * (bottom - top);
-    const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
-    months(svg, days, x, [bottom + 20], top, bottom, W);
-    for (const v of ticks(lo, hi, [.2, .5, 1, 2, 5, 10, 20, 30, 60, 120], 6)) {
-      svg.append(s('line', { class: v ? 'grid' : 'axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }),
-        text(W - R + 6, y(v) + 4, ltr((v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v)), 'left'));
-    }
-    for (const { values, color } of lines) {
-      svg.append(s('path', { class: 'ln', stroke: `var(--${color})`, d: path(values, x, y, Infinity),
-        'stroke-dasharray': color === 'eqt' ? '6 4' : 'none' }));
-    }
-    move = dayMarker(svg, x, top, bottom, i => lines.map(l => [y(l.values[i]), `var(--${l.color})`]));
-    host.replaceChildren(svg);
-    hover(host, svg, { n, L, R, W, x, top, bottom }, i => [
-      h('b', null, dayName(days[i].m, days[i].d)),
-      ...lines.map(l => tipRow(l.color, NAME[l.key], difference(l.values[i]))),
-    ], i => pickDay(days, i));
+    move = PrayerCharts.edgeChart($('elevationChart'), plottedDays, lines, difference);
   }
 
   function draw(o, today) {

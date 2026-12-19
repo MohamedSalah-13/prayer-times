@@ -8,7 +8,7 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 
 ## What the page shows
 
-The page has 20 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes and method comparison.
+The page has 21 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes and method comparison.
 
 Choose a group and section in the sticky bar. On small screens, open **الأقسام** first. Navigation expands the destination group and focuses the section. **المكان والتاريخ** returns to settings. Down Arrow on a group button focuses its first section. Escape closes the menu. Navigation leaves the selected settings in the URL intact.
 
@@ -38,6 +38,7 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
 - **A latitude and longitude simulator** isolates each coordinate on its own chart and compares all six times at the combined position.
 - **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
+- **An atmospheric refraction simulator** isolates temperature and pressure effects on sunrise and sunset, illustrates the light path and charts annual shifts in seconds.
 - **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares three estimates for Fajr and Isha and maps missing events throughout the year.
 - **Earth's orbit and the four seasons** connects orbital position to solar declination, daylight and all six times, with a selectable comparison date.
 - **The analemma and equation of time** plots solar declination against the difference between apparent and mean solar time and isolates the effect on each prayer time.
@@ -81,6 +82,14 @@ Select **الارتفاع** and use the slider, presets or an integer height fro
 The diagram exaggerates height and angle. For an unobstructed sea horizon, the [geometric dip](https://aty.sdsu.edu/explain/atmos_refr/dip.html) in degrees is `arccos(R / (R + h))`, with Earth's radius set to 6,371,000 m. We subtract it from the [standard solar centre altitude at sunrise and sunset](https://aa.usno.navy.mil/faq/RST_defs), approximated here as −0.833°. This model omits local terrain, buildings and changes in refraction. A plateau can have a very different skyline.
 
 Fajr and angle-based Isha keep their angles relative to the horizontal. Dhuhr and Asr stay fixed. An Isha interval measured from Maghrib follows the shifted sunset. The table reports differences from unrounded times in minutes and seconds. The annual chart plots sunrise and Maghrib differences in minutes. Click or use the arrow keys to choose a day. Gaps mean an event is unavailable at one or both heights.
+
+## Exploring atmospheric refraction
+
+Open **الانكسار الجوي** under the simulators. Choose **المرجع** to return to 10 °C and 1010 hPa. Compare cold and hot presets at the same pressure or adjust the sliders from −30 to 50 °C and 800 to 1050 hPa. Each single-factor row holds the other variable at its reference value. The final row recomputes both together. The main timetable and elevation experiment are independent.
+
+At the apparent upper limb crossing we use [34 arcminutes of reference refraction and a solar semidiameter of about 16 arcminutes](https://aa.usno.navy.mil/faq/RST_defs). Apply the [pressure and temperature scaling factor](https://britastro.org/2019/atmospheric-refraction) only to refraction. Compute `R = 34 × (P / 1010) × 283 / (273 + T)` in arcminutes, then solve for the centre crossing `−0.833 − (R − 34) / 60` degrees. This preserves the existing rounded angle at the reference settings.
+
+The annual chart holds the chosen conditions constant. Click or use the arrow keys to pick a date. Gaps indicate an unavailable crossing. The simulation uses no weather service. Actual refraction near the horizon depends on atmospheric layers, so differences displayed in seconds do not imply that level of observational accuracy.
 
 ## Exploring high latitudes
 
@@ -156,6 +165,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
 | `js/elevation.js` | Horizon diagram, comparison at two heights and annual differences |
+| `js/refraction.js` | Light path, temperature and pressure comparisons and annual shifts in seconds |
 | `js/latitudes.js` | Missing-time estimates, high-latitude solar path and annual availability |
 | `js/orbit.js`, `js/seasons.js` | Globe lighting, orbit, annual playback and prayer-time comparison |
 | `js/yearpreview.js`, `js/analemma.js` | Shared annual preview controls, analemma plot, solar clocks and equation effects |
@@ -192,6 +202,8 @@ Run `node tests/seasons.test.mjs` to compare seasonal events with US Naval Obser
 Run `node tests/analemma.test.mjs` to check the sign of the equation term, mean-noon sampling, leap years, clock changes and 58 cities throughout 2028, including fixed-interval Isha and missing events.
 
 Run `node tests/exports.test.mjs` to check Arabic CSV, Ramadan dates, leap years and calendar events across clock changes, missing times and midnight boundaries.
+
+Run `node tests/refraction.test.mjs` to check reference agreement, shift directions and solar altitudes in 58 cities, plus disappearing and returning horizon crossings at both latitude limits in a leap year.
 
 ## Limits to know about
 
