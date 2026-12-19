@@ -1,0 +1,59 @@
+# Project Status
+
+- **Last reviewed:** 2026-12-19
+- **Commit:** reviewed at 99dbb77 (main); precautionary rounding was added in the commit after it
+- **Summary:** 20 done · 7 in progress · 10 remaining
+- **Checks at review time:** `node check.mjs` passed (14 suites, Node 24.14.1); CI and the GitHub Pages deployment for 99dbb77 succeeded; the rounding choice was exercised in a local browser with no console errors.
+
+The "remaining" list comes from the roadmap agreed in the previous development session (11 proposed features, of which the refraction simulator is now done). No GitHub issues, pull requests, tags, TODO markers or skipped tests exist.
+
+## Done
+- [x] Six daily times, 15 calculation methods plus custom angles, both Asr rules — `js/engine.js` (`compute`), `js/catalog.js` (`METHODS`)
+- [x] Local time zones, daylight saving and dates from 1900 to 2200 — `js/engine.js` (`offsetAt`, `zoneOffset`, `parseDate`)
+- [x] Umm al-Qura Isha interval with the Ramadan rule — `js/engine.js` (`ishaInterval`)
+- [x] Step-by-step calculation with the day's own numbers — `js/app.js` (`drawSteps`)
+- [x] Night midpoint, last third and Duha window — `js/night.js`, `js/engine.js` (`nightTimes`)
+- [x] Monthly table, fasting hours and Ramadan timetable — `js/app.js` (`drawMonth`), `js/fasting.js`
+- [x] Method comparison table and annual chart — `js/comparison.js`
+- [x] Annual curve, daily-change analysis (declination vs equation of time), shape of the day — `js/charts.js`, `js/analysis.js`
+- [x] Sun path and Asr shadow simulators — `js/solar.js`
+- [x] Twilight simulator — `js/twilight.js`
+- [x] Latitude and longitude simulator — `js/coordinates.js`
+- [x] Elevation simulator — `js/elevation.js`
+- [x] Atmospheric refraction simulator — `js/refraction.js`, `tests/refraction.test.mjs` (commit 99dbb77)
+- [x] High-latitude simulator with three estimation rules — `js/latitudes.js`
+- [x] Earth orbit and four seasons — `js/orbit.js`, `js/seasons.js`
+- [x] Analemma and equation of time — `js/analemma.js`
+- [x] Difference from the capital, city comparison, qibla with sun alignments — `js/comparison.js`, `js/qibla.js`
+- [x] Print/PDF, CSV, ICS and PNG/SVG exports — `js/exports.js`, `js/formats.js`, `js/images.js`
+- [x] Precautionary rounding choice for displayed times, tables and exports — `js/engine.js` (`safeDirection`, `wholeMinutes`), `js/calculations.js` (`timeOf`, `minuteOf`), `tests/rounding.test.mjs`
+- [x] Five collapsible groups with navigation, bilingual README, offline test runner and CI — `js/navigation.js`, `check.mjs`, `.github/workflows/tests.yml`
+
+## In progress
+- [ ] Elevation in the main times — the engine accepts `elevation` (`js/engine.js:185`) but only the simulator passes it (`js/elevation.js:40`); no setting on the main page
+- [ ] High latitudes for the main location — the simulator reaches 89°, the main location stops at 66° (`js/state.js:31`, `js/engine.js:208`); estimated times are shown apart and never enter tables or exports
+- [ ] Accuracy verification — five reference days read from another calculator with a one-minute tolerance (`tests/engine.test.mjs:12`) and season tables; no comparison with official timetables
+- [ ] Hijri date — taken from the browser's Umm al-Qura calendar (`js/engine.js:91`); no manual day correction
+- [ ] Offline places — 58 built-in cities (`js/catalog.js:38`); any other place needs the online search or typed coordinates
+- [ ] Settings — choices live in the link only (`js/state.js:67`); nothing is stored locally
+- [ ] Tests — the engine is covered well; browser code is only syntax-checked (`tests/files.test.mjs:21`), so charts, exports and controls are not exercised
+
+## Remaining
+- [ ] Earliest sunrise and latest sunset analysis — source: roadmap item 2 (turning points already exist in `js/calculations.js:94`)
+- [ ] Accuracy verification centre with official timetable import — source: roadmap item 3
+- [ ] Celestial dome simulator — source: roadmap item 4
+- [ ] Zenith sun and vanishing shadow simulator — source: roadmap item 5
+- [ ] Day summary with the next prayer and a countdown — source: roadmap item 6
+- [ ] Saved preferences and favourite places — source: roadmap item 7
+- [ ] Single-file build generated automatically on release — source: roadmap item 8
+- [ ] Combined parameter simulator — source: roadmap item 9
+- [ ] Interactive world map — source: roadmap item 10
+- [ ] Simple and advanced modes — source: roadmap item 11
+
+## Open questions
+- The previous session reported a hand-made single-file copy. It is not in the repository; where is it kept, and should it be?
+- Official timetables also add fixed safety minutes per prayer. The page rounds the minute only; per-prayer minute adjustments are not offered yet.
+
+## History
+- 2026-12-19 (99dbb77): First review. Refraction simulator completed since the roadmap was written; page now has 21 sections, 9 simulators, 26 scripts and 13 test suites.
+- 2026-12-19 (commit after 99dbb77): Added the precautionary rounding choice and its test suite (14 suites).

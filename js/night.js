@@ -3,13 +3,15 @@
 
 const PrayerNight = (() => {
   const { $, h, clock, dayName, hm, span, ltr } = PrayerUI;
+  const { timeOf, minuteOf } = PrayerCalculations;
 
   function draw(o, today, zone, place) {
     const { night, duha } = PrayerEngine.nightTimes(o, today, zone);
     const { sunset, dawn, duration, midpoint, lastThird, clockShift } = night;
     const available = Number.isFinite(duration);
-    const dateOf = hours => {
-      const days = Math.floor(Math.round(hours * 60) / 1440);
+    // يتبع المغرب والفجر تقريب الصفحة في الوقت والتاريخ، وتبقى أجزاء الليل والضحى لأقرب دقيقة.
+    const dateOf = (hours, key = '') => {
+      const days = Math.floor(minuteOf(key, hours) / 1440);
       const date = new Date(Date.UTC(o.y, o.m - 1, o.d + days));
       return dayName(date.getUTCMonth() + 1, date.getUTCDate());
     };
@@ -28,9 +30,9 @@ const PrayerNight = (() => {
     if (available) {
       showTime('nightMid', midpoint, duration / 2);
       showTime('lastThird', lastThird, duration * 2 / 3);
-      $('nightStart').replaceChildren(`مغرب ${dateOf(sunset)} `, h('bdi', null, clock(sunset, 60, true)));
-      $('nightEnd').replaceChildren(`فجر ${dateOf(dawn)} `, h('bdi', null, clock(dawn, 60, true)));
-      $('nightMath').textContent = `مدة الليل ${ltr(span(duration))}، ونصفها ${ltr(span(duration / 2))}، وثلثها ${ltr(span(duration / 3))} (ساعة ودقيقة وثانية). نحسب قبل تقريب المواعيد إلى أقرب دقيقة.`;
+      $('nightStart').replaceChildren(`مغرب ${dateOf(sunset, 'maghrib')} `, h('bdi', null, timeOf('maghrib', sunset, true)));
+      $('nightEnd').replaceChildren(`فجر ${dateOf(dawn, 'fajr')} `, h('bdi', null, timeOf('fajr', dawn, true)));
+      $('nightMath').textContent = `مدة الليل ${ltr(span(duration))}، ونصفها ${ltr(span(duration / 2))}، وثلثها ${ltr(span(duration / 3))} (ساعة ودقيقة وثانية). نحسب قبل تقريب المواعيد.`;
       $('nightNote').textContent = clockShift
         ? `تتغيّر الساعة خلال الليل بمقدار ${Math.abs(clockShift * 60)} دقيقة ${clockShift > 0 ? 'للأمام' : 'للخلف'}. قُسّم الليل بحسب المدة الفعلية.` : '';
     } else {

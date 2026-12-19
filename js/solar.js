@@ -6,7 +6,7 @@ const PrayerSolar = (() => {
   const { PRAYERS, WINDS } = PrayerCatalog;
   const { $, h, s, ltr, clock, dayName, deg, hm } = PrayerUI;
   const { state } = PrayerState;
-  const { params, offset, at } = PrayerCalculations;
+  const { params, offset, at, timeOf } = PrayerCalculations;
   const { chartWidth, ticks, text, path, hover } = PrayerCharts;
 
   // ---------- مسار الشمس ومحاكي الظل ----------
@@ -87,7 +87,7 @@ const PrayerSolar = (() => {
 
     $('sunTitle').textContent = `مسار الشمس يوم ${dayName(state.m, state.d)} في ${state.place}`;
     $('sunKeys').replaceChildren(...marks.map(({ k, name, time, alt }) => h('li', { style: `--c:var(--${k})` }, h('i'), h('b', null, name), ' ',
-      h('span', { class: 'num' }, isFinite(time) ? `${clock(time)} · ${ltr(deg(alt, 1))}` : 'لا تتحقق العلامة'))));
+      h('span', { class: 'num' }, isFinite(time) ? `${timeOf(k, time)} · ${ltr(deg(alt, 1))}` : 'لا تتحقق العلامة'))));
     const noon = marks[2], isha = marks[5], up = t.maghrib.time - t.sunrise.time;
     $('sunFacts').replaceChildren(...[
       h('li', null, `أعلى ارتفاع للشمس ${ltr(deg(noon.alt, 1))} وقت الظهر، وهي حينها جهة ${toward(E.sunAt(o, noon.time).az)}:`,
@@ -162,9 +162,9 @@ const PrayerSolar = (() => {
         h('code', { class: 'formula' }, `tan|φ − δ| = tan ${Math.abs(state.lat - t.asr.decl).toFixed(2)}° = ${s0.toFixed(2)}`)),
       h('li', null, `حد العصر ${school}: حين يبلغ الظل ${(s0 + factor).toFixed(2)} من طول الشاخص.`,
         h('code', { class: 'formula' }, `${s0.toFixed(2)} + ${factor} = ${(s0 + factor).toFixed(2)}`)));
-    $('shadowResult').textContent = Math.abs(gap) * 60 < .5 ? `هذه لحظة دخول العصر ${school}: ${clock(t.asr.time)}. بلغت الزيادة على ظل الزوال ${factor === 2 ? 'مثلَي طول الشاخص' : 'طول الشاخص'}.`
-      : gap > 0 ? `لم يدخل العصر ${school} بعد: يدخل الساعة ${clock(t.asr.time)}، بعد ${wait(gap)}.`
-      : `دخل العصر ${school} الساعة ${clock(t.asr.time)}، منذ ${wait(gap)}.`;
+    $('shadowResult').textContent = Math.abs(gap) * 60 < .5 ? `هذه لحظة دخول العصر ${school}: ${timeOf('asr', t.asr.time)}. بلغت الزيادة على ظل الزوال ${factor === 2 ? 'مثلَي طول الشاخص' : 'طول الشاخص'}.`
+      : gap > 0 ? `لم يدخل العصر ${school} بعد: يدخل الساعة ${timeOf('asr', t.asr.time)}، بعد ${wait(gap)}.`
+      : `دخل العصر ${school} الساعة ${timeOf('asr', t.asr.time)}، منذ ${wait(gap)}.`;
   }
 
   return { drawSun, drawShadow, moveSim };

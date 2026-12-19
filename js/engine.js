@@ -79,10 +79,22 @@ const PrayerEngine = (() => {
     return { y, m, d };
   }
 
-  function clock(hours, step = 60, axis = false) {
+  // في التقريب الاحتياطي يتأخر ما يبدأ به وقت العبادة إلى الدقيقة التالية،
+  // ويتقدّم ما ينتهي به، وهو الشروق والإمساك عند الفجر، إلى الدقيقة السابقة.
+  const SAFE = { fajr: 1, sunrise: -1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1, imsak: -1 };
+  const safeDirection = key => SAFE[key] || 0;
+  // نتسامح مع جزء من مليون من الوحدة حتى لا يقفز موعد يقع على رأس الدقيقة تمامًا.
+  function whole(value, direction = 0) {
+    const steps = direction > 0 ? Math.ceil(value - 1e-6) : direction < 0 ? Math.floor(value + 1e-6) : Math.round(value);
+    // الجمع مع الصفر يحوّل الصفر السالب إلى صفر عادي.
+    return steps + 0;
+  }
+  const wholeMinutes = (hours, direction = 0) => whole(hours * 60, direction);
+
+  function clock(hours, step = 60, axis = false, direction = 0) {
     const pad = n => String(n).padStart(2, '0');
     if (!isFinite(hours)) return '—';
-    const rounded = Math.round(hours * 3600 / step) * step;
+    const rounded = whole(hours * 3600 / step, direction) * step;
     const t = ((rounded % 86400) + 86400) % 86400;
     const day = Math.floor(rounded / 86400);
     const H = Math.floor(t / 3600), M = Math.floor(t % 3600 / 60), S = t % 60;
@@ -357,6 +369,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, clock, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

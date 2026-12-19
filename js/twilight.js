@@ -4,6 +4,7 @@
 const PrayerTwilight = (() => {
   const { $, h, s, dayName, clock, deg, ltr, seconds } = PrayerUI;
   const { state } = PrayerState;
+  const { timeOf } = PrayerCalculations;
   const E = PrayerEngine;
   const phases = { 6: 'الشفق المدني', 12: 'الشفق البحري', 18: 'الشفق الفلكي' };
   const colors = { 0: '#e2ba67', 6: '#ef894f', 12: '#a889d9', 18: '#668adc' };
@@ -125,9 +126,11 @@ const PrayerTwilight = (() => {
       const gap = valid && previous !== undefined ? seconds((e.time - previous) * 3600) : '—';
       if (valid) previous = e.time;
       const degrees = Number.isFinite(e.angle) ? ltr(deg(e.angle ? -e.angle : 0, e.id === 'edge' ? 3 : e.id === 'prayer' ? 2 : 0)) : '';
+      // الشروق والغروب وموعد الصلاة تتبع تقريب الصفحة، وتبقى مراحل الشفق لأقرب دقيقة.
+      const role = e.id === 'edge' ? (morning ? 'sunrise' : 'maghrib') : e.id === 'prayer' ? (morning ? 'fajr' : 'isha') : '';
       return h('button', { type: 'button', class: 'twEvent', value: e.id, disabled: !valid, onclick: () => move(e.time, e.id) },
         h('span', null, h('i', { style: '--c:' + e.color }), e.name, h('small', null, degrees)),
-        h('strong', { class: 'num' }, clock(e.time)), h('small', { class: 'num' }, gap));
+        h('strong', { class: 'num' }, timeOf(role, e.time)), h('small', { class: 'num' }, gap));
     }));
     $('twTime').min = Math.round(view.start * 3600);
     $('twTime').max = Math.round(view.end * 3600);
