@@ -23,7 +23,8 @@ const PrayerExports = (() => {
   const fasting = { fajr: 'الفجر (الإمساك)', maghrib: 'المغرب (الإفطار)' };
   const safe = () => state.rounding === 'safe';
   // دقائق الاحتياط تدخل جداول المواقيت وحدها، وتُذكر للمواعيد المختارة في الملف.
-  const added = () => timetable() ? extraNote(Object.fromEntries(prayers)) : '';
+  // مدة الصيام في الإمساكية تُحسب من الفجر والمغرب معًا، فتُذكر دقائقهما ولو لم يُختر أحدهما. التقويم لا يحمل المدة.
+  const added = (duration = id === 'ramadan') => timetable() ? extraNote({ ...(duration ? fasting : {}), ...Object.fromEntries(prayers) }) : '';
   const clean = value => value.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim();
   function download(blob, filename) {
     const url = URL.createObjectURL(blob);
@@ -41,7 +42,7 @@ const PrayerExports = (() => {
       ' · العصر ' + (state.asr === 2 ? 'مِثلان' : 'مِثل واحد');
   }
   const coordinates = () => coords.checked ? `${state.lat}, ${state.lng}` : '';
-  const description = () => [state.zone, method(), safe() ? 'تقريب احتياطي' : '', added() && 'دقائق الاحتياط: ' + added(), coordinates()].filter(Boolean).join(' · ');
+  const description = duration => [state.zone, method(), safe() ? 'تقريب احتياطي' : '', added(duration) && 'دقائق الاحتياط: ' + added(duration), coordinates()].filter(Boolean).join(' · ');
   const selected = () => period.value === 'year' ? 'سنة ' + state.y : period.selectedOptions[0].textContent;
 
   function update() {
@@ -162,7 +163,7 @@ const PrayerExports = (() => {
   }
 
   function saveICS() {
-    const result = F.calendar(rows, prayers, { place: state.place, title: filename(), description: description(), hijri: hijri.checked,
+    const result = F.calendar(rows, prayers, { place: state.place, title: filename(), description: description(false), hijri: hijri.checked,
       minute: (key, hours) => tableMinute(role(key), hours) });
     download(new Blob([result.text], { type: 'text/calendar;charset=utf-8' }), filename() + '.ics');
   }
