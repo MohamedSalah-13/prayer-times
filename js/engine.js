@@ -63,6 +63,32 @@ const PrayerEngine = (() => {
     };
   }
 
+  // أيام الانقلابات مرقّمة من أول يناير: انقلاب ديسمبر السابق برقم سالب، ثم انقلابا السنة.
+  // kind صفر ليونيو وواحد لديسمبر. يتبع طرفُ يناير انقلابَ ديسمبر الذي سبقه.
+  function solsticeDays(y, zone) {
+    const events = seasonEvents(y, zone), before = seasonEvents(y - 1, zone)[3];
+    const length = (Date.UTC(y, 0, 1) - Date.UTC(y - 1, 0, 1)) / 864e5;
+    return [{ kind: 1, index: before.index - length }, { kind: 0, index: events[1].index }, { kind: 1, index: events[3].index }];
+  }
+
+  // أطراف الشروق والغروب وطول النهار في سنة. rise و set ساعات كل يوم بعد استبعاد قفزات الساعة.
+  // السنة حلقة كما في المنحنى السنوي. gap عدد الأيام بين الطرف وأقرب انقلاب، والسالب قبله.
+  function edgeExtremes(rise, set, solstices) {
+    const n = rise.length, length = rise.map((time, i) => set[i] - time);
+    function pick(values, sign) {
+      let i = -1;
+      values.forEach((v, j) => { if (Number.isFinite(v) && (i < 0 || sign * (v - values[i]) > 0)) i = j });
+      // أقصى قيمة بجوار يوم غائب هي حدّ انقطاع السلسلة، لا طرف حقيقي.
+      if (i < 0 || !Number.isFinite(values[(i + 1) % n]) || !Number.isFinite(values[(i + n - 1) % n])) return null;
+      const near = solstices.reduce((a, b) => Math.abs(i - b.index) < Math.abs(i - a.index) ? b : a);
+      return { i, kind: near.kind, gap: i - near.index };
+    }
+    return {
+      earlyRise: pick(rise, -1), lateRise: pick(rise, 1), earlySet: pick(set, -1), lateSet: pick(set, 1),
+      longest: pick(length, 1), shortest: pick(length, -1), missing: length.filter(v => !Number.isFinite(v)).length,
+    };
+  }
+
   // ارتفاع الشمس وقت العصر: ظل الشيء = factor من طوله + ظله عند الزوال
   const asrAltitude = (factor, lat, decl) => Math.atan(1 / (factor + tan(Math.abs(lat - decl)))) / RAD;
 
@@ -382,6 +408,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, parseDate, ADJUST_LIMIT, parseAdjust, adjustText, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, parseDate, ADJUST_LIMIT, parseAdjust, adjustText, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, solsticeDays, edgeExtremes, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

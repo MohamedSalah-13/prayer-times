@@ -8,7 +8,7 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 
 ## What the page shows
 
-The page has 22 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes, method comparison and the check against an official timetable.
+The page has 23 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes, method comparison and the check against an official timetable.
 
 Choose a group and section in the sticky bar. On small screens, open **الأقسام** first. Navigation expands the destination group and focuses the section. **المكان والتاريخ** returns to settings. Down Arrow on a group button focuses its first section. Escape closes the menu. Navigation leaves the selected settings in the URL intact.
 
@@ -30,6 +30,7 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 - **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded.
 - **Why does the time change?** Select a prayer to plot the daily effects of solar declination and the equation of time, plus their sum, in seconds across the year. Toggle lines by their labels and pick a day by clicking the chart or using the arrow keys. Positive means later, negative means earlier.
 - **The shape of the day** across the year: all six times together, with daylight shaded.
+- **Earliest sunrise and latest sunset**: the days of the earliest and latest sunrise and sunset beside the longest and shortest day, how many days each lies from the nearest solstice, a chart of sunrise, solar noon and sunset around either solstice, and the same gaps at other latitudes.
 - **Checking against an official timetable**: paste the timetable you follow to see, day by day and time by time, how many minutes it differs from the page's own table, with a summary for each time and the safety minutes that would cancel a constant difference.
 
 ### Interactive simulators · المحاكيات التفاعلية
@@ -166,6 +167,18 @@ In Cairo on 15 January 2026, using the Egyptian method, declination moved Fajr 2
 
 The declination term comes from the change in the prayer's signed hour angle. The equation of time enters with a minus sign. Both terms are added before rounding to tenths of a second. Only the equation of time shifts Dhuhr. Fixed-interval Isha follows Maghrib, with any interval change reported separately. Clock changes are also shown separately. Gaps mean that one or both days lack a time for the selected prayer.
 
+## Reading the earliest sunrise and latest sunset
+
+Choose **أبكر شروق وآخر غروب** in the analysis group. For the chosen place and year, the table lists the days of the earliest and latest sunrise and sunset beside the longest and shortest day. Each row gives the time and how many days the extreme lies before or after the nearest solstice. Select a row to choose its day on the page.
+
+In Cairo in 2026 the longest day is 21 June, yet the earliest sunrise falls on 11 June and the latest sunset on 1 July. The earliest sunset falls on 2 December and the latest sunrise on 10 January, 19 days before the December solstice and 20 days after it.
+
+Near a solstice the length of the day barely changes, while the [equation of time](https://aa.usno.navy.mil/faq/eqtime) still moves solar noon, and sunrise and sunset with it. On 21 December in Cairo the day shortens by 2.5 seconds and noon moves 29.8 seconds later. Each extreme falls on the day the two effects cancel. Around an extreme the time moves only a few seconds a day, so another source may place it a day earlier or later.
+
+The chart plots sunrise, solar noon and sunset around the June or December solstice, in minutes from their values on the solstice day, with the extremes marked. Days are compared after removing clock changes, as on the annual curve, and each time is shown on the clock of its own day. Times follow the rounding choice and leave out the safety minutes. The year is treated as a loop, so an extreme in January is measured from the previous December solstice.
+
+The last table repeats the gaps at latitudes from 10° to 60° in the same hemisphere, at the same longitude and time zone. The farther a place is from the equator, the closer the extremes come to the solstice. Near the equator the length of the day hardly changes, so the equation of time decides and the extremes move to late October, early November and February. Near 66° the Sun stays above or below the horizon for some days around a solstice. The page then lists the missing days and leaves out the extremes that are not reached.
+
 ## Choosing a place
 
 - Search by name for any city or village in the world. The search needs a connection: it sends the typed name to the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api) (place data from [GeoNames](https://www.geonames.org/)), which returns the coordinates and the time zone.
@@ -191,6 +204,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/ui.js`, `js/state.js` | DOM helpers, formatting, selections and URL state |
 | `js/calculations.js` | Annual calculations, cached results, rounding of displayed times and safety minutes |
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
+| `js/extremes.js` | Earliest and latest sunrise and sunset, their distance from the solstices, the chart around a solstice and the latitude table |
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/timetable.js`, `js/verify.js` | Reading a pasted timetable and summarising its differences, and the section that shows them |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
@@ -230,6 +244,8 @@ Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes th
 Run `node tests/seasons.test.mjs` to compare seasonal events with US Naval Observatory tables for [2024](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2024) and [2026](https://aa.usno.navy.mil/calculated/seasons?dst=false&submit=Get+Data&tz=0&tz_label=true&tz_sign=1&year=2026) and check solar positions in 58 cities throughout 2028.
 
 Run `node tests/analemma.test.mjs` to check the sign of the equation term, mean-noon sampling, leap years, clock changes and 58 cities throughout 2028, including fixed-interval Isha and missing events.
+
+Run `node tests/extremes.test.mjs` to check that every extreme in 58 cities during 2026 and 2028 is the true turn of its series and is measured from the nearest solstice, how the extremes pair with the solstices at middle latitudes and near the equator, clock changes, missing sunrise or sunset at both latitude limits and agreement with the peaks and bottoms of the annual curve.
 
 Run `node tests/rounding.test.mjs` to check the precautionary direction of every time in 58 cities during 2026, that a time exactly on a minute stays in place, and that calendar events match the displayed minute.
 
