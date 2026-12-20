@@ -29,6 +29,21 @@ const PrayerFormats = (() => {
     return '\uFEFF' + rows.map(row => row.map(field).join(',')).join('\r\n') + '\r\n';
   }
 
+  // عناوين جدول رأسه صف أو صفان. الخلية الممتدة على الصفين تبقى باسمها، وخلايا الصف الثاني يتبعها اسم مجموعتها.
+  function headings([top = [], below = []]) {
+    const rest = [...below];
+    return top.flatMap(cell => cell.down > 1 || !rest.length ? [cell.text] : rest.splice(0, cell.across).map(sub => `${sub.text} ${cell.text}`));
+  }
+
+  // صفوف جدول مقسّم إلى مجموعات. الصف الذي يحمل اسم المجموعة وحده يصير عمودًا أول فيما يليه، ويُكمل الصف الناقص بخلايا فارغة حتى width.
+  function grouped(rows, width) {
+    let name = '';
+    return rows.flatMap(({ cells, group }) => {
+      if (group) { name = cells[0]; return [] }
+      return [[name, ...cells, ...Array(Math.max(0, width - 1 - cells.length)).fill('')]];
+    });
+  }
+
   const stamp = ms => new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
   const escapeText = value => String(value).replace(/([\\;,])/g, '\\$1').replace(/\r\n?|\n/g, '\\n');
 
@@ -71,6 +86,6 @@ const PrayerFormats = (() => {
     return { text: lines.map(fold).join('\r\n') + '\r\n', count };
   }
 
-  return { schedule, csv, calendar, date };
+  return { schedule, csv, headings, grouped, calendar, date };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerFormats;

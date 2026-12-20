@@ -5,7 +5,7 @@
 ### Added
 
 - Checking against an official timetable: paste the timetable you follow, or open it from a CSV or text file, to see how many minutes each time differs from the page's table day by day, with a summary for each time and the safety minutes that cancel a constant difference. The comparison can be printed or saved as CSV. The pasted timetable stays in the page.
-- Earliest sunrise and latest sunset: a new section lists the days of the earliest and latest sunrise and sunset beside the longest and shortest day for the chosen place and year, with how many days each lies from the nearest solstice. A chart shows sunrise, solar noon and sunset around either solstice, the explanation uses the numbers of that day, and a table gives the same gaps at other latitudes.
+- Earliest sunrise and latest sunset: a new section lists the days of the earliest and latest sunrise and sunset beside the longest and shortest day for the chosen place and year, with how many days each lies from the nearest solstice. A chart shows sunrise, solar noon and sunset around either solstice, the explanation uses the numbers of that day, and a table gives the same gaps at other latitudes. Both tables can be printed or saved as CSV.
 
 ## [1.0.0] - 2026-12-20
 

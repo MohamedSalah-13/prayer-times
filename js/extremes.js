@@ -104,6 +104,8 @@ const PrayerExtremes = (() => {
     $('edgeNote').textContent = [runs.length ? gapNote() : '',
       year().changes ? 'قورنت الأيام بعد استبعاد تغيّر الساعة، والوقت المعروض هو ساعة ذلك اليوم.' : ''].filter(Boolean).join(' ');
     $('edgeNote').hidden = !$('edgeNote').textContent;
+    // الجدولان يخصّان السنة كلها، فيُعنون ملفاهما بها بدل يوم الصفحة.
+    for (const id of ['edgeTable', 'edgeLatTable']) Object.assign($(id).dataset, { period: state.y, file: state.y });
   }
 
   function latitudes() {
@@ -117,7 +119,7 @@ const PrayerExtremes = (() => {
       h('tr', null, ...columns.map(([, , title]) => h('th', { scope: 'col' }, title))));
     table.tBodies[0].replaceChildren(...rows.map(row => h('tr', { class: row.own ? 'on' : '' },
       h('th', { scope: 'row' }, row.own ? state.place : `${ltr(row.lat + '°')} ${north ? 'شمالًا' : 'جنوبًا'}`,
-        row.own ? h('small', null, `${ltr(deg(Math.abs(state.lat)))} ${north ? 'شمالًا' : 'جنوبًا'}`) : null),
+        row.own ? h('small', { 'data-coords': '' }, `${ltr(deg(Math.abs(state.lat)))} ${north ? 'شمالًا' : 'جنوبًا'}`) : null),
       ...columns.map(([name], c) => {
         const edge = row.found[name];
         if (!edge) { dash = true; return h('td', null, '—') }
