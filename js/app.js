@@ -131,6 +131,7 @@
     PrayerLatitudes.draw(origin, today);
     PrayerSeasons.draw();
     PrayerAnalemma.draw();
+    PrayerExtremes.draw(dateOnly);
     drawSun();
     if (change !== 'asr') PrayerTwilight.draw(origin, today);
     if (dateOnly || change === 'all' || change === 'asr') drawShadow();
@@ -296,7 +297,7 @@
     }, fail, { maximumAge: 6e5, timeout: 15000 });
   };
   const linkFocus = { annualLink: 'yearChart', effectLink: 'effectChart', compareLink: 'methodBase' };
-  for (const link of document.querySelectorAll('.timeLinks a')) link.onclick = e => {
+  for (const link of document.querySelectorAll('.timeLinks a, #extremes details a')) link.onclick = e => {
     e.preventDefault();
     PrayerNavigation.go(link.hash.slice(1), linkFocus[link.id]);
   };
@@ -306,7 +307,7 @@
     button.setAttribute('aria-pressed', !on);
     drawEffects();
   };
-  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart'), $('elevationChart'), $('airChart'), $('polarYear')]) chart.onkeydown = e => {
+  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart'), $('elevationChart'), $('airChart'), $('polarYear'), $('edgeChart')]) chart.onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
   };
@@ -323,6 +324,7 @@
     redrawSimulators();
     PrayerElevation.redraw();
     PrayerRefraction.redraw();
+    PrayerExtremes.redraw();
     drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawFast();
   });
   render();

@@ -171,8 +171,8 @@ h3{font-size:16px;margin:18px 0 4px}
 .nightEnds bdi{white-space:nowrap;font-weight:600;color:var(--night-ink)}
 .nightEnds span:last-child{text-align:end}
 .periods p{margin:12px 0 0}
-:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify) summary{cursor:pointer;margin-top:10px;font-weight:600}
-:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify) details p{margin:6px 0 0}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify,#extremes) summary{cursor:pointer;margin-top:10px;font-weight:600}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify,#extremes) details p{margin:6px 0 0}
 @media(max-width:760px){.periods{grid-template-columns:1fr}}
 @media(max-width:520px){
   .periods>div{padding:12px}
@@ -189,7 +189,7 @@ h3{font-size:16px;margin:18px 0 4px}
 .effects i{display:inline-block;vertical-align:middle;width:24px;border-top:3px solid var(--c);margin-inline-end:8px}
 #eqtKey i{border-top-style:dashed}
 .effects strong{display:block;font-size:23px;color:var(--c)}
-#effectChart .axis{stroke:var(--muted)}
+#effectChart .axis,#edgeChart .axis{stroke:var(--muted)}
 #effectSummary{margin:0}
 #effectGuide{margin:8px 0 0;font-size:14px}
 #effects summary{cursor:pointer;margin-top:8px;font-weight:600}
@@ -513,6 +513,28 @@ tbody tr.on{background:var(--pick);font-weight:600}
   :is(#verifyStats,#verifyTable) [scope=col]:not(:first-child){white-space:nowrap}
   .verifyTools label{flex-basis:100%}
   .verifyTools button{flex:1;white-space:nowrap;padding-inline:8px}
+}
+/* أبكر شروق وآخر غروب */
+:is(#edgeTable,#edgeLatTable) :is(th,td){white-space:normal}
+:is(#edgeTable,#edgeLatTable) [scope=row]{color:var(--ink)}
+#edgeTable [scope=rowgroup]{color:var(--ink);background:var(--page);font-size:15px}
+#edgeTable tr[data-day]{cursor:pointer}
+#edgeTable tr[data-day]:hover{background:var(--pick)}
+#edgeHead{margin-top:18px}
+#edgeHead h3{margin:0}
+#edgeHead [role=group]{display:flex;gap:6px}
+#edgeHead button{background:var(--surface);border:1px solid var(--line);padding:6px 14px;border-radius:6px}
+#edgeHead button:hover{border-color:var(--bar)}
+#edgeHead button[aria-pressed=true]{background:var(--pick);border-color:var(--bar);font-weight:600}
+#edgeLatTable{table-layout:fixed}
+#edgeLatTable :is(th,td){text-align:center;padding:6px 3px}
+#edgeLatTable [scope=row]{text-align:start}
+#edgeLatTable small{display:block;font-weight:400;color:var(--muted)}
+#extremes details a{color:var(--solar);text-underline-offset:3px}
+@media(max-width:520px){
+  :is(#edgeTable,#edgeLatTable) :is(th,td){font-size:13px;padding:6px 3px}
+  #edgeHead [role=group]{width:100%}
+  #edgeHead button{flex:1}
 }
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-inline-end:6px}
 .science p{max-width:75ch;margin:6px 0}

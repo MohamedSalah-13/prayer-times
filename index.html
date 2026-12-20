@@ -29,6 +29,7 @@
 <script defer src="js/yearpreview.js"></script>
 <script defer src="js/seasons.js"></script>
 <script defer src="js/analemma.js"></script>
+<script defer src="js/extremes.js"></script>
 <script defer src="js/solar.js"></script>
 <script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
@@ -290,6 +291,43 @@
     <h2 id="allTitle"></h2>
     <p class="sub">المساحة المظللة هي النهار، من الشروق إلى الغروب. مرّر على الرسم لقراءة مواقيت أي يوم، واضغط لاختياره.</p>
     <div class="chart" id="allChart" role="img"></div>
+  </section>
+
+  <section id="extremes" data-label="أبكر شروق وآخر غروب" aria-labelledby="edgeTitle">
+    <h2 id="edgeTitle"></h2>
+    <p class="sub">أطول نهار في السنة ليس يوم أبكر شروق ولا يوم آخر غروب، وأقصر نهار ليس يوم أبكر غروب ولا يوم آخر شروق. الجدول يبيّن يوم كل طرف وبُعده عن أقرب انقلاب، والرسم يبيّن السبب. الغروب هنا هو موعد المغرب نفسه. اضغط أي يوم لاختياره.</p>
+    <div class="scroll"><table id="edgeTable" aria-labelledby="edgeTitle">
+      <thead><tr><th scope="col">الطرف</th><th scope="col">اليوم</th><th scope="col">الوقت أو المدة</th><th scope="col">البُعد عن الانقلاب</th></tr></thead>
+      <tbody id="edgeJuneRows"></tbody>
+      <tbody id="edgeDecemberRows"></tbody>
+    </table></div>
+    <p class="sub heightCaption" id="edgeNote"></p>
+    <div class="geoHead" id="edgeHead">
+      <h3 id="edgeChartTitle"></h3>
+      <div role="group" aria-label="الانقلاب المعروض في الرسم">
+        <button type="button" id="edgeJune"></button>
+        <button type="button" id="edgeDecember"></button>
+      </div>
+    </div>
+    <ul class="keys" id="edgeKeys">
+      <li><i style="--c:var(--sunrise)"></i>الشروق</li>
+      <li><i style="--c:var(--dhuhr)"></i>الظهر (متقطع)</li>
+      <li><i style="--c:var(--maghrib)"></i>الغروب</li>
+    </ul>
+    <div class="chart" id="edgeChart" tabindex="0" role="img" aria-describedby="edgeGuide"></div>
+    <p class="sub heightCaption" id="edgeGuide">كل خط هو فرق الموعد بالدقائق عن قيمته يوم الانقلاب: الموجب تأخير والسالب تقديم.<span id="edgeBase" hidden> يغيب الشروق أو الغروب يوم هذا الانقلاب، فقيس خطّاهما من أقرب يوم يتحققان فيه.</span> الخط الرأسي يوم الانقلاب، والنقاط المؤرَّخة أطراف الشروق والغروب. مرّر على الرسم لقراءة المواقيت، واختر يومًا بالضغط أو بالسهمين ← →.</p>
+    <p class="result" id="edgeStory" style="--c:var(--eqt)" aria-live="polite"></p>
+    <h3 id="edgeLatTitle">كيف يتغيّر البُعد مع خط العرض؟</h3>
+    <p class="sub">كلما ابتعد المكان عن خط الاستواء اقتربت الأطراف من الانقلاب. الصف المظلَّل هو المكان المختار.</p>
+    <div class="scroll"><table id="edgeLatTable" aria-labelledby="edgeLatTitle"><thead></thead><tbody></tbody></table></div>
+    <p class="sub heightCaption" id="edgeLatGuide"></p>
+    <details>
+      <summary>لماذا لا تقع الأطراف يوم الانقلاب؟</summary>
+      <p>الشروق يسبق الظهر بنصف طول النهار، والغروب يليه بالنصف الآخر. يتحكم ميل الشمس في طول النهار، وتتحكم معادلة الزمن في موعد الظهر. عند الانقلاب يبلغ الميل أقصاه فيكاد طول النهار يثبت أيامًا، لكن معادلة الزمن لا تتوقف: في يونيو وديسمبر يتأخر الظهر كل يوم، وأسرع ما يكون في ديسمبر.</p>
+      <p>لذلك يستمر الشروق والغروب في التأخر معًا عبر يوم الانقلاب، ويبلغ كل منهما طرفه في اليوم الذي يعادل فيه أثرُ الميل أثرَ معادلة الزمن: قبل الانقلاب لأحدهما وبعده للآخر. قسم <a href="#effects">التغيّر اليومي</a> يعرض الأثرين لأي يوم تختاره، ومحاكي <a href="#analemma">الأنالِمّا</a> يعرض معادلة الزمن على مدار السنة، ومحاكي <a href="#seasons">الفصول الأربعة</a> يعرض الانقلابين.</p>
+      <p>كلما ابتعد المكان عن خط الاستواء أسرع تغيّر طول النهار حول الانقلاب، فيغلب أثرَ معادلة الزمن بعد أيام أقل. وقرب خط الاستواء يكاد طول النهار يثبت طوال السنة، فتتبع الأطراف معادلة الزمن وتقع في نوفمبر وفبراير.</p>
+      <p>نقارن الأيام بتوقيت ثابت يستبعد تغيّر الساعة، ونعدّ السنة حلقة كما في المنحنى السنوي، فيتبع طرف يناير انقلاب ديسمبر الذي سبقه. المقارنة بالثواني قبل التقريب، وحول كل طرف يبقى الموعد على الدقيقة نفسها أيامًا كما يبيّن المنحنى السنوي.</p>
+    </details>
   </section>
 
   <section id="verify" data-label="مطابقة تقويم رسمي" aria-labelledby="verifyTitle">

@@ -9,7 +9,7 @@
   document.body.append(status);
   const labels = {
     fastChart: 'ساعات الصيام', methodChart: 'فروق طرق الحساب', yearChart: 'المنحنى السنوي',
-    effectChart: 'التغيّر اليومي', allChart: 'المواقيت السنوية', sunChart: 'مسار الشمس',
+    effectChart: 'التغيّر اليومي', allChart: 'المواقيت السنوية', edgeChart: 'أطراف الشروق والغروب', sunChart: 'مسار الشمس',
     twSky: 'الشفق', shadowScene: 'الظل من الجانب', shadowPlan: 'الظل من أعلى',
     geoLatChart: 'أثر خط العرض', geoLngChart: 'أثر خط الطول', horizonScene: 'انخفاض الأفق',
     elevationChart: 'أثر الارتفاع', polarSun: 'الشمس في العروض العالية', polarYear: 'توفر المواعيد',
@@ -49,7 +49,7 @@
       methodChart: $('methodKeys').querySelector('button[value=""][aria-pressed=true]')
         ? '#methodKeys button:not([value=""])' : '#methodKeys button[aria-pressed=true]',
       elevationChart: '#heightYear + .keys li', polarYear: '#polarYearTitle + .keys li', polarSun: '#polarKey li',
-      airChart: '#airYear + .keys li',
+      airChart: '#airYear + .keys li', edgeChart: '#edgeKeys li',
     };
     if (!selectors[id]) return [];
     return [...document.querySelectorAll(selectors[id])].map(node => {
@@ -133,7 +133,7 @@
     status.textContent = '';
     try {
       const titleId = { yearChart: 'yearTitle', effectChart: 'effectTitle', methodChart: 'methodChartTitle',
-        gapChart: 'gapTitle', elevationChart: 'heightYear', airChart: 'airYear', polarYear: 'polarYearTitle' }[id];
+        gapChart: 'gapTitle', elevationChart: 'heightYear', airChart: 'airYear', polarYear: 'polarYearTitle', edgeChart: 'edgeChartTitle' }[id];
       const subtitle = { twSky: $('twClock').textContent, shadowScene: $('simClock').textContent,
         shadowPlan: $('simClock').textContent, horizonScene: $('heightInput').value + ' م', airScene: $('airConditions').textContent,
         polarSun: $('polarLat').value + '°', gapChart: PrayerCalculations.refCity().name,
