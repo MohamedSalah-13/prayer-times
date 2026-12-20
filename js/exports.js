@@ -16,6 +16,7 @@ const PrayerExports = (() => {
     airTable: 'أثر الانكسار الجوي على الشروق والغروب',
     seasonTable: 'مقارنة الفصول', anaTable: 'أثر معادلة الزمن', twEvents: 'مراحل الشفق',
     verifyTable: 'مطابقة تقويم رسمي',
+    edgeTable: 'أبكر شروق وآخر غروب', edgeLatTable: 'أطراف الشروق والغروب حسب خط العرض',
   };
   let id, rows, prayers;
   const timetable = () => ['cards', 'month', 'ramadan'].includes(id);
@@ -76,8 +77,8 @@ const PrayerExports = (() => {
     $('exportPlace').textContent = `${state.place} · ${state.y} · ${state.zone} · ${method()}`;
     $('periodLabel').hidden = !timetable() || key === 'ramadan';
     $('exportPrayers').hidden = $('exportICS').hidden = !timetable();
-    // مطابقة التقويم تمتد على أيام كثيرة، فلا تاريخ هجري واحد لعنوانها.
-    hijri.disabled = !E.hasHijri || id === 'verifyTable';
+    // مطابقة التقويم تمتد على أيام كثيرة وأطراف الشروق والغروب على السنة كلها، فلا تاريخ هجري واحد لعنوانها.
+    hijri.disabled = !E.hasHijri || ['verifyTable', 'edgeTable', 'edgeLatTable'].includes(id);
     hijri.checked = !hijri.disabled;
     coords.checked = false;
     if (timetable()) {
@@ -140,15 +141,24 @@ const PrayerExports = (() => {
       polarTable: coords.checked ? ['polarLat', 'polarExplanation'] : ['polarExplanation'],
       seasonTable: ['seasonGuide'], anaTable: ['anaImpactGuide'], twEvents: ['twIntro'],
       verifyTable: ['verifySummary', 'verifyBasis', 'verifyGuide'],
+      edgeTable: ['edgeNote'], edgeLatTable: ['edgeLatGuide'],
     }[id].map(k => {
       if (k === 'geoLat' || k === 'polarLat') return 'خط العرض ' + $(k).value + '°';
       if (k === 'geoLng') return 'خط الطول ' + $(k).value + '°';
       return $(k).textContent;
     });
-    const cells = tr => [...tr.children].map(cell => [...cell.childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' · '));
-    const twilight = id === 'twEvents';
-    const headers = twilight ? cells(source.querySelector('.twColumns')) : cells(table.tHead.rows[0]);
-    const data = [...(twilight ? table.children : table.tBodies[0].rows)].map(cells);
+    // ما يحمل data-coords من إحداثيات المكان لا يدخل الملف إلا باختيار المستخدم.
+    const text = cell => [...cell.childNodes].filter(n => coords.checked || n.dataset?.coords === undefined)
+      .map(n => n.textContent.trim()).filter(Boolean).join(' · ');
+    const cells = tr => [...tr.children].map(text);
+    const twilight = id === 'twEvents', group = table.dataset.group;
+    const headers = twilight ? cells(source.querySelector('.twColumns'))
+      : F.headings([...table.tHead.rows].map(tr => [...tr.cells].map(cell => ({ text: text(cell), across: cell.colSpan, down: cell.rowSpan }))));
+    // الجدول المقسّم إلى مجموعات يسمّي عمودها في data-group، وتُقرأ أقسامه كلها.
+    if (group) headers.unshift(group);
+    const data = group ? F.grouped([...table.tBodies].flatMap(body => [...body.rows])
+      .map(tr => ({ cells: cells(tr), group: tr.cells[0].scope === 'rowgroup' })), headers.length)
+      : [...(twilight ? table.children : table.tBodies[0].rows)].map(cells);
     // ملخص المطابقة جدول مستقل بالأعمدة نفسها، فيسبق أيامها في الملف.
     if (id === 'verifyTable') data.unshift(...[...$('verifyStats').tBodies[0].rows].map(cells));
     if (!headers[0]) headers[0] = 'الفترة';

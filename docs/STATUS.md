@@ -1,10 +1,10 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-20
-- **Commit:** e0e025a (`main`)
+- **Commit:** reviewed after 2aec08e (`main`); print and CSV output for the sunrise and sunset tables was added after it
 - **Summary:** 23 done · 7 in progress · 8 remaining
 - **Release:** v1.0.0 is tagged at 7fa7d98 and published. `main` is two commits ahead of it: the check against an official timetable (#4) and the earliest sunrise and latest sunset analysis (#5) are merged and listed under `[Unreleased]` in `CHANGELOG.md`.
-- **Checks:** `node check.mjs` passes (17 suites) with the sunrise and sunset analysis in place. The new section was exercised in a local browser at desktop and 375 px widths with no console errors, for Cairo, Sydney, Kuala Lumpur and a typed place at 66° north. The CI run for e0e025a on `main` passed, and the GitHub Pages deployment for the same commit succeeded.
+- **Checks:** `node check.mjs` passes (17 suites) with the sunrise and sunset analysis and the print and CSV output of its tables in place. The section was exercised in a local browser at desktop and 375 px widths with no console errors, for Cairo, Sydney, Kuala Lumpur and a typed place at 66° north. The printed sheet and the CSV file of both tables were read back in the browser for Cairo and for the place at 66° north. The CI run for e0e025a on `main` passed, and the GitHub Pages deployment for the same commit succeeded.
 
 The "remaining" list comes from the roadmap agreed in an earlier development session (11 proposed features, of which the refraction simulator, the check against an official timetable and the earliest sunrise and latest sunset analysis are done). The roadmap itself is not a file in the repository; this list is its only record. No TODO markers, unimplemented stubs or skipped tests exist. No issues or pull requests are open. The branch `feat/sun-extremes` is merged (#5) and has not been deleted.
 
@@ -30,7 +30,7 @@ The "remaining" list comes from the roadmap agreed in an earlier development ses
 - [x] Precautionary rounding choice for displayed times, tables and exports — `js/engine.js` (`safeDirection`, `wholeMinutes`), `js/calculations.js` (`timeOf`, `minuteOf`), `tests/rounding.test.mjs`
 - [x] Safety minutes for each time, added before rounding in the day cards, monthly table, night and Duha, fasting and exports, and kept in the link — `js/engine.js` (`parseAdjust`, `adjustText`, `nightTimes`), `js/calculations.js` (`tableTime`, `tableMinute`), `tests/adjustments.test.mjs`
 - [x] Check against an official timetable: a pasted or opened timetable is compared with the page's table day by day, with a summary for each time, suggested safety minutes, and print and CSV output; nothing pasted is stored — `js/timetable.js` (`parse`, `gap`, `summarize`, `advise`), `js/verify.js`, `js/calculations.js` (`timesOn`), `tests/verify.test.mjs` (commit 6af0fcb, not yet in a tagged release)
-- [x] Earliest and latest sunrise and sunset: their days beside the longest and shortest day, the distance of each from the nearest solstice, a chart around either solstice with an explanation from the day's numbers, and the same gaps at reference latitudes; a missing sunrise or sunset near 66° is reported instead of an extreme — `js/engine.js` (`solsticeDays`, `edgeExtremes`), `js/extremes.js`, `tests/extremes.test.mjs` (commit e0e025a, not yet in a tagged release)
+- [x] Earliest and latest sunrise and sunset: their days beside the longest and shortest day, the distance of each from the nearest solstice, a chart around either solstice with an explanation from the day's numbers, and the same gaps at reference latitudes; a missing sunrise or sunset near 66° is reported instead of an extreme; both tables can be printed or saved as CSV — `js/engine.js` (`solsticeDays`, `edgeExtremes`), `js/extremes.js`, `tests/extremes.test.mjs`, `js/exports.js` (`snapshot`), `js/formats.js` (`headings`, `grouped`) (commit e0e025a, print and CSV added after 2aec08e; not yet in a tagged release)
 - [x] Five collapsible groups with navigation, bilingual README, offline test runner and CI — `js/navigation.js`, `check.mjs`, `.github/workflows/tests.yml`
 
 ## In progress
@@ -57,7 +57,6 @@ The "remaining" list comes from the roadmap agreed in an earlier development ses
 - Safety minutes are typed by hand or taken from a pasted timetable. Should the page also offer the minutes of known official bodies as ready choices, and from which sources?
 - Which official timetables should the page be checked against, and may their figures be kept in the repository as test references?
 - The check against an official timetable and the sunrise and sunset analysis are both merged but unreleased. Should they go out together as the next release?
-- The tables of the sunrise and sunset analysis have no print or CSV output, unlike the comparison tables. Is it wanted?
 
 ## History
 - 2026-12-19 (99dbb77): First review. Refraction simulator completed since the roadmap was written; page now has 21 sections, 9 simulators, 26 scripts and 13 test suites.
@@ -67,3 +66,4 @@ The "remaining" list comes from the roadmap agreed in an earlier development ses
 - 2026-12-20 (6af0fcb): No code change since the previous review. The timetable check is now merged to `main` (#4) and its CI run passed; it is still unreleased. The branch `feat/sun-extremes` was created for roadmap item 2 with no commits. Counts unchanged; one evidence line corrected (`js/calculations.js:114`).
 - 2026-12-20 (branch `feat/sun-extremes`, after 6af0fcb): Added the earliest sunrise and latest sunset analysis (roadmap item 2) and its test suite (17 suites). The page now has 23 sections and 29 scripts.
 - 2026-12-20 (e0e025a): No code change since the previous entry. The sunrise and sunset analysis is now merged to `main` (#5); its CI run and the GitHub Pages deployment passed. It is still unreleased. Counts unchanged.
+- 2026-12-20 (after 2aec08e): Added print and CSV output for the two tables of the sunrise and sunset analysis. The latitude of the chosen place stays out of the file unless coordinates are included. Counts unchanged.

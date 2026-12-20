@@ -179,6 +179,8 @@ The chart plots sunrise, solar noon and sunset around the June or December solst
 
 The last table repeats the gaps at latitudes from 10° to 60° in the same hemisphere, at the same longitude and time zone. The farther a place is from the equator, the closer the extremes come to the solstice. Near the equator the length of the day hardly changes, so the equation of time decides and the extremes move to late October, early November and February. Near 66° the Sun stays above or below the horizon for some days around a solstice. The page then lists the missing days and leaves out the extremes that are not reached.
 
+**طباعة وتصدير** above each of the two tables prints it or saves it as CSV for the whole year. The latitude of the chosen place enters the file only when you include coordinates.
+
 ## Choosing a place
 
 - Search by name for any city or village in the world. The search needs a connection: it sends the typed name to the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api) (place data from [GeoNames](https://www.geonames.org/)), which returns the coordinates and the time zone.
@@ -251,7 +253,7 @@ Run `node tests/rounding.test.mjs` to check the precautionary direction of every
 
 Run `node tests/adjustments.test.mjs` to check that safety minutes are read from the link and invalid values refused, that every time in 58 cities during 2026 moves by exactly the minutes entered under both kinds of rounding, and their effect on night fractions, the Duha window and calendar events.
 
-Run `node tests/exports.test.mjs` to check Arabic CSV, Ramadan dates, leap years and calendar events across clock changes, missing times and midnight boundaries.
+Run `node tests/exports.test.mjs` to check Arabic CSV, table headers of two rows and grouped tables, Ramadan dates, leap years and calendar events across clock changes, missing times and midnight boundaries.
 
 Run `node tests/verify.test.mjs` to check reading pasted timetables in several notations, dates and column orders, the differences and their summary, that every day of 2026 in 58 cities written in four notations reads back with no difference, and that a timetable written with other rounding and safety minutes shows exactly those minutes.
 

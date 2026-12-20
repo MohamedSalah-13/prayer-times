@@ -3,13 +3,35 @@ import formats from '../js/formats.js';
 import E from '../js/engine.js';
 import catalog from '../js/catalog.js';
 const { PRAYERS, METHODS, CITIES } = catalog;
-const { csv, calendar, schedule } = formats;
+const { csv, calendar, schedule, headings, grouped } = formats;
 const crlf = '\r\n';
 
 assert.equal(csv([['الفجر', 'نص, "عربي"', 'أ\nب'], ['−5', '+10', -1]]),
   '\uFEFF"الفجر","نص, ""عربي""","أ\nب"\r\n"−5","+10","-1"\r\n');
 for (const value of ['=1+2', '+CMD', '\t@foo', ' -3+4']) assert.equal(csv([[value]])[2], "'");
 assert.ok(!csv([['\u2066+12\u2069']]).includes('\u2066'));
+
+// A table header of two rows becomes one name for each column, and a grouped table gets its group as the first column.
+const cell = (text, across = 1, down = 1) => ({ text, across, down });
+assert.deepEqual(headings([[cell('Time'), cell('Origin'), cell('Difference')]]), ['Time', 'Origin', 'Difference']);
+assert.deepEqual(headings([[cell('Both', 2)]]), ['Both']);
+assert.deepEqual(headings([]), []);
+assert.deepEqual(headings([
+  [cell('Latitude', 1, 2), cell('June', 2), cell('December', 2)],
+  [cell('Earliest sunrise'), cell('Latest sunset'), cell('Earliest sunset'), cell('Latest sunrise')],
+]), ['Latitude', 'Earliest sunrise June', 'Latest sunset June', 'Earliest sunset December', 'Latest sunrise December']);
+const flat = grouped([
+  { cells: ['June'], group: true }, { cells: ['No extreme'] },
+  { cells: ['December'], group: true }, { cells: ['Earliest sunset', '2 December', '4:55', '19 days before'] },
+  { cells: ['Latest sunrise', '10 January', '6:52', '20 days after'] },
+], 5);
+assert.deepEqual(flat, [
+  ['June', 'No extreme', '', '', ''],
+  ['December', 'Earliest sunset', '2 December', '4:55', '19 days before'],
+  ['December', 'Latest sunrise', '10 January', '6:52', '20 days after'],
+]);
+assert.deepEqual(grouped([{ cells: ['a', 'b'] }], 2), [['', 'a', 'b']]);
+assert.deepEqual(grouped([{ cells: ['Only a heading'], group: true }], 3), []);
 
 function build(cityId, year, rule) {
   const city = CITIES.find(c => c.id === cityId), days = [];
@@ -76,4 +98,4 @@ assert.equal(calendar(london('day', 171), PRAYERS, options).count, 4);
 assert.ok(calendar(london('day', 141), PRAYERS, options).text.includes('DTSTART:20260522T230300Z'));
 const nextYear = [{ y: 2028, m: 12, d: 31, date: '2028-12-31', tz: 0, t: { isha: 24.5 } }];
 assert.ok(calendar(nextYear, PRAYERS, options).text.includes('DTSTART:20290101T003000Z'));
-console.log('CSV, calendars, leap years, Ramadan, missing times and daylight saving checked offline.');
+console.log('CSV, table headers and groups, calendars, leap years, Ramadan, missing times and daylight saving checked offline.');
