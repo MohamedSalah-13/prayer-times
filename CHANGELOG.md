@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.0] - 2026-12-20
+
+Two new sections in the analysis group bring the page to 23 sections.
 
 ### Added
 
