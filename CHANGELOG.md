@@ -1,0 +1,23 @@
+# Changelog
+
+## [1.0.0] - 2026-12-20
+
+First release. One Arabic page that shows the prayer times of any place on any day and how each time is worked out from the position of the Sun. It runs in the browser with no installation, server or external library, and works offline except for the search by place name. The README lists the limits to know about.
+
+### Added
+
+- Six daily times for 58 built-in cities, any place found by name, or coordinates typed by hand, for dates from 1900 to 2200, with local time zones and daylight saving.
+- 15 calculation methods, custom Fajr and Isha angles, both Asr rules, and the Umm al-Qura Isha interval with its Ramadan rule.
+- The calculation of each time step by step with the numbers of the chosen day, and a plain explanation of the astronomy behind it.
+- The midpoint of the night, the start of its last third and an approximate Duha window.
+- A monthly table, fasting hours for every day of the year and a Ramadan timetable by the Umm al-Qura calendar.
+- Calculation methods side by side, with a chart of the Fajr or Isha difference through the year.
+- The whole year as a curve for any time, the daily change split into the effects of solar declination and the equation of time, and all six times of the day together through the year.
+- Nine simulators: the Sun's path through the day, twilight, the Asr shadow, latitude and longitude, elevation, atmospheric refraction, high latitudes with three estimates for Fajr and Isha, the Earth's orbit and the four seasons, and the analemma.
+- The difference from the capital or another city for the day, the month and the year, and a comparison of the known cities of a country.
+- The qibla direction worked out step by step, with the moments the Sun or a shadow points to it.
+- Printing or saving as PDF, CSV and calendar (ICS) files for the daily, monthly, yearly and Ramadan timetables, printing and CSV for the comparison tables, and PNG or SVG downloads of the charts.
+- Precautionary rounding: the start of each prayer moves to the next minute, and sunrise and the start of fasting to the previous one. (#1)
+- Safety minutes for each time, added before rounding in the daily times, tables and saved files. (#2)
+- The chosen city or searched place, date, method and options are kept in the page link, so a view can be shared as it is.
+- 21 sections in five collapsible groups with a sticky navigation bar, laid out for phones and wide screens.
