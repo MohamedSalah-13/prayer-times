@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Checking against an official timetable: paste the timetable you follow, or open it from a CSV or text file, to see how many minutes each time differs from the page's table day by day, with a summary for each time and the safety minutes that cancel a constant difference. The comparison can be printed or saved as CSV. The pasted timetable stays in the page.
+
 ## [1.0.0] - 2026-12-20
 
 First release. One Arabic page that shows the prayer times of any place on any day and how each time is worked out from the position of the Sun. It runs in the browser with no installation, server or external library, and works offline except for the search by place name. The README lists the limits to know about.

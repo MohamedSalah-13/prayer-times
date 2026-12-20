@@ -33,6 +33,8 @@
 <script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
 <script defer src="js/qibla.js"></script>
+<script defer src="js/timetable.js"></script>
+<script defer src="js/verify.js"></script>
 <script defer src="js/navigation.js"></script>
 <script defer src="js/formats.js"></script>
 <script defer src="js/exports.js"></script>
@@ -128,6 +130,7 @@
       <a href="#annual" id="annualLink">المنحنى السنوي</a>
       <a href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a>
       <a href="#compare" id="compareLink">قارن طرق الحساب</a>
+      <a href="#verify" id="verifyLink">طابق تقويمًا رسميًا</a>
     </div>
     <div id="missingTimes" class="result" style="--c:var(--eqt)" hidden>
       <div class="geoHead">
@@ -287,6 +290,43 @@
     <h2 id="allTitle"></h2>
     <p class="sub">المساحة المظللة هي النهار، من الشروق إلى الغروب. مرّر على الرسم لقراءة مواقيت أي يوم، واضغط لاختياره.</p>
     <div class="chart" id="allChart" role="img"></div>
+  </section>
+
+  <section id="verify" data-label="مطابقة تقويم رسمي" aria-labelledby="verifyTitle">
+    <h2 id="verifyTitle">مطابقة تقويم رسمي</h2>
+    <p class="sub">الصق جدول مواقيت من التقويم الذي تتبعه، سطرًا لكل يوم، لترى فرقه بالدقائق عن جدول هذه الصفحة بطريقة الحساب والتقريب ودقائق الاحتياط المختارة. يبقى ما تلصقه في هذه الصفحة، فلا يُرسل ولا يُحفظ.</p>
+    <label for="verifyText">جدول التقويم</label>
+    <textarea id="verifyText" rows="8" spellcheck="false" autocomplete="off" placeholder="اليوم  الفجر  الشروق  الظهر  العصر  المغرب  العشاء&#10;1  5:02  6:35  11:44  2:35  4:54  6:17&#10;2  5:03  6:36  11:45  2:35  4:54  6:17"></textarea>
+    <div class="verifyTools">
+      <label>أول يوم في الجدول <input type="date" id="verifyStart" min="1900-01-01" max="2200-12-31" required></label>
+      <button type="button" id="verifyLoad">افتح ملف CSV أو نص</button>
+      <input type="file" id="verifyFile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+      <button type="button" id="verifyClear">امسح الجدول</button>
+    </div>
+    <p class="sub" id="verifyStatus" role="status"></p>
+    <details id="verifyColumns" hidden>
+      <summary>ترتيب الأعمدة: <span id="verifyOrder"></span></summary>
+      <div id="verifyPick"></div>
+      <p>لكل وقت في السطر عمود بترتيب كتابته، وبجوار رقمه وقته في أول يوم. اختر الموعد الذي يقابله، أو اتركه بلا مقارنة.</p>
+    </details>
+    <div id="verifyResult" hidden>
+      <h3 id="verifyPeriod"></h3>
+      <p class="sub" id="verifyBasis"></p>
+      <p class="result num" id="verifySummary" style="--c:var(--solar)" aria-live="polite"></p>
+      <table id="verifyStats" aria-label="ملخص الفروق لكل موعد"><thead></thead><tbody></tbody></table>
+      <ul class="turns" id="verifyAdvice"></ul>
+      <button type="button" id="verifyApply" hidden>طبّق الدقائق المقترحة</button>
+      <h3 id="verifyDays">الفروق يومًا بيوم</h3>
+      <p class="sub">اضغط أي يوم لاختياره في الصفحة.</p>
+      <div class="scroll"><table id="verifyTable" aria-labelledby="verifyDays"><thead></thead><tbody></tbody></table></div>
+      <p class="sub heightCaption" id="verifyGuide">الفرق بالدقائق هو وقت التقويم ناقص وقت جدول الصفحة بعد دقائق الاحتياط والتقريب. الموجب يعني أن التقويم بعد الصفحة، والسالب قبلها. الشرطة تعني أن الموعد لا يتحقق في حساب الصفحة.</p>
+    </div>
+    <details>
+      <summary>كيف تُقرأ السطور؟</summary>
+      <p>اكتب كل يوم في سطر، ومواقيته بالساعة والدقيقة مثل 5:12 أو 17:05 أو «5:12 م». يفصل بينها أي شيء: مسافات أو فواصل أو أعمدة ملف CSV. تُقبل الأرقام العربية والهندية. الوقت المكتوب بنظام 12 ساعة بلا «ص» أو «م» يؤخذ في نصف اليوم الأقرب إلى وقت الصفحة.</p>
+      <p>تتوالى الأيام من «أول يوم في الجدول». السطر الذي فيه تاريخ ميلادي كامل، مثل <bdi dir="ltr">2026-12-01</bdi> أو <bdi dir="ltr">1/12/2026</bdi> واليوم فيه قبل الشهر، يبدأ العدّ منه. رقم اليوم وحده واسم اليوم والتاريخ الهجري لا تُقرأ.</p>
+      <p>يؤخذ ترتيب الأعمدة من سطر العناوين إن وُجد، وإلا فمن عدد المواقيت في السطر: ستة هي مواقيت اليوم بترتيبها، وخمسة بلا شروق، وسبعة يسبقها الإمساك. السطر الذي يخالف عدد مواقيته بقية السطور يُترك ويُذكر رقمه، ويبقى له يومه فلا تتغيّر تواريخ ما بعده.</p>
+    </details>
   </section>
 </details>
 
@@ -790,7 +830,7 @@ h° = −0.833 − (R′ − 34) / 60</code>
 
   <footer>
     <p>الحساب يجري كله داخل المتصفح. البحث عن مكان بالاسم هو الشيء الوحيد الذي يحتاج الإنترنت: يُرسل الاسم المكتوب إلى خدمة <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> لتعيد إحداثياته ومنطقته الزمنية، وبيانات الأماكن فيها من <a href="https://www.geonames.org/">GeoNames</a>. موقع الشمس محسوب بالمعادلات الفلكية المختصرة، ودقتها في حدود ثوانٍ قليلة.</p>
-    <p>قد يختلف الناتج دقيقة أو دقيقتين عن التقويم الرسمي لبلدك، لأن الجهات الرسمية تضيف دقائق احتياط وتقرّب بطريقتها، ولأن ارتفاع المكان عن سطح البحر يغيّر الشروق والغروب قليلًا. هذه الصفحة لشرح الطريقة، وتقويم بلدك الرسمي هو المرجع في العبادة.</p>
+    <p>قد يختلف الناتج دقيقة أو دقيقتين عن التقويم الرسمي لبلدك، لأن الجهات الرسمية تضيف دقائق احتياط وتقرّب بطريقتها، ولأن ارتفاع المكان عن سطح البحر يغيّر الشروق والغروب قليلًا. قسم «مطابقة تقويم رسمي» يقيس هذا الفرق لأي جدول تلصقه. هذه الصفحة لشرح الطريقة، وتقويم بلدك الرسمي هو المرجع في العبادة.</p>
   </footer>
 </main>
 <dialog id="exportDialog" aria-labelledby="exportTitle">

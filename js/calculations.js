@@ -52,6 +52,12 @@ const PrayerCalculations = (() => {
     yearKey = key;
     return yearData = { days, std, changes: days.some(day => day.tz !== std) };
   }
+  // مواقيت أي يوم بإعدادات الصفحة. أيام السنة المختارة تُقرأ من حسابها المحفوظ، وغيرها يُحسب عند الطلب.
+  function timesOn(y, m, d) {
+    if (y === state.y) return year().days[Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5)].t;
+    const r = at(y, m, d, offset(y, m, d));
+    return Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time]));
+  }
   // لكل زاوية أو فاصل سلسلة واحدة. نحسب اليوم المطلوب فقط عند قراءة قيمة جديدة.
   const twilight = new Map();
   function methodTime(rule, key) {
@@ -120,5 +126,5 @@ const PrayerCalculations = (() => {
     return out;
   }
 
-  return { params, direction, timeOf, minuteOf, extra, tableTime, tableMinute, extraLabel, extraNote, offset, at, year, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
+  return { params, direction, timeOf, minuteOf, extra, tableTime, tableMinute, extraLabel, extraNote, offset, at, year, timesOn, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
 })();

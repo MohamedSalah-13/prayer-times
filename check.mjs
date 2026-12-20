@@ -14,3 +14,4 @@ import './tests/latitudes.test.mjs';
 import './tests/seasons.test.mjs';
 import './tests/analemma.test.mjs';
 import './tests/exports.test.mjs';
+import './tests/verify.test.mjs';

@@ -8,7 +8,7 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 
 ## What the page shows
 
-The page has 21 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes and method comparison.
+The page has 22 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes, method comparison and the check against an official timetable.
 
 Choose a group and section in the sticky bar. On small screens, open **الأقسام** first. Navigation expands the destination group and focuses the section. **المكان والتاريخ** returns to settings. Down Arrow on a group button focuses its first section. Escape closes the menu. Navigation leaves the selected settings in the URL intact.
 
@@ -30,6 +30,7 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 - **The whole year as a curve** for any prayer. The days that stay within one minute of the peak or the bottom of the curve are shaded.
 - **Why does the time change?** Select a prayer to plot the daily effects of solar declination and the equation of time, plus their sum, in seconds across the year. Toggle lines by their labels and pick a day by clicking the chart or using the arrow keys. Positive means later, negative means earlier.
 - **The shape of the day** across the year: all six times together, with daylight shaded.
+- **Checking against an official timetable**: paste the timetable you follow to see, day by day and time by time, how many minutes it differs from the page's own table, with a summary for each time and the safety minutes that would cancel a constant difference.
 
 ### Interactive simulators · المحاكيات التفاعلية
 
@@ -73,7 +74,19 @@ Some official bodies add fixed minutes to a computed time before publishing it. 
 
 The minutes apply to the day cards, the monthly table, the fasting section and the Ramadan timetable, and to printing, CSV and ICS for these tables. The night is divided and the Duha window estimated from the times after the minutes are added. Fajr shown for fasting takes the minutes of Fajr unchanged, so moving Fajr later moves the start of fasting with it. The calculation steps, comparisons, simulators and charts keep the astronomical moment without these minutes. The page lists the added minutes next to every table that includes them.
 
-The minutes are kept in the link as `adj`, in the order Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha, for example `adj=2_0_0_0_3_0`. The page does not know the minutes of any particular body. Take them from the timetable you follow.
+The minutes are kept in the link as `adj`, in the order Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha, for example `adj=2_0_0_0_3_0`. The page does not know the minutes of any particular body. Take them from the timetable you follow, or let the section described next work them out from it.
+
+## Checking against an official timetable
+
+Choose **طابق تقويمًا رسميًا** under the daily cards, or **مطابقة تقويم رسمي** in the navigation bar. Paste the timetable you follow, one line for each day, or open a CSV or text file from your device. The page compares it with its own table for the chosen place under the current method, rounding and safety minutes. What you paste stays in the page. It is not sent anywhere, not saved in the browser and not added to the link. The page carries no official timetable of its own.
+
+Write each time as hours and minutes, such as `5:12`, `17:05`, `5:12 م` or `5:12 PM`, with anything between them: spaces, tabs or the commas of a CSV file. Arabic-Indic digits are read. A dot separates hours from minutes only when no time in the text has a colon. A 12-hour time with no morning or evening marker is taken in the half of the day nearer the page's time. Days count on from **أول يوم في الجدول**, which starts at the first day of the page's month. A line with a full Gregorian date, such as `2026-12-01` or `1/12/2026` with the day before the month, restarts the count from that date. A day number on its own, weekday names and Hijri dates are not read.
+
+The order of the columns comes from a header line that names the times in Arabic or English. Without one, six times in a line are the six daily times in order, five leave out sunrise, and seven start with Imsak, which is ignored. Open **ترتيب الأعمدة** to change the order or leave a column out. A line whose number of times differs from the rest is left out and its number reported. It keeps its day, so the dates after it do not shift. Up to 400 days are read.
+
+Each difference is the timetable's time minus the page's table time, in whole minutes. Positive means the timetable is later than the page. The summary gives, for each time, the days on the same minute, the most common difference and its days, and the lowest and highest difference. Where a time's difference varies by no more than one minute, the page states the safety minutes that cancel the most common difference, added to any already entered, and **طبّق الدقائق المقترحة** enters them. A difference that changes by more cannot be cancelled by fixed minutes: for Fajr and Isha the timetable may use another angle, and for the other times other coordinates or elevation. A difference above 30 minutes points to the column order, the first day or the time zone. The page also says when the other rounding choice would put clearly more times on the same minute.
+
+A suggestion holds for the days you pasted. A difference in angle can look constant within one month and drift with the seasons, so compare a month from another season before relying on it. Select a day in the table to choose it on the page. **طباعة وتصدير** prints the comparison or saves it as CSV, with the summary above the days.
 
 ## Reading night and Duha times
 
@@ -179,6 +192,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/calculations.js` | Annual calculations, cached results, rounding of displayed times and safety minutes |
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
 | `js/comparison.js` | Comparisons between methods and cities |
+| `js/timetable.js`, `js/verify.js` | Reading a pasted timetable and summarising its differences, and the section that shows them |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
 | `js/elevation.js` | Horizon diagram, comparison at two heights and annual differences |
 | `js/refraction.js` | Light path, temperature and pressure comparisons and annual shifts in seconds |
@@ -223,11 +237,14 @@ Run `node tests/adjustments.test.mjs` to check that safety minutes are read from
 
 Run `node tests/exports.test.mjs` to check Arabic CSV, Ramadan dates, leap years and calendar events across clock changes, missing times and midnight boundaries.
 
+Run `node tests/verify.test.mjs` to check reading pasted timetables in several notations, dates and column orders, the differences and their summary, that every day of 2026 in 58 cities written in four notations reads back with no difference, and that a timetable written with other rounding and safety minutes shows exactly those minutes.
+
 Run `node tests/refraction.test.mjs` to check reference agreement, shift directions and solar altitudes in 58 cities, plus disappearing and returning horizon crossings at both latitude limits in a leap year.
 
 ## Limits to know about
 
 - Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and the page adds such minutes only when you enter them, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
+- The check against an official timetable measures only the timetable you paste. The page includes no official timetables and has not been checked against any. A match on the pasted days does not show a match for the rest of the year.
 - In summer the Sun may never reach the Fajr or Isha angle. Night fractions require both a sunset and the following sunrise.
 - If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
 - Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.

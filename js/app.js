@@ -124,6 +124,7 @@
     PrayerNight.draw(origin, today, state.zone, state.place);
     drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
+    PrayerVerify.draw();
     PrayerCoordinates.draw(origin, today);
     PrayerElevation.draw(origin, today);
     PrayerRefraction.draw(origin, today);
@@ -207,6 +208,12 @@
   }
   $('adjustReset').onclick = () => {
     for (const [k] of PRAYERS) state.adjust[k] = 0;
+    $('inputNote').textContent = '';
+    render();
+  };
+  // دقائق اقترحتها مطابقة التقويم الرسمي لما ثبت فرقه من المواعيد.
+  $('verifyApply').onclick = () => {
+    Object.assign(state.adjust, PrayerVerify.suggested());
     $('inputNote').textContent = '';
     render();
   };
