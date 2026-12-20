@@ -17,6 +17,7 @@
 <script defer src="js/ui.js"></script>
 <script defer src="js/state.js"></script>
 <script defer src="js/calculations.js"></script>
+<script defer src="js/next.js"></script>
 <script defer src="js/night.js"></script>
 <script defer src="js/charts.js"></script>
 <script defer src="js/analysis.js"></script>
@@ -125,6 +126,14 @@
   <section id="times" data-label="مواقيت اليوم" aria-labelledby="dayTitle">
     <h2 id="dayTitle"></h2>
     <p class="sub">اضغط أي صلاة لاختيارها. السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span><span id="adjustNote" hidden></span></p>
+    <div class="nextBox num" id="nextBox" role="group" aria-label="الموعد القادم" tabindex="-1" hidden>
+      <div class="nextLive" id="nextLive">
+        <p class="nextMain"><small id="nextLabel"></small><strong id="nextName" aria-live="polite"></strong><span>بعد <span class="ltr" id="nextCount" role="timer"></span></span></p>
+        <p class="nextNow">الآن <span id="nextClock"></span> في <bdi id="nextPlace"></bdi><br><span id="nextPeriod"></span></p>
+      </div>
+      <div class="nextAway" id="nextAway"><span id="nextAwayText"></span><button type="button" id="nextToday">مواقيت اليوم</button></div>
+      <p id="nextSkipped" hidden></p>
+    </div>
     <div class="cards" id="cards"></div>
     <div class="timeLinks">
       <a href="#stepsSection" id="stepsLink">كيف حُسب الوقت؟</a>

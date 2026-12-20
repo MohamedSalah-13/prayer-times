@@ -110,5 +110,8 @@ const PrayerState = (() => {
     refresh();
   }
 
-  return { state, myZone, useCity, usePlace, validZone, saveHash, selectDate, placeChanged, onChange };
+  // هل تتبع الصفحة «اليوم» في المكان، أم ثُبّت تاريخها في الرابط؟
+  const following = () => followToday;
+
+  return { state, myZone, useCity, usePlace, validZone, saveHash, selectDate, placeChanged, onChange, following };
 })();

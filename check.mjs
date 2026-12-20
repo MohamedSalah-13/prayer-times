@@ -3,6 +3,7 @@ import './tests/files.test.mjs';
 import './tests/engine.test.mjs';
 import './tests/rounding.test.mjs';
 import './tests/adjustments.test.mjs';
+import './tests/next.test.mjs';
 import './tests/night.test.mjs';
 import './tests/twilight.test.mjs';
 import './tests/analysis.test.mjs';

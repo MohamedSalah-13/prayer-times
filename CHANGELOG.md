@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- The next prayer and a countdown: a strip above the day's cards names the next time at the chosen place, counts down to the minute shown in the table and says between which two times the present moment falls, by the clock of the place and not of the device. Sunrise is counted as the end of Fajr, and after Isha the count runs to the Fajr of the next day. For a date other than today the strip says so and offers the way back to today.
+
 ## [1.1.0] - 2026-12-20
 
 Two new sections in the analysis group bring the page to 23 sections.
