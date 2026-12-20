@@ -15,6 +15,7 @@ const PrayerExports = (() => {
     geoTable: 'تأثير الإحداثيات', heightTable: 'أثر الارتفاع', polarTable: 'تقديرات العروض العالية',
     airTable: 'أثر الانكسار الجوي على الشروق والغروب',
     seasonTable: 'مقارنة الفصول', anaTable: 'أثر معادلة الزمن', twEvents: 'مراحل الشفق',
+    verifyTable: 'مطابقة تقويم رسمي',
   };
   let id, rows, prayers;
   const timetable = () => ['cards', 'month', 'ramadan'].includes(id);
@@ -24,7 +25,9 @@ const PrayerExports = (() => {
   const safe = () => state.rounding === 'safe';
   // دقائق الاحتياط تدخل جداول المواقيت وحدها، وتُذكر للمواعيد المختارة في الملف.
   // مدة الصيام في الإمساكية تُحسب من الفجر والمغرب معًا، فتُذكر دقائقهما ولو لم يُختر أحدهما. التقويم لا يحمل المدة.
-  const added = (duration = id === 'ramadan') => timetable() ? extraNote({ ...(duration ? fasting : {}), ...Object.fromEntries(prayers) }) : '';
+  // مطابقة التقويم الرسمي تقارن بجدول الصفحة، فتُذكر دقائقه كلها.
+  const added = (duration = id === 'ramadan') => timetable() ? extraNote({ ...(duration ? fasting : {}), ...Object.fromEntries(prayers) })
+    : id === 'verifyTable' ? extraNote() : '';
   const clean = value => value.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim();
   function download(blob, filename) {
     const url = URL.createObjectURL(blob);
@@ -73,8 +76,9 @@ const PrayerExports = (() => {
     $('exportPlace').textContent = `${state.place} · ${state.y} · ${state.zone} · ${method()}`;
     $('periodLabel').hidden = !timetable() || key === 'ramadan';
     $('exportPrayers').hidden = $('exportICS').hidden = !timetable();
-    hijri.disabled = !E.hasHijri;
-    hijri.checked = E.hasHijri;
+    // مطابقة التقويم تمتد على أيام كثيرة، فلا تاريخ هجري واحد لعنوانها.
+    hijri.disabled = !E.hasHijri || id === 'verifyTable';
+    hijri.checked = !hijri.disabled;
     coords.checked = false;
     if (timetable()) {
       period.replaceChildren(h('option', { value: 'day' }, iso(state)),
@@ -127,13 +131,15 @@ const PrayerExports = (() => {
     const table = $(id), source = table.closest('section');
     const { m, d } = reportDay();
     const date = F.date(state.y, m, d);
-    const header = [date, hijri.checked ? hijriLabel(E.hijriDate(state.y, m, d)) + ' هـ' : ''].filter(Boolean).join(' · ');
+    // الجدول الذي يحمل فترته يُعنون بها بدل يوم الصفحة.
+    const header = table.dataset.period || [date, hijri.checked ? hijriLabel(E.hijriDate(state.y, m, d)) + ' هـ' : ''].filter(Boolean).join(' · ');
     const note = {
       methods: ['methodDay'], diff: ['refTitle', 'refSub'], poster: ['posterTitle'],
       geoTable: coords.checked ? ['geoLat', 'geoLng'] : [], heightTable: ['heightSummary'],
       airTable: ['airConditions', 'airSummary', 'airRule'],
       polarTable: coords.checked ? ['polarLat', 'polarExplanation'] : ['polarExplanation'],
       seasonTable: ['seasonGuide'], anaTable: ['anaImpactGuide'], twEvents: ['twIntro'],
+      verifyTable: ['verifySummary', 'verifyBasis', 'verifyGuide'],
     }[id].map(k => {
       if (k === 'geoLat' || k === 'polarLat') return 'خط العرض ' + $(k).value + '°';
       if (k === 'geoLng') return 'خط الطول ' + $(k).value + '°';
@@ -143,13 +149,15 @@ const PrayerExports = (() => {
     const twilight = id === 'twEvents';
     const headers = twilight ? cells(source.querySelector('.twColumns')) : cells(table.tHead.rows[0]);
     const data = [...(twilight ? table.children : table.tBodies[0].rows)].map(cells);
+    // ملخص المطابقة جدول مستقل بالأعمدة نفسها، فيسبق أيامها في الملف.
+    if (id === 'verifyTable') data.unshift(...[...$('verifyStats').tBodies[0].rows].map(cells));
     if (!headers[0]) headers[0] = 'الفترة';
     if (table.tFoot) note.push(table.tFoot.textContent);
     return [{ title: reports[id] + ' · ' + header, headers, data, note: note.join(' · ') }];
   }
   const pages = printing => timetable() ? schedulePages(printing) : snapshot();
   function filename() {
-    const date = id === 'ramadan' ? state.y : timetable() ? selected() : iso({ y: state.y, ...reportDay() });
+    const date = id === 'ramadan' ? state.y : timetable() ? selected() : $(id).dataset.file || iso({ y: state.y, ...reportDay() });
     return `${timetable() && id !== 'ramadan' ? reports.month : reports[id]} - ${state.place} - ${date}`;
   }
 

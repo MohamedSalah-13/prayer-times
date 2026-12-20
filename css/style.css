@@ -171,8 +171,8 @@ h3{font-size:16px;margin:18px 0 4px}
 .nightEnds bdi{white-space:nowrap;font-weight:600;color:var(--night-ink)}
 .nightEnds span:last-child{text-align:end}
 .periods p{margin:12px 0 0}
-:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma) summary{cursor:pointer;margin-top:10px;font-weight:600}
-:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma) details p{margin:6px 0 0}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify) summary{cursor:pointer;margin-top:10px;font-weight:600}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify) details p{margin:6px 0 0}
 @media(max-width:760px){.periods{grid-template-columns:1fr}}
 @media(max-width:520px){
   .periods>div{padding:12px}
@@ -483,6 +483,36 @@ tbody tr.on{background:var(--pick);font-weight:600}
   #methods small{font-size:13px}
   #methods td strong{display:block;min-width:0}
   #methodKeys button{padding:5px 8px}
+}
+/* مطابقة تقويم رسمي */
+#verify>label{display:block;font-weight:600;margin-bottom:4px}
+#verifyText{display:block;width:100%;min-height:150px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--page);color:var(--ink);font:14px/1.7 var(--mono);white-space:pre;overflow:auto}
+#verifyText::placeholder{color:var(--muted);opacity:1}
+.verifyTools,#verifyPick{display:flex;flex-wrap:wrap;align-items:end;gap:8px 10px;margin-top:10px}
+.verifyTools label,#verifyPick label{display:grid;gap:2px;font-size:14px;color:var(--muted)}
+.verifyTools :is(button,input),#verifyPick select,#verifyApply{min-height:40px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:15px}
+:is(.verifyTools,#verifyResult)>button:hover:not(:disabled){background:var(--pick);border-color:var(--bar)}
+.verifyTools button:disabled{opacity:.48;cursor:default}
+#verifyStatus{margin:10px 0 0}
+#verifyBasis{margin:0}
+#verifyApply{margin-top:8px;font-weight:600;color:var(--solar)}
+#verifyStats,#verifyTable{table-layout:fixed}
+:is(#verifyStats,#verifyTable) :is(th,td){white-space:normal;text-align:center;padding:6px 3px}
+:is(#verifyStats,#verifyTable) :is(th,td):first-child{text-align:start;width:24%}
+:is(#verifyStats,#verifyTable) .key{display:block;margin:0 auto 4px}
+#verifyStats [scope=row]{color:var(--ink)}
+#verifyTable tbody tr{cursor:pointer}
+#verifyTable tbody tr:hover{background:var(--pick)}
+#verifyTable .late{color:var(--solar);font-weight:600}
+#verifyTable .early{color:var(--eqt);font-weight:600}
+#verifyTable .same{color:var(--muted)}
+@media(max-width:520px){
+  :is(#verifyStats,#verifyTable) :is(th,td){font-size:13px;padding:6px 1px}
+  :is(#verifyStats,#verifyTable) :is(th,td):first-child{width:21%}
+  :is(#verifyStats,#verifyTable) [scope=col]{font-size:12px}
+  :is(#verifyStats,#verifyTable) [scope=col]:not(:first-child){white-space:nowrap}
+  .verifyTools label{flex-basis:100%}
+  .verifyTools button{flex:1;white-space:nowrap;padding-inline:8px}
 }
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-inline-end:6px}
 .science p{max-width:75ch;margin:6px 0}

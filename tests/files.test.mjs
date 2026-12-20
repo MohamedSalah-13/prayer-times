@@ -26,7 +26,7 @@ const groups = [...page.matchAll(/^<details class="sectionGroup" id="([^"]+)"( o
 const expected = {
   daily: ['times', 'night', 'monthly', 'fasting'],
   astronomy: ['stepsSection', 'compare', 'science'],
-  analysis: ['annual', 'effects', 'allTimes'],
+  analysis: ['annual', 'effects', 'allTimes', 'verify'],
   simulators: ['sunPath', 'twilight', 'shadow', 'coordinates', 'elevation', 'refraction', 'latitudes', 'seasons', 'analemma'],
   location: ['cities', 'qibla'],
 };
