@@ -15,6 +15,7 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 ### Daily prayer times · المواقيت اليومية
 
 - **The times of the day** for the chosen place and date, and under each one how many seconds it moved since the day before.
+- **The next prayer and a countdown** above the day's cards: which time comes next at the chosen place, how long is left until it, and between which two times the present moment falls.
 - **Night and Duha** shows the midpoint of the night, the start of its last third, their local dates and an approximate window for Duha.
 - **The table of the month**.
 - **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
@@ -88,6 +89,16 @@ The order of the columns comes from a header line that names the times in Arabic
 Each difference is the timetable's time minus the page's table time, in whole minutes. Positive means the timetable is later than the page. The summary gives, for each time, the days on the same minute, the most common difference and its days, and the lowest and highest difference. Where a time's difference varies by no more than one minute, the page states the safety minutes that cancel the most common difference, added to any already entered, and **طبّق الدقائق المقترحة** enters them. A difference that changes by more cannot be cancelled by fixed minutes: for Fajr and Isha the timetable may use another angle, and for the other times other coordinates or elevation. A difference above 30 minutes points to the column order, the first day or the time zone. The page also says when the other rounding choice would put clearly more times on the same minute.
 
 A suggestion holds for the days you pasted. A difference in angle can look constant within one month and drift with the seasons, so compare a month from another season before relying on it. Select a day in the table to choose it on the page. **طباعة وتصدير** prints the comparison or saves it as CSV, with the summary above the days.
+
+## Reading the next prayer and the countdown
+
+The strip above the day's cards names the next time at the chosen place, counts down to it and says between which two times the present moment falls, for example between Dhuhr and Asr. The clock it shows is the clock of the place, not of the device, so a place in another time zone reads correctly.
+
+The countdown ends at the minute shown on the card, after safety minutes and the rounding choice. Sunrise is counted as a stop of its own, and between Fajr and sunrise the strip says that it ends the time of Fajr. After Isha the next time is the Fajr of the following day. On a night when the clock changes, the time left is the real elapsed time. A time whose sign does not occur, as near latitude 66° in summer, is passed over and named under the strip.
+
+The countdown runs only when the date on the page is today at the chosen place. For any other date the strip says so, and **مواقيت اليوم** returns to today. At midnight at the place, a page that follows today moves to the new day by itself. A date kept in the link stays, and the strip then says that it is no longer today.
+
+Each second only the text of the strip changes. The timer stops while the tab is hidden and reads the clock again when the tab is shown. There is no sound and no notification.
 
 ## Reading night and Duha times
 
@@ -203,6 +214,7 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `index.html`, `css/style.css` | Page structure and styling |
 | `js/engine.js`, `js/catalog.js` | Astronomy, calendar calculations, cities and methods |
 | `js/night.js` | Night timeline, local dates and Duha window |
+| `js/next.js` | The next time at the chosen place, the countdown to it and its timer |
 | `js/ui.js`, `js/state.js` | DOM helpers, formatting, selections and URL state |
 | `js/calculations.js` | Annual calculations, cached results, rounding of displayed times and safety minutes |
 | `js/charts.js`, `js/analysis.js` | Shared plotting tools, annual charts and daily changes |
@@ -239,6 +251,8 @@ The offline checks also cover all 58 cities every day of 2026, verify the order 
 
 Run `node tests/night.test.mjs` to check night and Duha times in all 58 cities throughout 2026, clock changes in Cairo and London, calendar boundaries and missing solar events.
 
+Run `node tests/next.test.mjs` to check the next time and the one before it at fixed moments in Cairo, the date of the place in zones east and west of the device, nights when the clock changes in Cairo and London, missing times at both latitude limits throughout a leap year and 58 cities through the day against an independent list. It also runs the summary with a clock and timers supplied by the test: one text change a second, no timer while the tab is hidden, and the move to the new day at midnight.
+
 Run `node tests/elevation.test.mjs` to check horizon dip, five elevations across all 58 cities, fixed-interval Isha and horizon crossings at both latitude limits throughout a leap year.
 
 Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes throughout a leap year, including missing night boundaries, clock changes and year transitions.
@@ -263,6 +277,7 @@ Run `node tests/refraction.test.mjs` to check reference agreement, shift directi
 
 - Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and the page adds such minutes only when you enter them, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
 - The check against an official timetable measures only the timetable you paste. The page includes no official timetables and has not been checked against any. A match on the pasted days does not show a match for the rest of the year.
+- The countdown to the next prayer reads the clock of the device, so it is wrong by as much as that clock is. The page gives no sound or notification when a time arrives.
 - In summer the Sun may never reach the Fajr or Isha angle. Night fractions require both a sunset and the following sunrise.
 - If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
 - Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.

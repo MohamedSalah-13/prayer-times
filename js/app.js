@@ -121,6 +121,7 @@
 
     const dateOnly = change === 'day' || change === 'month';
     drawCards(today); drawSteps(today, tz);
+    PrayerNext.draw();
     PrayerNight.draw(origin, today, state.zone, state.place);
     drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
@@ -179,6 +180,8 @@
   };
   $('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
   $('today').onclick = () => selectDate(null);
+  // زر الملخّص يختفي بعد العودة إلى اليوم، فينتقل التركيز إلى الملخّص نفسه.
+  $('nextToday').onclick = () => { selectDate(null); $('nextBox').focus() };
   $('method').onchange = e => {
     const old = params();
     state.method = e.target.value;

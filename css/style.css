@@ -150,6 +150,20 @@ h3{font-size:16px;margin:18px 0 4px}
 .card .t{font-size:26px;line-height:1.3;font-weight:700}
 .card small{font-size:13px;color:var(--muted)}
 .sub a{color:inherit;text-underline-offset:3px}
+.nextBox{display:grid;gap:4px;margin:0 0 12px;padding:10px 14px;background:var(--page);border-inline-start:4px solid var(--c,var(--axis));border-start-end-radius:6px;border-end-end-radius:6px}
+.nextBox p{margin:0}
+.nextLive,.nextAway{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px}
+.nextMain{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;font-size:22px;line-height:1.45;font-weight:700}
+.nextMain small{flex-basis:100%;font-size:13px;font-weight:400;color:var(--muted)}
+.nextNow,.nextAway,#nextSkipped{font-size:14px;color:var(--muted)}
+.nextNow{text-align:end}
+.nextAway button{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 12px;min-height:40px;font-size:15px}
+.nextAway button:hover{border-color:var(--bar)}
+@media(max-width:520px){
+  .nextMain{font-size:20px}
+  .nextNow{text-align:start}
+}
+@media print{.nextBox{display:none}}
 .periods{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
 .periods>div{border-radius:8px;padding:15px 20px}
 .nightPanel{background:var(--night);color:var(--night-ink);--hint:#c8d2ef;--accent:var(--gold)}
