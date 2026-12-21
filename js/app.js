@@ -113,9 +113,9 @@
     for (const [k] of PRAYERS) if (document.activeElement !== $('adjust-' + k)) $('adjust-' + k).value = state.adjust[k];
     $('adjustState').textContent = added ? `: ${added}` : '';
     $('adjustReset').disabled = !added;
-    const { usual } = params();
+    const { usual, usualNote = '' } = params();
     $('usualBox').hidden = !usual;
-    if (usual) $('usualNote').textContent = `تقويم هذه الجهة لسنة 2026 يختلف عن الحساب بدقائق شبه ثابتة: ${PRAYERS.filter(([k]) => usual[k]).map(([k, name]) => `${name} ${extraLabel(usual[k])}`).join('، ')}.`;
+    if (usual) $('usualNote').textContent = `تقويم هذه الجهة لسنة 2026 يختلف عن الحساب بدقائق شبه ثابتة: ${PRAYERS.filter(([k]) => usual[k]).map(([k, name]) => `${name} ${extraLabel(usual[k])}`).join('، ')}. ${usualNote}`.trim();
     $('adjustUsual').disabled = !usual || PRAYERS.every(([k]) => state.adjust[k] === (usual[k] || 0));
     $('adjustNote').hidden = !added;
     $('adjustNote').textContent = added ? ` تتضمن دقائق الاحتياط: ${added}.` : '';

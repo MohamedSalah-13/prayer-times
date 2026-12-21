@@ -20,23 +20,27 @@ for (const { authority, method, within, city, days, date, cities } of sources) {
   const rows = days ? days.map(row => { const [day, ...times] = row.split(' '); return [city, day, times]; })
     : Object.entries(cities).map(([name, times]) => [name, date, times.split(' ')]);
   const rule = METHODS[method], usual = rule.usual || {}, gaps = Object.fromEntries(keys.map(key => [key, []]));
-  let worst = 0, close = 0;
+  let worst = 0, close = 0, count = 0;
   for (const [name, day, times] of rows) {
     const place = placeOf(name), [y, m, d] = day.split('-').map(Number);
     assert.equal(times.length, 6, `${authority} ${name} ${day}`);
     const result = E.compute({ y, m, d, lat: place.lat, lng: place.lng, tz: E.zoneOffset(place.zone, y, m, d), asr: 1, ...rule });
     keys.forEach((key, i) => {
+      if (times[i] === '-') return;
       const gap = minutes(times[i]) - result[key].time * 60, left = gap - (usual[key] || 0);
       gaps[key].push(gap);
+      count++;
       worst = Math.max(worst, Math.abs(left));
       if (Math.abs(left) <= 1) close++;
       assert.ok(Math.abs(left) <= within, `${authority}: ${name} ${day} ${key} is ${left.toFixed(2)} minutes from the timetable`);
     });
   }
-  // The steady minutes stored with a method are the ones measured here, rounded.
+  // The steady minutes stored with a method are the ones measured here, rounded. A time with none may be off by less than
+  // a minute on average, which is how the authority rounds and not minutes that it adds.
   if (rule.usual) for (const key of keys) {
+    if (!gaps[key].length) continue;
     const mean = gaps[key].reduce((sum, gap) => sum + gap, 0) / gaps[key].length;
-    assert.equal(Math.round(mean), usual[key] || 0, `${authority} ${key} adds ${mean.toFixed(2)}`);
+    assert.ok(usual[key] ? Math.round(mean) === usual[key] : Math.abs(mean) < 0.8, `${authority} ${key} adds ${mean.toFixed(2)}`);
   }
-  console.log(`${authority}: ${rows.length} rows, ${Math.round(100 * close / rows.length / 6)}% of times within a minute, the farthest ${worst.toFixed(1)} minutes away${rule.usual ? ' after its steady minutes' : ''}.`);
+  console.log(`${authority}: ${rows.length} rows, ${Math.round(100 * close / count)}% of times within a minute, the farthest ${worst.toFixed(1)} minutes away${rule.usual ? ' after its steady minutes' : ''}.`);
 }

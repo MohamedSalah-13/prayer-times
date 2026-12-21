@@ -101,9 +101,8 @@ const PrayerEngine = (() => {
 
   // التاريخ المدني في منطقة المكان، حتى لو كان يوم الجهاز مختلفًا.
   function localDate(zone, now = new Date()) {
-    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
-    const get = key => +parts.find(p => p.type === key).value;
-    return { y: get('year'), m: get('month'), d: get('day') };
+    const { y, m, d } = localNow(zone, +now);
+    return { y, m, d };
   }
   // التاريخ والساعة في منطقة المكان عند لحظة بعينها. hours ساعات منذ منتصف ليل ذلك اليوم بساعته.
   function localNow(zone, instant) {
@@ -305,11 +304,32 @@ const PrayerEngine = (() => {
 
   // فرق التوقيت عن غرينتش بالساعات في ذلك اليوم، ومنه التوقيت الصيفي، من جداول المتصفح نفسه
   const formats = Object.create(null);
-  function offsetAt(zone, instant) {
+  function browserOffset(zone, instant) {
     const f = formats[zone] ||= new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
     const t = Math.floor(instant / 60000) * 60000, p = {};
     for (const { type, value } of f.formatToParts(t)) p[type] = +value;
     return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t) / 36e5;
+  }
+  // بلاد غيّرت توقيتها القانوني في 2026، والمتصفح الذي لم تُحدَّث جداوله يخطئ فيها ساعة كاملة.
+  // لكل منطقة لحظة التغيير بتوقيت غرينتش والفرق بعدها، من أخبار جداول المناطق الزمنية (tzdb) حتى إصدار 2026f.
+  // عاد المغرب إلى غرينتش طوال السنة، وثبتت مقاطعات كندية على توقيتها الصيفي، وتبقى كوبا عليه حتى نوفمبر 2027.
+  const morocco = { from: Date.UTC(2026, 8, 20, 1), offset: 0 };
+  const RECENT = {
+    'Africa/Casablanca': morocco, 'Africa/El_Aaiun': morocco,
+    'America/Vancouver': { from: Date.UTC(2026, 10, 1, 9), offset: -7 },
+    'America/Edmonton': { from: Date.UTC(2026, 10, 1, 8), offset: -6 },
+    'America/Inuvik': { from: Date.UTC(2026, 10, 1, 8), offset: -6 },
+    'America/Winnipeg': { from: Date.UTC(2026, 10, 1, 7), offset: -5 },
+    'America/Havana': { from: Date.UTC(2026, 10, 1, 5), to: Date.UTC(2027, 10, 7, 5), offset: -4 },
+  };
+  // المتصفح الذي يعرف التغيير يُترك لجداوله، فقد تحمل تغييرًا أحدث.
+  function offsetAt(zone, instant) {
+    const change = RECENT[zone];
+    if (change && instant >= change.from && instant < (change.to ?? Infinity)) {
+      change.missed ??= browserOffset(zone, change.from) !== change.offset;
+      if (change.missed) return change.offset;
+    }
+    return browserOffset(zone, instant);
   }
   function zoneOffset(zone, y, m, d) {
     const noon = Date.UTC(y, m - 1, d, 12);

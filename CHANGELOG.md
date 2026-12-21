@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Upgrade notes
+
+- Times in Morocco come one hour earlier than before from 20 September 2026 on browsers that have not been updated. Morocco went back to GMT for the whole year on that day, and the page now follows it whatever the browser knows. Updated browsers already showed the right hour.
+
+### Added
+
+- The steady minutes that the authorities of Indonesia, the United Arab Emirates, Qatar, Morocco, Algeria and Tunisia add in their timetables, entered with one press like those of Türkiye and Malaysia.
+
+### Changed
+
+- The README now gives the measured difference from the official timetables of eight more countries: Saudi Arabia, Pakistan, the United Arab Emirates, Qatar, Morocco, Algeria, Tunisia and Indonesia. Their angles and intervals in the page were found correct. Four methods are still not compared: the Muslim World League, ISNA, Kuwait and France.
+
+### Fixed
+
+- Clocks one hour off on browsers that have not been updated, after the legal time changed in 2026: in Morocco since 20 September, and in British Columbia, Alberta, the Northwest Territories, Manitoba and Cuba since 1 November.
+
 ## [1.3.0] - 2026-12-21
 
 The daily timetable now works up to 89° from the equator, takes the height of the place and the Hijri date of your country into account, and finds more than 800 cities offline. Its figures were compared with official timetables for the first time.

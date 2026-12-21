@@ -82,7 +82,7 @@ Some official bodies add fixed minutes to a computed time before publishing it. 
 
 The minutes apply to the day cards, the monthly table, the fasting section and the Ramadan timetable, and to printing, CSV and ICS for these tables. The night is divided and the Duha window estimated from the times after the minutes are added. Fajr shown for fasting takes the minutes of Fajr unchanged, so moving Fajr later moves the start of fasting with it. The calculation steps, comparisons, simulators and charts keep the astronomical moment without these minutes. The page lists the added minutes next to every table that includes them.
 
-The minutes are kept in the link as `adj`, in the order Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha, for example `adj=2_0_0_0_3_0`. The page does not know the minutes of any particular body. Take them from the timetable you follow, or let the section described next work them out from it.
+The minutes are kept in the link as `adj`, in the order Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha, for example `adj=2_0_0_0_3_0`. The page knows the steady minutes of eight bodies, listed under [accuracy](#accuracy-against-official-timetables), and adds them only when you press **ضع هذه الدقائق**. For any other body, take them from the timetable you follow, or let the section described next work them out from it.
 
 ## Checking against an official timetable
 
@@ -231,7 +231,7 @@ The last table repeats the gaps at latitudes from 10° to 60° in the same hemis
 - Search by name. More than 800 cities, among them most of the world's capitals, are kept inside the page and appear as you type, with no connection, in Arabic or English and with the usual differences in spelling.
 - For any other city or village, the search asks the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api), which needs a connection. It sends the typed name and returns the coordinates and the time zone. The place data, there and in the kept list, is from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Or pick one of 58 well-known cities (21 of them in Egypt), type the coordinates by hand, or use the device's location.
-- The calculation method starts from the country's usual one (16 methods, or your own angles) and can be changed. Türkiye's and Malaysia's authorities add steady minutes to the calculation, and **ضع هذه الدقائق** under the safety minutes enters them for you.
+- The calculation method starts from the country's usual one (16 methods, or your own angles) and can be changed. The authorities of Türkiye, Malaysia, Indonesia, the United Arab Emirates, Qatar, Morocco, Algeria and Tunisia add steady minutes to the calculation, and **ضع هذه الدقائق** under the safety minutes enters them for you.
 - Latitudes from 89° south to 89° north are accepted.
 - **ارتفاع المكان فوق أفقه** moves sunrise earlier and Maghrib later in every table by the dip of the horizon, up to 9,000 metres. It is your height above the horizon you see, as on a summit or a tower over a plain or the sea. A city on a flat plateau counts as zero, however far above the sea it is. It returns to zero when you choose another place.
 - **تصحيح التاريخ الهجري** moves the Umm al-Qura calendar by one or two days either way to match the sighting in your country. Ramadan in the fasting timetable moves with it, and so does the longer interval to Isha on Ramadan nights. One correction covers the whole year, so check it at the start of each month.
@@ -365,13 +365,26 @@ The calculation was compared on 21 December 2026 with a sample of the figures th
 | [JAKIM, Malaysia](https://www.e-solat.gov.my/) | Kuala Lumpur, 26 days of 2026 | It adds Fajr +2, sunrise −1, Dhuhr +3, Asr, Maghrib and Isha +2. After them, 94% within a minute, the farthest 1.2 |
 | [MUIS, Singapore](https://data.gov.sg/datasets/d_d441e7242e78efc566024dd5b0d9829c/view) | 26 days of 2026 | 66% within a minute, the farthest 2.5 minutes |
 | [Ministry of Religious Affairs, Brunei](https://www.mora.gov.bn/) | 3 days of December 2026 | All within a minute |
+| [Umm al-Qura Calendar, Saudi Arabia](https://ummulqura.org.sa/en/prayer-times) | Makkah and Riyadh, 26 days of 2026 each | 93% within a minute, the farthest 1.7. Isha is 90 minutes after Maghrib, and 120 in Ramadan |
+| [Permanent timetable of Karachi](https://cdn.banuri.edu.pk/banuri-panel/cdn/pdf/2020/04/20200427120241_2430.pdf), endorsed by Jamia Uloom-ul-Islamia | 26 days of the year | 92% within a minute, the farthest 1.3 |
+| [Awqaf, United Arab Emirates](https://www.awqaf.gov.ae/prayer-times) | Dubai, 26 days of 2026 | It adds sunrise −4, Dhuhr +3, Asr +1, Maghrib +3. After them, all within a minute |
+| [Ministry of Awqaf, Qatar](https://www.islam.gov.qa/) | Doha, 26 days of 2026 | It adds Fajr −1, Maghrib and Isha +2. After them, 97% within a minute, the farthest 1.3 |
+| [Ministry of Habous, Morocco](https://www.habous.gov.ma/) | Rabat, 12 days from October to December 2026 | It adds sunrise −3, Dhuhr +5, Maghrib +4. After them, all within a minute |
+| [Ministry of Religious Affairs, Algeria](https://marw.gov.dz/media/calendrier/1448/Alger.pdf) | Algiers, 26 days from June 2026 to June 2027 | It adds Maghrib +3. After it, 95% within a minute, the farthest 1.1 |
+| [National Institute of Meteorology, Tunisia](https://www.meteo.tn/fr/heures-prieres) | Tunis, 26 days of 2026, without sunrise, which it does not give | It adds Dhuhr +7, Maghrib +2. After them, 96% within a minute, the farthest 1.2 |
+| [Ministry of Religious Affairs, Indonesia](https://bimasislam.kemenag.go.id/jadwal-sholat) | Central Jakarta, 26 days of 2026 | It adds Fajr +3, sunrise −3, Dhuhr +4, Asr, Maghrib and Isha +3. After them, 99% within a minute, the farthest 1.0 |
 
-Cairo was also compared on five days from December 2025 to May 2026 with the times printed by Al-Ahram, which names no source for them, and all were within a minute. The other methods have not been compared with an official timetable.
+Cairo was also compared on five days from December 2025 to May 2026 with the times printed by Al-Ahram, which names no source for them, and all were within a minute.
+
+The minutes of a body were measured in the city named, and other cities can differ. In Morocco sunrise and Maghrib move further in higher towns: by about 7 minutes in Beni Mellal and Ouarzazate, from October to December 2026.
+
+Four methods have not been compared with an official timetable. The Muslim World League refers readers to its phone application, and no timetable was found from ISNA or from the French federation whose 12° the page uses. The site of the Kuwaiti ministry of Awqaf did not answer. In France, the [Grande Mosquée de Paris](https://www.grandemosqueedeparis.fr/horaire-des-prieres-paris) follows another rule: in December 2026 its Fajr is about 23 minutes before the page's 12° and its Isha about 13 minutes after.
 
 ## Limits to know about
 
 - Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and the page adds such minutes only when you ask. The official timetable of your country remains the reference for worship.
 - The comparison above is a sample of places and days, not proof for every place and year. The check inside the page measures only the timetable you paste, and a match on the pasted days does not show a match for the rest of the year.
+- The clock of a place comes from the time zone tables of the browser. The page corrects old tables for the changes of 2026 in Morocco, four parts of Canada and Cuba. A country that changes its clock later is an hour off until the browser is updated.
 - The countdown to the next prayer reads the clock of the device, so it is wrong by as much as that clock is. The page gives no sound or notification when a time arrives.
 - In summer the Sun may never reach the Fajr or Isha angle, and near the poles it may not rise or set for months. The page then shows a dash or, if you choose a rule, an estimate marked **≈**.
 - If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
