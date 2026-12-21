@@ -12,6 +12,7 @@ const PrayerCatalog = (() => {
   const WINDS = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
 
   // usual ما يزيده تقويم الجهة على الحساب بالدقائق، كما قيس على جدولها الرسمي لسنة 2026 في tests/official.json.
+  // ما يبعد أقل من دقيقة في المتوسط تقريب من الجهة، فلا يُكتب. usualNote ما ينبغي أن يعرفه من يأخذ هذه الدقائق.
   const METHODS = {
     egypt: { name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
     mwl: { name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
@@ -19,16 +20,17 @@ const PrayerCatalog = (() => {
     karachi: { name: 'جامعة العلوم الإسلامية بكراتشي', fajr: 18, isha: 18 },
     isna: { name: 'الجمعية الإسلامية لأمريكا الشمالية (ISNA)', fajr: 15, isha: 15 },
     kuwait: { name: 'الكويت', fajr: 18, isha: 17.5 },
-    qatar: { name: 'قطر', fajr: 18, ishaMin: 90 },
-    dubai: { name: 'دبي', fajr: 18.2, isha: 18.2 },
+    qatar: { name: 'قطر', fajr: 18, ishaMin: 90, usual: { fajr: -1, maghrib: 2, isha: 2 } },
+    dubai: { name: 'دبي', fajr: 18.2, isha: 18.2, usual: { sunrise: -4, dhuhr: 3, asr: 1, maghrib: 3 } },
     turkey: { name: 'رئاسة الشؤون الدينية التركية', fajr: 18, isha: 17, usual: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 } },
-    morocco: { name: 'المغرب', fajr: 19, isha: 17 },
-    algeria: { name: 'الجزائر', fajr: 18, isha: 17 },
-    tunisia: { name: 'تونس', fajr: 18, isha: 18 },
+    morocco: { name: 'المغرب', fajr: 19, isha: 17, usual: { sunrise: -3, dhuhr: 5, maghrib: 4 },
+      usualNote: 'قيست في الرباط. فرق الشروق والمغرب أكبر في تقويم المدن المرتفعة، فطابق تقويم مدينتك إن كانت منها.' },
+    algeria: { name: 'الجزائر', fajr: 18, isha: 17, usual: { maghrib: 3 } },
+    tunisia: { name: 'تونس', fajr: 18, isha: 18, usual: { dhuhr: 7, maghrib: 2 } },
     // كان الفجر في ماليزيا على 20° حتى أواخر 2019، ثم صار على 18°. سنغافورة وبروناي ما زالتا على 20°.
     jakim: { name: 'ماليزيا (JAKIM)', fajr: 18, isha: 18, usual: { fajr: 2, sunrise: -1, dhuhr: 3, asr: 2, maghrib: 2, isha: 2 } },
     singapore: { name: 'سنغافورة وبروناي', fajr: 20, isha: 18 },
-    kemenag: { name: 'إندونيسيا (وزارة الشؤون الدينية)', fajr: 20, isha: 18 },
+    kemenag: { name: 'إندونيسيا (وزارة الشؤون الدينية)', fajr: 20, isha: 18, usual: { fajr: 3, sunrise: -3, dhuhr: 4, asr: 3, maghrib: 3, isha: 3 } },
     france: { name: 'اتحاد المنظمات الإسلامية في فرنسا', fajr: 12, isha: 12 },
   };
   // الطريقة التي تبدأ بها الصفحة لمكان جاء من البحث، بحسب رمز بلده. ما ليس هنا يبدأ برابطة العالم الإسلامي

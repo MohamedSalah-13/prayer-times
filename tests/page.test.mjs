@@ -94,6 +94,16 @@ assert.match(day.window.location.hash, /adj=0_-7_5_4_7_0/);
 assert.equal(day.$('adjustUsual').disabled, true);
 await day.click('adjustReset');
 assert.doesNotMatch(day.window.location.hash, /adj=/);
+assert.doesNotMatch(day.$('usualNote').textContent, /الرباط/);
+await pick(day, 'method', 'morocco');
+assert.match(day.$('usualNote').textContent, /الظهر.*5.*الرباط/);
+await day.click('adjustUsual');
+assert.match(day.window.location.hash, /adj=0_-3_5_0_4_0/);
+await day.click('adjustReset');
+// The official times of Rabat that day, by its legal clock, once its steady minutes are added.
+const rabat = open({ hash: '#c=rabat&m=morocco&adj=0_-3_5_0_4_0' });
+await rabat.wait(100);
+assert.deepEqual(cards(rabat).map(text => text.match(/\d+:\d\d/)[0]), ['5:54', '7:26', '12:30', '3:04', '5:26', '6:47']);
 
 // 5. High latitudes: dashes without a rule, marked estimates with one, in the cards and the month alike.
 const north = open({ hash: tromso('2026-06-21') });

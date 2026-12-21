@@ -1,4 +1,6 @@
 import { ok as check } from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import E from '../js/engine.js';
 import catalog from '../js/catalog.js';
 const { CITIES, METHODS } = catalog;
@@ -129,8 +131,34 @@ if (E.hasHijri) {
 check(evening(3, 1, { ...method, ramadanMin: 0 }).isha.fixed === 90, 'Ramadan adjustment off');
 check(evening(3, 1, METHODS.qatar).isha.fixed === 90, 'other fixed intervals are unchanged');
 check(evening(6, 21, method).isha.fixed === 90, 'Umm al-Qura outside Ramadan');
-for (const [m, expected] of [[1, 1], [3, 0], [7, 1]]) {
-  check(E.zoneOffset('Africa/Casablanca', 2026, m, 1) === expected, `Rabat offset in month ${m}`);
+// Countries that changed their legal time in 2026. The answer is the same whether or not this machine's tables know it.
+for (const [zone, days] of Object.entries({
+  'Africa/Casablanca': [[2026, 1, 1, 1], [2026, 3, 1, 0], [2026, 7, 1, 1], [2026, 9, 19, 1], [2026, 9, 20, 0], [2026, 12, 21, 0], [2027, 7, 1, 0]],
+  'Africa/El_Aaiun': [[2026, 7, 1, 1], [2026, 12, 21, 0]],
+  'America/Vancouver': [[2026, 1, 15, -8], [2026, 7, 1, -7], [2026, 12, 21, -7], [2027, 7, 1, -7]],
+  'America/Edmonton': [[2026, 1, 15, -7], [2026, 12, 21, -6]],
+  'America/Inuvik': [[2026, 1, 15, -7], [2026, 12, 21, -6]],
+  'America/Winnipeg': [[2026, 1, 15, -6], [2026, 12, 21, -5], [2027, 1, 15, -5]],
+  'America/Havana': [[2026, 1, 15, -5], [2026, 12, 21, -4], [2027, 11, 6, -4], [2027, 11, 8, -5]],
+  'America/Toronto': [[2026, 7, 1, -4], [2026, 12, 21, -5]],
+})) for (const [y, m, d, expected] of days) {
+  check(E.zoneOffset(zone, y, m, d) === expected, `${zone} offset on ${y}-${m}-${d}`);
 }
+// A browser with old tables is corrected, clock and date alike. One that knows the change is believed, even about a later one.
+const withTables = zoneAt => {
+  class DateTimeFormat {
+    constructor(locale, o) { Object.assign(this, { locale, o }); }
+    formatToParts(t) { return new Intl.DateTimeFormat(this.locale, { ...this.o, timeZone: zoneAt(t) }).formatToParts(t); }
+    resolvedOptions() { return { calendar: 'gregory' }; }
+  }
+  const box = vm.createContext({ Intl: { DateTimeFormat } });
+  vm.runInContext(readFileSync(new URL('../js/engine.js', import.meta.url), 'utf8').replace('const PrayerEngine', 'globalThis.PrayerEngine'), box);
+  return box.PrayerEngine;
+};
+const old = withTables(() => 'Etc/GMT-1'), late = Date.UTC(2026, 11, 21, 23, 30);
+check(old.zoneOffset('Africa/Casablanca', 2026, 12, 21) === 0 && old.zoneOffset('Africa/Casablanca', 2026, 9, 1) === 1, 'old tables, Rabat offset');
+check(old.localDate('Africa/Casablanca', new Date(late)).d === 21 && old.localNow('Africa/Casablanca', late).hours === 23.5, 'old tables, Rabat clock');
+const later = withTables(t => +t < Date.UTC(2028, 0, 1) ? 'UTC' : 'Etc/GMT-1');
+check(later.zoneOffset('Africa/Casablanca', 2026, 12, 21) === 0 && later.zoneOffset('Africa/Casablanca', 2028, 6, 1) === 1, 'new tables are believed');
 
 console.log('Prayer engine and reference checks passed.');
