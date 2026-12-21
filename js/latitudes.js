@@ -3,39 +3,48 @@
 
 const PrayerLatitudes = (() => {
   const E = PrayerEngine;
-  const { NAME } = PrayerCatalog;
+  const { PRAYERS, NAME, ESTIMATES } = PrayerCatalog;
   const { $, h, s, ltr, deg, clock, dayName, hm } = PrayerUI;
   const { state, selectDate } = PrayerState;
-  const { year, dayIndex, timeOf } = PrayerCalculations;
+  const { year, tableDays, dayTime, dayIndex, timeOf } = PrayerCalculations;
   const { chartWidth, dayMarker, path, text, months, hover, pickDay } = PrayerCharts;
-  const rules = [['half', 'نصف الليل'], ['seventh', 'سُبع الليل'], ['angle', 'نسبة الزاوية']];
+  const rules = Object.entries(ESTIMATES);
   const keys = ['fajr', 'isha', 'sunrise', 'maghrib'];
   const colors = ['decl', 'eqt', 'axis'], labels = ['متاح', 'تقدير فقط', 'غير متاح'];
-  const field = $('polarLat'), slider = $('polarRange'), rule = $('missingRule');
+  const field = $('polarLat'), slider = $('polarRange');
   const finite = Number.isFinite;
   let origin, base, lat, calendar, move;
 
-  // التقدير عند بطاقات اليوم يخصّ مكان الصفحة دائمًا، بصرف النظر عن خط العرض التجريبي.
+  const joined = keys => keys.map(k => NAME[k]).join(' و');
+  // يظهر الاختيار في كل يوم من سنة يغيب فيها موعد، فتبقى القاعدة ظاهرة ويمكن إلغاؤها ولو تحققت مواعيد اليوم كلها.
+  // التقدير يخصّ مكان الصفحة دائمًا، بصرف النظر عن خط العرض التجريبي.
   function missing() {
-    const absent = ['fajr', 'isha'].filter(k => !finite(base[k].time));
-    $('missingTimes').hidden = !absent.length;
-    if (!absent.length) return;
-    if (!rule.value) {
-      $('missingResult').textContent = 'يمكن عرض تقدير منفصل للموعد الغائب مع بقاء الجداول والحسابات الفلكية كما هي.';
-      return;
+    const { days } = year(), day = tableDays()[dayIndex()], guess = day.guess || {};
+    const lost = t => PRAYERS.some(([k]) => !finite(t[k])), count = days.filter(({ t }) => lost(t)).length;
+    $('missingTimes').hidden = !count;
+    if (!count) return;
+    const absent = PRAYERS.map(([k]) => k).filter(k => !finite(base[k].time));
+    const parts = absent.length ? [] : [`مواقيت هذا اليوم كلها متحققة. تغيب علامة موعد أو أكثر في ${count} يومًا من ${state.y}. `];
+    if (!state.estimate) {
+      if (absent.length) parts.push(`لا تتحقق في هذا اليوم علامة ${joined(absent)}. `);
+      parts.push('اختر قاعدة لتقدير الغائب في جداول الصفحة وملفاتها. تبقى الشروح والمحاكيات والرسوم على الحساب الفلكي.');
+    } else {
+      const known = PRAYERS.map(([k]) => k).filter(k => k in guess), left = absent.filter(k => !(k in guess));
+      parts.push(...known.map(k => h('strong', null, `${NAME[k]} ${dayTime(k, day)}. `)));
+      if (left.length) parts.push(`لا تُقدَّر بهذه القاعدة علامة ${joined(left)}، لأنها تقسم ليلًا بين غروب وشروق. القياس على خط العرض 45° يقدّرها. `);
+      if (state.estimate === 'parallel' && !finite(base.sunrise.time + base.maghrib.time)) parts.push('لا يكتمل ليل ونهار في هذا اليوم، فأُخذت مواقيته من خط العرض 45° على خط الطول نفسه. ');
+      parts.push('التقدير اجتهاد، والمرجع تقويم الجهة المعتمدة في بلدك.');
     }
-    const estimates = E.latitudeEstimates(origin, base, state.zone);
-    $('missingResult').replaceChildren(...absent.map(k => h('strong', null, estimates[k]
-      ? `${NAME[k]} تقديريًا ${timeOf(k, estimates[k][rule.value])}. `
-      : `تعذّر تقدير ${NAME[k]} لغياب الشروق أو الغروب اللازم. `)),
-      'للمقارنة فقط. اتّبع تقويم بلدك المعتمد.');
+    $('missingResult').replaceChildren(...parts);
   }
 
   function compare(o, times) {
     const parts = E.latitudeEstimates(o, times, state.zone);
+    // يوم بلا غروب أو بلا شروق: لا ليل يُقسم، ويبقى القياس على مواقيت خط العرض 45° وحده.
+    const model = E.estimateTimes(o, Object.fromEntries(PRAYERS.map(([k]) => [k, times[k].time])), 'parallel');
     const fixed = times.isha.fixed;
     const cell = (key, id) => {
-      const raw = times[key], value = parts[key]?.[id];
+      const raw = times[key], value = parts[key]?.[id] ?? (id === 'parallel' ? model[key] : undefined);
       if (!id) return h('td', null, timeOf(key, raw.time), h('small', null,
         !finite(raw.time) ? 'غير متاح' : raw.fixed ? 'فاصل ثابت' : 'فلكي'));
       if (raw.fixed) return h('td', null, timeOf(key, raw.time), h('small', null, 'فاصل ثابت'));
@@ -62,7 +71,7 @@ const PrayerLatitudes = (() => {
     }
     const absent = ['fajr', 'isha'].filter(key => !finite(times[key].time));
     if (absent.length === 2 && !parts.fajr && !parts.isha) {
-      notes.push('لا تكتمل فترتا الغروب والشروق اللازمتان لتقدير الفجر والعشاء.');
+      notes.push('لا تكتمل فترتا الغروب والشروق اللازمتان لتقدير الفجر والعشاء بأجزاء الليل.');
     } else for (const key of absent) {
       if (!times[key].fixed) notes.push(`لا تبلغ الشمس زاوية ${NAME[key]} (${o[key]}°).`);
       if (!parts[key]) notes.push(`يتعذّر تقدير ${NAME[key]} لغياب ${key === 'fajr'
@@ -114,8 +123,8 @@ const PrayerLatitudes = (() => {
       const result = E.compute({ ...o, m, d, tz });
       return Object.fromEntries(keys.map(k => [k, result[k].time]));
     });
-    const before = E.elevationEdges({ ...o, m: 1, d: 0 }, 0).maghrib.time;
-    const after = E.elevationEdges({ ...o, m: 12, d: 32 }, 0).sunrise.time;
+    const before = E.elevationEdges({ ...o, m: 1, d: 0 }, o.elevation).maghrib.time;
+    const after = E.elevationEdges({ ...o, m: 12, d: 32 }, o.elevation).sunrise.time;
     const rows = keys.map(key => data.map((t, i) => {
       if (finite(t[key])) return 0;
       if (key === 'fajr' && finite(t.sunrise) && finite(data[i - 1]?.maghrib ?? before)) return 1;
@@ -217,8 +226,6 @@ const PrayerLatitudes = (() => {
     $('polarError').textContent = 'اختر خط عرض بين −89° و89°. أُعيدت آخر قيمة صالحة.';
     $('polarError').hidden = false;
   };
-  rule.append(...rules.map(([value, name]) => h('option', { value }, name)));
-  rule.onchange = missing;
   $('compareMissing').onclick = () => {
     setLatitude(origin.lat);
     PrayerNavigation.go('latitudes', 'polarLat');

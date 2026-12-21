@@ -89,8 +89,15 @@ const PrayerEngine = (() => {
     };
   }
 
+  // أبعد خط عرض تقبله الصفحة. عند القطب نفسه لا معنى لخط الطول ولا للزوال.
+  const LATITUDE_LIMIT = 89;
+
   // ارتفاع الشمس وقت العصر: ظل الشيء = factor من طوله + ظله عند الزوال
-  const asrAltitude = (factor, lat, decl) => Math.atan(1 / (factor + tan(Math.abs(lat - decl)))) / RAD;
+  // إذا بقيت الشمس تحت الأفق وقت الزوال، كما في الليل القطبي، فلا ظل ولا عصر.
+  const asrAltitude = (factor, lat, decl) => {
+    const zenith = Math.abs(lat - decl);
+    return zenith < 90 ? Math.atan(1 / (factor + tan(zenith))) / RAD : NaN;
+  };
 
   // التاريخ المدني في منطقة المكان، حتى لو كان يوم الجهاز مختلفًا.
   function localDate(zone, now = new Date()) {
@@ -194,8 +201,10 @@ const PrayerEngine = (() => {
   }
 
   // تبدأ الليلة الهجرية عند المغرب، فتتبع تاريخ نهار الغد.
+  // hijriShift أيام يصحّح بها المستخدم تقويم أم القرى. الموجب يعني أن الشهر بدأ في بلده قبلها.
   function ishaInterval(date, rule) {
-    return rule.ramadanMin && hijriDate(date.y, date.m, date.d + 1)?.m === 9 ? rule.ramadanMin : rule.ishaMin;
+    const tomorrow = date.d + 1 + (rule.hijriShift || 0);
+    return rule.ramadanMin && hijriDate(date.y, date.m, tomorrow)?.m === 9 ? rule.ramadanMin : rule.ishaMin;
   }
   const dawn = (solve, angle) => solve(5, -1, -angle);
   const dusk = (solve, angle) => solve(19, 1, -angle);
@@ -234,11 +243,11 @@ const PrayerEngine = (() => {
   // نغيّر انكسار الحافة العليا وحده، ونحافظ على زاوية الصفحة المقربة عند المرجع.
   function refractionEdges(o, temperature, pressure) {
     const arcmin = refractionArc(temperature, pressure);
-    return { arcmin, ...horizonEdges(daySolver(o), -0.833 - (arcmin - 34) / 60) };
+    return { arcmin, ...horizonEdges(daySolver(o), -0.833 - horizonDip(o.elevation ?? 0) - (arcmin - 34) / 60) };
   }
 
   // o: y m d lat lng tz، fajr و isha زاويتان تحت الأفق، ishaMin دقائق بعد المغرب بدل الزاوية، asr 1 أو 2
-  // elevation ارتفاع تجريبي بالمتر، وصفر افتراضيًا لجميع المواقيت الأساسية.
+  // elevation ارتفاع الراصد بالمتر فوق أفق مفتوح، وصفر افتراضيًا. يغيّر الشروق والمغرب وما يتبع المغرب بفاصل ثابت.
   // air حرارة وضغط تجريبيان { temperature, pressure }، والمرجع افتراضيًا.
   function compute(o) {
     const solve = daySolver(o);
@@ -276,7 +285,7 @@ const PrayerEngine = (() => {
     return delta > 180 ? delta - 360 : delta < -180 ? delta + 360 : delta;
   }
   function locationTimes(origin, lat, lng) {
-    if (!Number.isFinite(lat) || Math.abs(lat) > 66 || !Number.isFinite(lng) || Math.abs(lng) > 180) {
+    if (!Number.isFinite(lat) || Math.abs(lat) > LATITUDE_LIMIT || !Number.isFinite(lng) || Math.abs(lng) > 180) {
       throw new RangeError('Coordinates outside the supported range');
     }
     const shift = longitudeShift(origin.lng, lng);
@@ -307,19 +316,36 @@ const PrayerEngine = (() => {
     return offsetAt(zone, noon - offsetAt(zone, noon) * 36e5);
   }
 
+  // نصيب الفجر والعشاء من ليل خط العرض 45° في النصف نفسه من الأرض، والعصر من نصف نهاره الثاني.
+  // تتحقق العلامات كلها هناك طوال السنة، لأن الشمس تنزل فيه حتى أكبر زاوية تقبلها الصفحة.
+  const PARALLEL = 45;
+  function parallelDay(o) {
+    const at = { ...o, lat: o.lat < 0 ? -PARALLEL : PARALLEL, elevation: 0 }, day = compute(at);
+    const t = Object.fromEntries(ADJUSTED.map(key => [key, day[key].time]));
+    const before = elevationEdges({ ...at, d: o.d - 1 }, 0).maghrib.time - 24;
+    const after = elevationEdges({ ...at, d: o.d + 1 }, 0).sunrise.time + 24;
+    return { t, share: {
+      fajr: (t.sunrise - t.fajr) / (t.sunrise - before),
+      isha: (t.isha - t.maghrib) / (after - t.maghrib),
+      asr: (t.asr - t.dhuhr) / (t.maghrib - t.dhuhr),
+    } };
+  }
+
   // نستخدم غروب أمس وشروق اليوم للفجر، وغروب اليوم وشروق الغد للعشاء.
   // ساعات العملية كلها على توقيت ثابت ثم نطبّق توقيت المكان لحظة كل تقدير.
   function latitudeEstimates(o, today, zone) {
-    const base = Date.UTC(o.y, o.m - 1, o.d);
+    const base = Date.UTC(o.y, o.m - 1, o.d), height = o.elevation ?? 0;
     const local = t => t - o.tz + offsetAt(zone, base + (t - o.tz) * 36e5);
-    const yesterday = elevationEdges({ ...o, d: o.d - 1 }, 0);
-    const tomorrow = elevationEdges({ ...o, d: o.d + 1 }, 0);
+    const yesterday = elevationEdges({ ...o, d: o.d - 1 }, height);
+    const tomorrow = elevationEdges({ ...o, d: o.d + 1 }, height);
+    let model;
     function portions(start, end, morning, angle) {
       const duration = end - start;
       if (!(duration > 0 && duration < 24)) return null;
       const at = fraction => local(morning ? end - duration * fraction : start + duration * fraction);
+      model ||= parallelDay(o);
       return { start: local(start), end: local(end), duration,
-        half: at(.5), seventh: at(1 / 7), angle: at(angle / 60) };
+        half: at(.5), seventh: at(1 / 7), angle: at(angle / 60), parallel: at(model.share[morning ? 'fajr' : 'isha']) };
     }
     return {
       fajr: portions(yesterday.maghrib.time - 24, today.sunrise.time, true, o.fajr),
@@ -327,14 +353,44 @@ const PrayerEngine = (() => {
     };
   }
 
+  // تقديرات الجداول لما لا تتحقق علامته في يوم واحد. t ساعات اليوم المحسوبة، والناتج المواعيد المقدَّرة وحدها.
+  // الساعات بتوقيت ظهر اليوم كبقية الجدول، فتبقى لحظتها صحيحة في ملف التقويم.
+  // half وseventh وangle أجزاء من ليل المكان، فلا تقدّر إلا الفجر والعشاء عند وجود الغروب والشروق حولهما.
+  // parallel تقيس على خط العرض 45°: بنسبة ليله حين يوجد ليل، وبمواقيته كلها يوم يغيب الشروق أو الغروب.
+  function estimateTimes(o, t, rule) {
+    const lost = key => !Number.isFinite(t[key]), out = {};
+    if (!rule || !ADJUSTED.some(lost)) return out;
+    const parallel = rule === 'parallel', model = parallel ? parallelDay(o) : null;
+    if (lost('sunrise') || lost('maghrib')) {
+      if (parallel) for (const key of ADJUSTED) if (key !== 'dhuhr') out[key] = model.t[key];
+      return out;
+    }
+    const height = o.elevation ?? 0;
+    const share = (key, angle) => parallel ? model.share[key] : rule === 'half' ? .5 : rule === 'seventh' ? 1 / 7 : angle / 60;
+    if (lost('fajr')) {
+      let start = elevationEdges({ ...o, d: o.d - 1 }, height).maghrib.time - 24;
+      // أول ليلة بعد نهار قطبي لا غروب قبلها، فنقيس نصفها الآخر على شروقها حول منتصف الليل الشمسي.
+      if (parallel && !(start < t.sunrise)) start = 2 * (t.dhuhr - 12) - t.sunrise;
+      if (start < t.sunrise) out.fajr = t.sunrise - (t.sunrise - start) * share('fajr', o.fajr);
+    }
+    if (lost('isha')) {
+      let end = elevationEdges({ ...o, d: o.d + 1 }, height).sunrise.time + 24;
+      if (parallel && !(end > t.maghrib)) end = 2 * (t.dhuhr + 12) - t.maghrib;
+      if (end > t.maghrib) out.isha = t.maghrib + (end - t.maghrib) * share('isha', o.isha);
+    }
+    if (parallel && lost('asr')) out.asr = t.dhuhr + (t.maghrib - t.dhuhr) * model.share.asr;
+    return out;
+  }
+
   // نقسم الزمن المنقضي بين الغروب والفجر قبل التقريب، ثم نقرأ الساعة المحلية عند كل لحظة.
   // extra دقائق الاحتياط لكل موعد، فتُقسَّم الليلة ويُقدَّر الضحى من مواقيت الجدول نفسها.
-  function nightTimes(o, today, zone, extra = {}) {
+  // fajr فجر الغد بساعته حين يكون في الجدول تقديرًا، وإلا حُسب بالزاوية.
+  function nightTimes(o, today, zone, extra = {}, fajr = NaN) {
     const base = Date.UTC(o.y, o.m - 1, o.d);
     const tomorrow = { ...o, d: o.d + 1, tz: zoneOffset(zone, o.y, o.m, o.d + 1) };
     const more = key => (extra[key] || 0) / 60;
     const start = today.maghrib.time - o.tz + more('maghrib');
-    const end = 24 + dawn(daySolver(tomorrow), o.fajr).time - tomorrow.tz + more('fajr');
+    const end = 24 + (Number.isFinite(fajr) ? fajr : dawn(daySolver(tomorrow), o.fajr).time) - tomorrow.tz + more('fajr');
     const offset = hours => offsetAt(zone, base + hours * 36e5);
     const local = hours => Number.isFinite(hours) ? hours + offset(hours) : NaN;
     const duration = end > start ? end - start : NaN;
@@ -422,7 +478,7 @@ const PrayerEngine = (() => {
   // الشروق هنا اسم للفترة من الشروق إلى الزوال، والعشاء اسم لليل حتى الفجر.
   function sunPeriod(lat, decl, H, rule, asr = 1) {
     const alt = altitude(lat, decl, H);
-    if (alt >= -0.833) return H < 0 ? 'sunrise' : alt > asrAltitude(asr, lat, decl) ? 'dhuhr' : 'asr';
+    if (alt >= -0.833) return H < 0 ? 'sunrise' : alt <= asrAltitude(asr, lat, decl) ? 'asr' : 'dhuhr';
     if (H < 0) return alt >= -rule.fajr ? 'fajr' : 'isha';
     if (!rule.ishaMin) return alt > -rule.isha ? 'maghrib' : 'isha';
     const cosH = (sin(-0.833) - sin(lat) * sin(decl)) / (cos(lat) * cos(decl));
@@ -510,6 +566,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, localNow, parseDate, ADJUST_LIMIT, parseAdjust, adjustText, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, solsticeDays, edgeExtremes, asrAltitude, compute, stepwise, horizonDip, elevationEdges, refractionArc, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, arcDistance, sunAt, domePoint, solarNoon, zenithYear, subsolar, sunPeriod, periodRuns, alignments };
+  return { LATITUDE_LIMIT, minuteGap, dailyChange, localDate, localNow, parseDate, ADJUST_LIMIT, parseAdjust, adjustText, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, solsticeDays, edgeExtremes, asrAltitude, compute, stepwise, horizonDip, elevationEdges, refractionArc, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, estimateTimes, KAABA, qibla, arcDistance, sunAt, domePoint, solarNoon, zenithYear, subsolar, sunPeriod, periodRuns, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

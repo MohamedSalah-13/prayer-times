@@ -79,7 +79,7 @@
     };
     caption(24, label, 17);
     const date = id === 'anaPlot' ? $('anaDate').textContent : iso(state);
-    caption(46, `${state.place} · ${date} · ${PrayerCalculations.params().name}`, 14);
+    caption(46, `${state.place} · ${date} · ${PrayerCalculations.params().name}${state.elevation ? ` · ارتفاع ${state.elevation} م` : ''}`, 14);
     let top = 58, offset = 12;
     const measure = document.createElement('canvas').getContext('2d');
     measure.font = '14px Segoe UI, Tahoma, sans-serif';

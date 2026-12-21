@@ -9,7 +9,7 @@ const PrayerElevation = (() => {
   const field = $('heightInput'), slider = $('heightRange');
   const presets = document.querySelectorAll('#elevation [data-height]');
   const lines = [{ key: 'sunrise', color: 'eqt' }, { key: 'maghrib', color: 'solar' }];
-  let height = field.valueAsNumber, origin, base, plottedDays, plottedHeight, move;
+  let height = field.valueAsNumber, page, pageTimes, origin, base, plottedDays, plottedHeight, move;
 
   function difference(minutes) {
     if (!Number.isFinite(minutes)) return '—';
@@ -66,10 +66,13 @@ const PrayerElevation = (() => {
   }
 
   function draw(o, today) {
-    origin = o;
-    base = today;
+    page = o;
+    pageTimes = today;
+    // المقارنة هنا بسطح البحر دائمًا، ولو اختير للمكان ارتفاع في إعدادات الصفحة.
+    origin = { ...o, elevation: 0 };
+    base = o.elevation ? E.compute(origin) : today;
     const { days } = year();
-    $('elevationBase').textContent = `${PrayerState.state.place} · ${dayName(o.m, o.d)} ${o.y}. جرّب ارتفاعًا من 0 إلى 9000 متر مع أفق بحري مفتوح. تظل مواقيت الصفحة كما هي.`;
+    $('elevationBase').textContent = `${PrayerState.state.place} · ${dayName(o.m, o.d)} ${o.y}. جرّب ارتفاعًا من 0 إلى 9000 متر مع أفق بحري مفتوح. تظل مواقيت الصفحة كما هي.${o.elevation ? ` ارتفاع المكان في الإعدادات ${o.elevation} م.` : ''}`;
     compare();
     if (plottedDays === days && plottedHeight === height) return move(dayIndex());
     plottedDays = days;
@@ -79,7 +82,8 @@ const PrayerElevation = (() => {
     for (const line of lines) line.values = [];
     for (const { m, d, tz, t } of days) {
       const edges = E.elevationEdges({ ...o, m, d, tz }, height);
-      for (const line of lines) line.values.push(E.minuteGap(edges[line.key].time, t[line.key]));
+      const sea = o.elevation ? E.elevationEdges({ ...o, m, d, tz }, 0) : null;
+      for (const line of lines) line.values.push(E.minuteGap(edges[line.key].time, sea ? sea[line.key].time : t[line.key]));
     }
     redraw();
   }
@@ -96,7 +100,7 @@ const PrayerElevation = (() => {
     if (!editing) field.value = height;
     controls();
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => draw(origin, base));
+    frame = requestAnimationFrame(() => draw(page, pageTimes));
   }
   $('heightTable').tBodies[0].append(...PRAYERS.map(([, name]) => h('tr', null,
     h('th', { scope: 'row' }, name), h('td'), h('td'), h('td'))));

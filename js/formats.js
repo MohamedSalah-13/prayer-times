@@ -63,7 +63,8 @@ const PrayerFormats = (() => {
 
   // minute تحدّد دقيقة كل موعد، وافتراضيًا أقرب دقيقة.
   const nearest = (key, hours) => Math.round(hours * 60);
-  function calendar(rows, prayers, { place, description, title, hijri, minute = nearest }, now = Date.now()) {
+  // guess في الصف يحمل المواعيد المقدَّرة، وguessed وصف قاعدتها. الموعد المقدَّر يُسمّى تقديريًا في عنوانه ووصفه.
+  function calendar(rows, prayers, { place, description, title, hijri, guessed = '', minute = nearest }, now = Date.now()) {
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Prayer Times//Arabic Timetable//AR',
       'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + escapeText(title)];
     const created = stamp(now);
@@ -74,11 +75,12 @@ const PrayerFormats = (() => {
         const t = row.t[key];
         if (!Number.isFinite(t)) continue;
         // نحافظ على اليوم التالي للعشاء، ونطرح إزاحة كل يوم قبل إنشاء الموعد العالمي.
+        const estimated = !!row.guess && key in row.guess;
         const start = stamp(Date.UTC(row.y, row.m - 1, row.d) + (minute(key, t) - Math.round(row.tz * 60)) * 60000);
         lines.push('BEGIN:VEVENT', `UID:${row.date}-${key}-${start}-${escapeText(place)}@prayer-times.local`,
           'DTSTAMP:' + created, 'DTSTART:' + start, 'TRANSP:TRANSPARENT',
-          'SUMMARY:' + escapeText(name + ' · ' + place), 'LOCATION:' + escapeText(place),
-          'DESCRIPTION:' + escapeText(detail), 'END:VEVENT');
+          'SUMMARY:' + escapeText(name + (estimated ? ' (تقديري)' : '') + ' · ' + place), 'LOCATION:' + escapeText(place),
+          'DESCRIPTION:' + escapeText([detail, estimated && guessed].filter(Boolean).join(' · ')), 'END:VEVENT');
         count++;
       }
     }

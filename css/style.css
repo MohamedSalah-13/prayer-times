@@ -70,7 +70,7 @@ html{scroll-padding-top:74px}
 .groupActions .viewMode button{min-height:34px;padding:4px 12px;color:var(--muted)}
 .groupActions .viewMode button[aria-pressed=true]{background:var(--pick);color:var(--ink)}
 /* العرض البسيط يخفي ما يقود إلى أقسام غير ظاهرة، وخيارات الدقائق ما لم تكن مستعملة. */
-[data-view=simple] :is([data-full],#roundingBox:not(:has(:checked)),#adjustBox:has(#adjustState:empty)){display:none}
+[data-view=simple] :is([data-full],#roundingBox:not(:has(:checked)),#adjustBox:has(#adjustState:empty),#placeBox:has(#placeState:empty)){display:none}
 .sectionGroup{min-width:0}
 .sectionGroup>summary{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:2px 12px;list-style:none;cursor:pointer;padding:14px 18px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px}
 .sectionGroup>summary::-webkit-details-marker{display:none}
@@ -134,11 +134,12 @@ html{scroll-padding-top:74px}
 .extra[hidden]+.extra{margin-top:12px}
 .note{font-size:14px;color:var(--night-muted);margin:8px 0 0}
 label.note{display:block}
-#adjustBox summary{cursor:pointer;width:fit-content}
+:is(#adjustBox,#placeBox) summary{cursor:pointer;width:fit-content}
 #adjust{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
 #adjust .field{grid-column:span 2}
 #adjust input{direction:ltr;text-align:right}
-#adjustReset:disabled{opacity:.48;cursor:default}
+:is(#adjustReset,#adjustUsual):disabled{opacity:.48;cursor:default}
+#placeHeight{direction:ltr;text-align:right}
 .find{display:grid;gap:4px;min-width:0;font-size:14px;color:var(--night-muted)}
 .find .note{margin-top:2px}
 .find input{flex:1 1 0;min-width:0;min-height:44px;padding:6px 12px;border:1px solid #ffffff3d;border-radius:6px;background:#fff;color:#1b2140;font-size:17px}

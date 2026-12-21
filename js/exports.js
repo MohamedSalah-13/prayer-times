@@ -3,9 +3,9 @@
 
 const PrayerExports = (() => {
   const { $, h, iso, hm } = PrayerUI;
-  const { PRAYERS, MONTHS, HIJRI } = PrayerCatalog;
+  const { PRAYERS, MONTHS, HIJRI, ESTIMATES } = PrayerCatalog;
   const { state } = PrayerState;
-  const { year, dayIndex, params, extra, tableTime, tableMinute, extraNote } = PrayerCalculations;
+  const { year, tableDays, dayTime, estimateNote, hijriOn, hijriBasis, dayIndex, params, extra, tableMinute, extraNote } = PrayerCalculations;
   const E = PrayerEngine, F = PrayerFormats;
   const dialog = $('exportDialog'), period = $('exportPeriod');
   const hijri = $('exportHijri'), coords = $('exportCoords');
@@ -45,7 +45,7 @@ const PrayerExports = (() => {
     const p = params();
     return p.name + (state.method === 'custom' ? ` (${p.fajr}°، ${p.isha}°)` : '') +
       (p.ishaMin ? ` · العشاء بعد ${p.ishaMin} د` + (p.ramadanMin ? ` و${p.ramadanMin} د في رمضان` : '') : '') +
-      ' · العصر ' + (state.asr === 2 ? 'مِثلان' : 'مِثل واحد');
+      ' · العصر ' + (state.asr === 2 ? 'مِثلان' : 'مِثل واحد') + (state.elevation ? ` · ارتفاع ${state.elevation} م فوق الأفق` : '');
   }
   const coordinates = () => coords.checked ? `${state.lat}, ${state.lng}` : '';
   const description = duration => [state.zone, method(), safe() ? 'تقريب احتياطي' : '', added(duration) && 'دقائق الاحتياط: ' + added(duration), coordinates()].filter(Boolean).join(' · ');
@@ -55,7 +55,7 @@ const PrayerExports = (() => {
     let valid = true;
     if (timetable()) {
       const scope = id === 'ramadan' ? id : Number(period.value) || period.value;
-      rows = F.schedule(year().days, state.y, scope, dayIndex(), E.hijriDate);
+      rows = F.schedule(tableDays(), state.y, scope, dayIndex(), hijriOn);
       prayers = PRAYERS.filter(([key]) => $('pick-' + key).checked)
         .map(([key, name]) => [key, id === 'ramadan' && fasting[key] || name]);
       const count = rows.reduce((sum, row) => sum + prayers.filter(([key]) => Number.isFinite(row.t[key])).length, 0);
@@ -82,6 +82,7 @@ const PrayerExports = (() => {
     // مطابقة التقويم تمتد على أيام كثيرة وأطراف الشروق والغروب على السنة كلها، فلا تاريخ هجري واحد لعنوانها.
     hijri.disabled = !E.hasHijri || ['verifyTable', 'edgeTable', 'edgeLatTable', 'zenithCities'].includes(id);
     hijri.checked = !hijri.disabled;
+    $('exportHijriBasis').textContent = ` (${hijriBasis()})`;
     coords.checked = false;
     if (timetable()) {
       period.replaceChildren(h('option', { value: 'day' }, iso(state)),
@@ -103,25 +104,29 @@ const PrayerExports = (() => {
         const headers = ['الميلادي', ...(hijri.checked ? ['الهجري'] : []), ...prayers.map(([, name]) => name)];
         if (ramadan) headers.push('مدة الصيام');
         pages.set(group, { title, headers, data: [], note: ramadan
-          ? 'أيام رمضان الواقعة في السنة المختارة حسب تقويم أم القرى. قد تختلف البداية حسب الرؤية المحلية.'
+          ? `أيام رمضان الواقعة في السنة المختارة حسب ${hijriBasis()}. قد تختلف البداية حسب الرؤية المحلية.`
             + (safe() ? ' التقريب احتياطي: الإمساك والشروق إلى الدقيقة السابقة، وبقية المواقيت إلى التالية.' : '')
           : (safe() ? 'المواقيت بتوقيت المكان مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى السابقة.'
             : 'المواقيت بتوقيت المكان مقربة لأقرب دقيقة.') + ' الشرطة تعني غياب العلامة الفلكية.' });
         if (added()) pages.get(group).note += ` تتضمن دقائق الاحتياط: ${added()}.`;
+        if (!ramadan && hijri.checked && state.hijri) pages.get(group).note += ` التاريخ الهجري: ${hijriBasis()}.`;
       }
       const page = pages.get(group);
       const times = prayers.map(([key]) => {
         const time = row.t[key], as = role(key);
-        if (!printing || !Number.isFinite(time)) return tableTime(as, time);
+        if (!printing || !Number.isFinite(time)) return dayTime(key, row, false, as);
         const shift = Math.floor(tableMinute(as, time) / 1440);
-        if (!shift) return tableTime(as, time);
+        if (!shift) return dayTime(key, row, false, as);
         page.hasShift = true;
-        return tableTime(as, time, true) + (shift > 0 ? '⁺¹' : '⁻¹');
+        return dayTime(key, row, true, as) + (shift > 0 ? '⁺¹' : '⁻¹');
       });
       const cells = [row.date, ...(hijri.checked ? [hijriLabel(row.hijri)] : []), ...times];
       if (ramadan) cells.push(hm(row.t.maghrib - row.t.fajr + (extra('maghrib') - extra('imsak')) / 60));
       page.data.push(cells);
+      // تُذكر القاعدة في الصفحة التي فيها موعد مختار مقدَّر.
+      if (row.guess && prayers.some(([key]) => key in row.guess)) page.guessed = true;
     }
+    for (const page of pages.values()) if (page.guessed) page.note += ' ' + estimateNote(rows);
     return [...pages.values()];
   }
 
@@ -135,7 +140,7 @@ const PrayerExports = (() => {
     const { m, d } = reportDay();
     const date = F.date(state.y, m, d);
     // الجدول الذي يحمل فترته يُعنون بها بدل يوم الصفحة.
-    const header = table.dataset.period || [date, hijri.checked ? hijriLabel(E.hijriDate(state.y, m, d)) + ' هـ' : ''].filter(Boolean).join(' · ');
+    const header = table.dataset.period || [date, hijri.checked ? hijriLabel(hijriOn(state.y, m, d)) + ' هـ' : ''].filter(Boolean).join(' · ');
     const note = {
       methods: ['methodDay'], diff: ['refTitle', 'refSub'], poster: ['posterTitle'],
       geoTable: coords.checked ? ['geoLat', 'geoLng'] : [], heightTable: ['heightSummary'],
@@ -186,6 +191,7 @@ const PrayerExports = (() => {
 
   function saveICS() {
     const result = F.calendar(rows, prayers, { place: state.place, title: filename(), description: description(false), hijri: hijri.checked,
+      guessed: `موعد مقدَّر بقاعدة «${ESTIMATES[state.estimate]}» لغياب علامته`,
       minute: (key, hours) => tableMinute(role(key), hours) });
     download(new Blob([result.text], { type: 'text/calendar;charset=utf-8' }), filename() + '.ics');
   }

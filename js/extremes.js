@@ -40,11 +40,11 @@ const PrayerExtremes = (() => {
     return k > n / 2 ? k - n : k;
   }
 
-  // أطراف خط عرض آخر على خط الطول والمنطقة الزمنية نفسيهما.
+  // أطراف خط عرض آخر على خط الطول والمنطقة الزمنية نفسيهما، ومن الارتفاع نفسه.
   function latitude(lat, solstices) {
     const rise = [], set = [];
     for (const { m, d, tz } of days) {
-      const { sunrise, maghrib } = E.elevationEdges({ y: state.y, m, d, tz, lat, lng: state.lng }, 0);
+      const { sunrise, maghrib } = E.elevationEdges({ y: state.y, m, d, tz, lat, lng: state.lng }, state.elevation);
       rise.push(sunrise.time - (tz - std));
       set.push(maghrib.time - (tz - std));
     }

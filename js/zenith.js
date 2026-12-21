@@ -135,7 +135,7 @@ const PrayerZenith = (() => {
   field.onblur = () => {
     if (field.validity.valid) return;
     field.value = lat;
-    $('zenithError').textContent = `أدخل خط عرض بين ${ltr('−66°')} و66°. أُعيدت آخر قيمة صالحة.`;
+    $('zenithError').textContent = `أدخل خط عرض بين ${ltr('−89°')} و89°. أُعيدت آخر قيمة صالحة.`;
     $('zenithError').hidden = false;
   };
   for (const button of presets) button.onclick = () => { field.value = button.dataset.zenith; setLat(+button.dataset.zenith) };

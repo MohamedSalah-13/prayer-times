@@ -11,6 +11,7 @@ const PrayerCatalog = (() => {
 
   const WINDS = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
 
+  // usual ما يزيده تقويم الجهة على الحساب بالدقائق، كما قيس على جدولها الرسمي لسنة 2026 في tests/official.json.
   const METHODS = {
     egypt: { name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
     mwl: { name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
@@ -20,18 +21,20 @@ const PrayerCatalog = (() => {
     kuwait: { name: 'الكويت', fajr: 18, isha: 17.5 },
     qatar: { name: 'قطر', fajr: 18, ishaMin: 90 },
     dubai: { name: 'دبي', fajr: 18.2, isha: 18.2 },
-    turkey: { name: 'رئاسة الشؤون الدينية التركية', fajr: 18, isha: 17 },
+    turkey: { name: 'رئاسة الشؤون الدينية التركية', fajr: 18, isha: 17, usual: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 } },
     morocco: { name: 'المغرب', fajr: 19, isha: 17 },
     algeria: { name: 'الجزائر', fajr: 18, isha: 17 },
     tunisia: { name: 'تونس', fajr: 18, isha: 18 },
-    jakim: { name: 'ماليزيا (JAKIM)', fajr: 20, isha: 18 },
+    // كان الفجر في ماليزيا على 20° حتى أواخر 2019، ثم صار على 18°. سنغافورة وبروناي ما زالتا على 20°.
+    jakim: { name: 'ماليزيا (JAKIM)', fajr: 18, isha: 18, usual: { fajr: 2, sunrise: -1, dhuhr: 3, asr: 2, maghrib: 2, isha: 2 } },
+    singapore: { name: 'سنغافورة وبروناي', fajr: 20, isha: 18 },
     kemenag: { name: 'إندونيسيا (وزارة الشؤون الدينية)', fajr: 20, isha: 18 },
     france: { name: 'اتحاد المنظمات الإسلامية في فرنسا', fajr: 12, isha: 12 },
   };
   // الطريقة التي تبدأ بها الصفحة لمكان جاء من البحث، بحسب رمز بلده. ما ليس هنا يبدأ برابطة العالم الإسلامي
   const BY_COUNTRY = {
     EG: 'egypt', SD: 'egypt', LY: 'egypt', SA: 'makkah', AE: 'dubai', KW: 'kuwait', QA: 'qatar', TR: 'turkey',
-    PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', ID: 'kemenag', MY: 'jakim', SG: 'jakim', BN: 'jakim',
+    PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', ID: 'kemenag', MY: 'jakim', SG: 'singapore', BN: 'singapore',
     MA: 'morocco', DZ: 'algeria', TN: 'tunisia', US: 'isna', CA: 'isna', FR: 'france',
   };
   // المعرّف، الاسم، البلد، خط العرض، خط الطول، المنطقة الزمنية، الطريقة الافتراضية، رمز البلد، ثم 1 للعاصمة
@@ -96,6 +99,9 @@ const PrayerCatalog = (() => {
     ['sydney', 'سيدني', 'أستراليا', -33.8688, 151.2093, 'Australia/Sydney', 'mwl', 'AU'],
   ].map(([id, name, country, lat, lng, zone, method, cc, capital]) => ({ id, name, country, lat, lng, zone, method, cc, capital: !!capital }));
 
+  // قواعد تقدير ما لا تتحقق علامته في العروض العالية. تُكتب في الرابط بهذه الأسماء.
+  const ESTIMATES = { half: 'نصف الليل', seventh: 'سُبع الليل', angle: 'نسبة الزاوية', parallel: 'القياس على خط العرض 45°' };
+
   // طريقتان قد تتفقان في الفجر وتختلفان في العشاء، أو تتفقان خارج رمضان فقط.
   function methodRule(method, key) {
     if (key === 'isha' && method.ishaMin) {
@@ -104,6 +110,6 @@ const PrayerCatalog = (() => {
     return `${method[key]}°`;
   }
 
-  return { PRAYERS, NAME, MONTHS, HIJRI, WINDS, METHODS, BY_COUNTRY, CITIES, methodRule };
+  return { PRAYERS, NAME, MONTHS, HIJRI, WINDS, METHODS, BY_COUNTRY, CITIES, ESTIMATES, methodRule };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerCatalog;

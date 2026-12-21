@@ -3,10 +3,10 @@
 
 (() => {
   const E = PrayerEngine;
-  const { PRAYERS, NAME, MONTHS, CITIES, METHODS, BY_COUNTRY } = PrayerCatalog;
+  const { PRAYERS, NAME, MONTHS, HIJRI, CITIES, METHODS, BY_COUNTRY, ESTIMATES } = PrayerCatalog;
   const { $, h, iso, dayName, clock, span, change, ltr, deg, signed } = PrayerUI;
-  const { state, myZone, useCity, usePlace, validZone, saveHash, selectDate, placeChanged } = PrayerState;
-  const { params, direction, extra, tableTime, extraLabel, extraNote, offset, year, dayIndex } = PrayerCalculations;
+  const { state, ELEVATION_LIMIT, myZone, useCity, usePlace, validZone, saveHash, selectDate, placeChanged } = PrayerState;
+  const { params, hijriOn, hijriBasis, direction, extra, tableTime, extraLabel, extraNote, offset, year, tableDays, dayTime, estimateNote, dayIndex } = PrayerCalculations;
   const { drawYear, drawAll } = PrayerCharts;
   const { drawEffects, factors } = PrayerAnalysis;
   const { drawMethods, selectMethodPrayer, drawRef } = PrayerComparison;
@@ -15,7 +15,7 @@
   const { drawQibla } = PrayerQibla;
 
   function drawCards(today) {
-    const { effects } = year().days[dayIndex()];
+    const day = tableDays()[dayIndex()], { effects, t, guess = {} } = day;
     $('dayTitle').textContent = `مواقيت ${dayName(state.m, state.d)} ${state.y} في ${state.place}`;
     $('cards').replaceChildren(...PRAYERS.map(([k, name]) => h('button', {
       class: 'card', type: 'button', style: `--c:var(--${k})`, 'aria-pressed': String(k === state.prayer),
@@ -31,8 +31,8 @@
         if (k === 'isha' || k === 'maghrib') PrayerTwilight.setMorning(false);
         drawYear(); drawEffects(); drawRef(true); saveHash();
       },
-    }, h('b', null, name), h('span', { class: 't num' }, tableTime(k, today[k].time)),
-      h('small', null, !isFinite(today[k].time) ? 'لا تتحقق العلامة' : !effects[k] ? 'لم تتحقق أمس' : `${change(effects[k].total)} عن أمس`))));
+    }, h('b', null, name), h('span', { class: 't num' }, dayTime(k, day)),
+      h('small', null, k in guess ? 'تقديري' : !isFinite(t[k]) ? 'لا تتحقق العلامة' : !effects[k] ? 'لم تتحقق أمس' : `${change(effects[k].total)} عن أمس`))));
   }
 
   function drawSteps(today, tz) {
@@ -54,10 +54,14 @@
       const why = k === 'asr' ? `ارتفاع الشمس حين يصير الظل ${state.asr === 2 ? 'مثلَي' : 'مثل'} الشيء زائدًا ظل الزوال.`
         : k === 'fajr' ? `الفجر حين تكون الشمس تحت الأفق الشرقي بزاوية ${p.fajr}°.`
         : k === 'isha' && !fixed ? `العشاء حين تكون الشمس تحت الأفق الغربي بزاوية ${p.isha}°.`
-        : `${fixed ? 'المغرب' : name} حين تكون حافة قرص الشمس على الأفق، أي مركزها تحته بمقدار 0.833° (انكسار الضوء مع نصف قطر القرص).`;
-      list.push(li(why, k === 'asr' ? `a = arccot(${state.asr} + tan|φ − δ|) = arccot(${state.asr} + tan ${Math.abs(φ - r.decl).toFixed(3)}°) = ${deg(r.alt, 3)}` : `a = ${deg(r.alt, 3)}`));
+        : `${fixed ? 'المغرب' : name} حين تكون حافة قرص الشمس على الأفق، أي مركزها تحته بمقدار 0.833° (انكسار الضوء مع نصف قطر القرص).`
+          + (state.elevation ? ` ومن ارتفاع ${state.elevation} م ينخفض الأفق ${deg(E.horizonDip(state.elevation), 3)} أخرى.` : '');
+      const noShade = k === 'asr' && !isFinite(r.alt);
+      list.push(li(why, noShade ? `|φ − δ| = ${Math.abs(φ - r.decl).toFixed(3)}°` : k === 'asr' ? `a = arccot(${state.asr} + tan|φ − δ|) = arccot(${state.asr} + tan ${Math.abs(φ - r.decl).toFixed(3)}°) = ${deg(r.alt, 3)}` : `a = ${deg(r.alt, 3)}`));
       const R = Math.PI / 180, top = Math.sin(r.alt * R) - Math.sin(φ * R) * Math.sin(r.decl * R), bottom = Math.cos(φ * R) * Math.cos(r.decl * R);
-      if (isFinite(r.H)) {
+      if (noShade) {
+        end = 'تبقى الشمس تحت الأفق وقت الزوال، فلا ظل يُقاس، ولا يتحقق وقت العصر فلكيًا.';
+      } else if (isFinite(r.H)) {
         list.push(li(`زاوية الساعة H: كم تدور الأرض بين تلك اللحظة والزوال. وكل 15° ساعة.`,
           `cos H = (sin a − sin φ·sin δ) / (cos φ·cos δ) = ${signed(top)} / ${signed(bottom)} = ${signed(r.cosH)}\nH = ${r.H.toFixed(3)}°    T = H/15 = ${(r.H / 15).toFixed(4)} h = ${span(r.H / 15)}`));
         const sunset = r.noon + r.H / 15;
@@ -67,6 +71,8 @@
         list.push(li(`زاوية الساعة H.`, `cos H = ${signed(top)} / ${signed(bottom)} = ${signed(r.cosH)}`));
         end = `قيمة cos H خارج المدى من −1 إلى 1، أي أن الشمس لا تبلغ هذا الارتفاع في هذا المكان في هذا اليوم، فلا يتحقق وقت ${name} فلكيًا.`;
       }
+      const day = tableDays()[dayIndex()];
+      if (day.guess && k in day.guess) end += ` يظهر في الجداول تقديره ${dayTime(k, day)} بقاعدة «${ESTIMATES[state.estimate]}».`;
     }
     $('howTitle').textContent = `كيف حُسب وقت ${name}؟`;
     $('steps').replaceChildren(...list);
@@ -74,24 +80,27 @@
     $('result').textContent = end;
   }
 
+  // الارتفاع يغيّر أرقام الجدول، فيُذكر حيث تُذكر دقائق الاحتياط.
+  const heightText = () => state.elevation ? ` محسوبة لارتفاع ${state.elevation} م فوق الأفق.` : '';
+
   function drawMonth(sameMonth) {
     if (sameMonth) {
       const rows = $('month').tBodies[0].rows;
       for (const row of rows) row.classList.toggle('on', row.sectionRowIndex === state.d - 1);
       return;
     }
-    const { days } = year(), rows = days.filter(d => d.m === state.m), added = extraNote();
+    const rows = tableDays().filter(d => d.m === state.m), added = extraNote(), guessed = estimateNote(rows);
     $('monthTitle').textContent = `جدول ${MONTHS[state.m - 1]} ${state.y} في ${state.place}`;
     $('monthSub').textContent = (state.rounding === 'safe' ? 'مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى السابقة.' : 'مقرّبة إلى أقرب دقيقة.')
-      + (added ? ` تتضمن دقائق الاحتياط: ${added}.` : '') + ' اضغط أي يوم لاختياره.';
+      + (added ? ` تتضمن دقائق الاحتياط: ${added}.` : '') + (guessed ? ' ' + guessed : '') + heightText() + ' اضغط أي يوم لاختياره.';
     $('month').tHead.replaceChildren(h('tr', null, h('th', null, 'اليوم'), ...PRAYERS.map(([k, name]) => h('th', null, h('i', { class: 'key', style: `--c:var(--${k})` }), name))));
     $('month').tBodies[0].replaceChildren(...rows.map(d => h('tr', { class: d.d === state.d ? 'on' : '', onclick: () => selectDate({ y: state.y, m: state.m, d: d.d }) },
-      h('td', null, String(d.d)), ...PRAYERS.map(([k]) => h('td', null, tableTime(k, d.t[k]))))));
+      h('td', null, String(d.d)), ...PRAYERS.map(([k]) => h('td', null, dayTime(k, d))))));
   }
 
   function render(change = 'all') {
-    const { y, m, d, lat, lng, asr } = state, tz = offset(y, m, d);
-    const origin = { y, m, d, lat, lng, tz, asr, ...params() }, today = E.compute(origin);
+    const { y, m, d, lat, lng, elevation, asr } = state, tz = offset(y, m, d);
+    const origin = { y, m, d, lat, lng, elevation, tz, asr, ...params() }, today = E.compute(origin);
     $('city').value = state.city; $('date').value = iso(state); $('method').value = state.method;
     $('asr1').setAttribute('aria-pressed', state.asr === 1); $('asr2').setAttribute('aria-pressed', state.asr === 2);
     $('prev').disabled = iso(state) === $('date').min;
@@ -104,8 +113,22 @@
     for (const [k] of PRAYERS) if (document.activeElement !== $('adjust-' + k)) $('adjust-' + k).value = state.adjust[k];
     $('adjustState').textContent = added ? `: ${added}` : '';
     $('adjustReset').disabled = !added;
+    const { usual } = params();
+    $('usualBox').hidden = !usual;
+    if (usual) $('usualNote').textContent = `تقويم هذه الجهة لسنة 2026 يختلف عن الحساب بدقائق شبه ثابتة: ${PRAYERS.filter(([k]) => usual[k]).map(([k, name]) => `${name} ${extraLabel(usual[k])}`).join('، ')}.`;
+    $('adjustUsual').disabled = !usual || PRAYERS.every(([k]) => state.adjust[k] === (usual[k] || 0));
     $('adjustNote').hidden = !added;
     $('adjustNote').textContent = added ? ` تتضمن دقائق الاحتياط: ${added}.` : '';
+    const hijri = hijriOn(y, m, d);
+    $('hijriDay').textContent = hijri ? `الموافق ${hijri.d} ${HIJRI[hijri.m - 1]} ${hijri.y} هـ. ` : '';
+    $('hijriBox').hidden = $('hijriNote').hidden = !hijri;
+    $('hijriShift').value = state.hijri;
+    if (document.activeElement !== $('placeHeight')) $('placeHeight').value = elevation;
+    const changed = [elevation ? `${elevation} م` : '', hijri && state.hijri ? hijriBasis() : ''].filter(Boolean).join('، ');
+    $('placeState').textContent = changed ? `: ${changed}` : '';
+    $('heightNote').hidden = !elevation;
+    $('heightNote').textContent = heightText();
+    $('missingRule').value = state.estimate;
     $('place').hidden = state.city !== 'other'; $('angles').hidden = state.method !== 'custom';
     if (document.activeElement !== $('lat')) $('lat').value = state.lat;
     if (document.activeElement !== $('lng')) $('lng').value = state.lng;
@@ -220,11 +243,32 @@
       render();
     };
   }
+  $('adjustUsual').onclick = () => {
+    const { usual } = params();
+    if (!usual) return;
+    for (const [k] of PRAYERS) state.adjust[k] = usual[k] || 0;
+    $('inputNote').textContent = '';
+    render();
+  };
   $('adjustReset').onclick = () => {
     for (const [k] of PRAYERS) state.adjust[k] = 0;
     $('inputNote').textContent = '';
     render();
   };
+  $('placeHeight').onchange = e => {
+    const field = e.target, height = field.value.trim() ? field.valueAsNumber : 0;
+    if (field.validity.badInput || !Number.isInteger(height) || height < 0 || height > ELEVATION_LIMIT) {
+      field.value = state.elevation;
+      $('inputNote').textContent = `ارتفاع المكان عدد صحيح من 0 إلى ${ELEVATION_LIMIT} متر. أُعيدت القيمة السابقة.`;
+      return;
+    }
+    $('inputNote').textContent = '';
+    state.elevation = height;
+    render();
+  };
+  $('hijriShift').onchange = e => { state.hijri = +e.target.value; render() };
+  $('missingRule').append(...Object.entries(ESTIMATES).map(([value, name]) => h('option', { value }, name)));
+  $('missingRule').onchange = e => { state.estimate = e.target.value; render() };
   // دقائق اقترحتها مطابقة التقويم الرسمي لما ثبت فرقه من المواعيد.
   $('verifyApply').onclick = () => {
     Object.assign(state.adjust, PrayerVerify.suggested());
@@ -251,40 +295,53 @@
   }
   $('zone').onchange = e => { state.zone = e.target.value; byHand() };
 
-  // البحث بالاسم: الخدمة تعيد الإحداثيات والمنطقة الزمنية ورمز البلد
+  // البحث بالاسم: القائمة المحفوظة في الصفحة أولًا، ثم الخدمة التي تعيد الإحداثيات والمنطقة الزمنية ورمز البلد.
   let asking = null, waiting = 0;
   const searchHint = $('findNote').textContent;
   const findNote = words => $('findNote').textContent = words;
+  const countries = (() => { try { return new Intl.DisplayNames(['ar'], { type: 'region' }) } catch { return null } })();
+  const choice = ({ name, latitude, longitude }, details, use) => h('li', null, h('button', {
+    type: 'button',
+    onclick: () => {
+      if (!use()) return;
+      resetSearch(); $('q').value = '';
+      findNote(`اختير «${name}». طريقة الحساب وُضعت بحسب البلد، ويمكن تغييرها من القائمة.`);
+      placeChanged();
+    },
+  }, h('b', null, name), h('small', null, details), h('small', { class: 'ltr' }, `${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`)));
+  const locally = name => PrayerPlaces.find(name);
+  const localChoice = p => choice({ name: p.name, latitude: p.lat, longitude: p.lng }, p.country || countries?.of(p.cc) || p.latin,
+    () => p.id ? useCity(p.id) : usePlace(p.name, p.lat, p.lng, p.zone, BY_COUNTRY[p.cc] || 'mwl', p.cc));
+  const onlineChoice = p => choice(p, [p.admin2, p.admin1, p.country].filter((x, i, a) => x && x !== p.name && a.indexOf(x) === i).join('، '),
+    () => usePlace(p.name, p.latitude, p.longitude, p.timezone, BY_COUNTRY[p.country_code] || 'mwl', p.country_code));
+  function listPlaces(local, online = []) {
+    $('found').replaceChildren(...local.map(localChoice), ...online.map(onlineChoice));
+    $('found').hidden = !local.length && !online.length;
+  }
   async function search(name) {
     resetSearch();
     name = name.trim();
     if (name.length < 2) return findNote('اكتب حرفين على الأقل للبحث.');
-    const request = new AbortController();
+    const request = new AbortController(), local = locally(name);
     asking = request;
-    findNote('جارٍ البحث…');
+    listPlaces(local);
+    findNote(local.length ? 'هذه من القائمة المحفوظة في الصفحة. جارٍ البحث عن غيرها…' : 'جارٍ البحث…');
     try {
       const answer = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ar&format=json&name=' + encodeURIComponent(name), { signal: request.signal });
       if (!answer.ok) throw new Error(answer.status);
-      const all = (await answer.json()).results || [], list = all.filter(p => Math.abs(p.latitude) <= 66 && validZone(p.timezone));
+      const all = (await answer.json()).results || [];
+      // ما تعيده الخدمة لمدينة ظهرت من القائمة المحفوظة لا يُكرّر.
+      const near = p => local.some(c => c.cc === p.country_code && Math.abs(c.lat - p.latitude) < .15 && Math.abs(c.lng - p.longitude) < .2);
+      const online = all.filter(p => Math.abs(p.latitude) <= E.LATITUDE_LIMIT && validZone(p.timezone) && !near(p));
       if (request !== asking) return;
-      $('found').replaceChildren(...list.map(p => h('li', null, h('button', {
-        type: 'button',
-        onclick: () => {
-          if (!usePlace(p.name, p.latitude, p.longitude, p.timezone, BY_COUNTRY[p.country_code] || 'mwl', p.country_code)) return;
-          resetSearch(); $('q').value = '';
-          findNote(`اختير «${p.name}». طريقة الحساب وُضعت بحسب البلد، ويمكن تغييرها من القائمة.`);
-          placeChanged();
-        },
-      }, h('b', null, p.name), h('small', null, [p.admin2, p.admin1, p.country].filter((x, i, a) => x && x !== p.name && a.indexOf(x) === i).join('، ')),
-        h('small', { class: 'ltr' }, `${p.latitude.toFixed(2)}°, ${p.longitude.toFixed(2)}°`)))));
-      $('found').hidden = !list.length;
-      findNote(list.length ? 'اختر المكان المقصود من النتائج.'
-        : all.length ? 'الأماكن التي وُجدت قريبة من القطب، والحساب بالزوايا لا يصلح فيها.'
+      listPlaces(local, online);
+      findNote(local.length || online.length ? 'اختر المكان المقصود من النتائج.'
+        : all.length ? 'الأماكن التي وُجدت لا يمكن حساب مواقيتها هنا.'
         : 'لم يُعثر على مكان بهذا الاسم. جرّب كتابته بالإنجليزية، أو اسم أقرب مدينة، أو اكتب الإحداثيات باليد من قائمة المدن.');
     } catch (e) {
       if (request !== asking || e.name === 'AbortError') return;
-      $('found').hidden = true;
-      findNote('تعذر البحث الآن. البحث بالاسم يحتاج اتصالًا بالإنترنت، وبدونه يمكن كتابة الإحداثيات باليد من قائمة المدن.');
+      findNote(local.length ? 'هذه من القائمة المحفوظة في الصفحة. تعذّر البحث عن غيرها، فهو يحتاج اتصالًا بالإنترنت.'
+        : 'تعذر البحث الآن. الاسم ليس في القائمة المحفوظة، والبحث عنه يحتاج اتصالًا بالإنترنت. يمكن كتابة الإحداثيات باليد من قائمة المدن.');
     }
   }
   function resetSearch() {
@@ -297,15 +354,19 @@
   }
   $('find').onsubmit = e => { e.preventDefault(); search($('q').value) };
   $('q').oninput = e => {
+    const name = e.target.value.trim(), local = locally(name);
     resetSearch();
-    if (e.target.value.trim().length >= 3) waiting = setTimeout(search, 450, e.target.value);
+    // المحفوظ يظهر مع الكتابة ولا يغادر الاسم الجهاز. ما ليس فيه يُسأل عنه بعد توقف قصير.
+    listPlaces(local);
+    if (local.length) findNote('هذه من القائمة المحفوظة في الصفحة.');
+    if (name.length >= 3) waiting = setTimeout(search, 450, name);
   };
   $('locate').onclick = () => {
     const fail = () => $('placeNote').textContent = 'تعذر معرفة الموقع من الجهاز. اكتب خط العرض وخط الطول باليد.';
     if (!navigator.geolocation) return fail();
     navigator.geolocation.getCurrentPosition(p => {
-      if (Math.abs(p.coords.latitude) > 66) return $('placeNote').textContent = 'هذا المكان قريب من القطب، والحساب بالزوايا لا يصلح فيه.';
-      Object.assign(state, { city: 'other', place: 'موقعي', found: false, cc: '', lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), zone: myZone });
+      if (Math.abs(p.coords.latitude) > E.LATITUDE_LIMIT) return $('placeNote').textContent = 'هذا المكان أقرب من درجة إلى القطب، فلا يصلح فيه الحساب.';
+      Object.assign(state, { city: 'other', place: 'موقعي', found: false, cc: '', elevation: 0, lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), zone: myZone });
       placeChanged();
     }, fail, { maximumAge: 6e5, timeout: 15000 });
   };

@@ -102,7 +102,7 @@ const PrayerTwilight = (() => {
       time: !prayer.fixed && angle === e.angle && Number.isFinite(prayer.time) ? prayer.time : e.time,
       name: e.angle ? period + ' ' + phases[e.angle] : 'المركز على الأفق'
     }));
-    events.push({ id: 'edge', name: morning ? 'الشروق' : 'الغروب', time: edge.time, angle: .833, color: 'var(--sunrise)' },
+    events.push({ id: 'edge', name: morning ? 'الشروق' : 'الغروب', time: edge.time, angle: -edge.alt, color: 'var(--sunrise)' },
       { id: 'prayer', name, time: prayer.time, angle, color: morning ? 'var(--fajr)' : 'var(--isha)' });
     // قد يُحسب العشاء بفاصل زمني يمتد إلى ما بعد أدنى ارتفاع للشمس.
     events.sort((a, b) => {

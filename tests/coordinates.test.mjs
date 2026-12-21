@@ -16,7 +16,8 @@ assert.ok(diff(summerNorth, E.compute(summer), 'sunrise') < 0);
 assert.ok(diff(summerNorth, E.compute(summer), 'maghrib') > 0);
 assert.ok(Number.isNaN(E.locationTimes(summer, 60, summer.lng).fajr.time));
 assert.ok(Number.isNaN(E.locationTimes(summer, 66, summer.lng).maghrib.time));
-for (const [lat, lng] of [[66.01, 0], [-67, 0], [0, 181], [0, -181], [NaN, 0], [0, Infinity]]) {
+assert.ok(Number.isFinite(E.locationTimes(cairo, 89, cairo.lng).dhuhr.time));
+for (const [lat, lng] of [[89.01, 0], [-90, 0], [0, 181], [0, -181], [NaN, 0], [0, Infinity]]) {
   assert.throws(() => E.locationTimes(cairo, lat, lng), RangeError);
 }
 
