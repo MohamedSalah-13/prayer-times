@@ -6,7 +6,7 @@ const PrayerAnalemma = (() => {
   const { PRAYERS, MONTHS } = PrayerCatalog;
   const { $, h, s, dayName, clock, ltr, deg, seconds, change, span } = PrayerUI;
   const { state } = PrayerState;
-  const { params } = PrayerCalculations;
+  const { at } = PrayerCalculations;
   const { create, names, shifted } = PrayerYearPreview;
   const host = $('anaPlot'), table = $('anaTable');
   let days, points, events, colors, index, move;
@@ -108,7 +108,7 @@ const PrayerAnalemma = (() => {
     index = i;
     move(i);
     const { m, d, tz, effects } = days[i], point = points[i];
-    const times = E.compute({ y: state.y, m, d, tz, lat: state.lat, lng: state.lng, asr: state.asr, ...params() });
+    const times = at(state.y, m, d, tz);
     $('anaApparent').textContent = span(point.apparent);
     const diff = point.minutes * 60;
     $('anaReading').textContent = Math.abs(diff) < .5 ? 'يتطابق الوقتان لأقرب ثانية.'

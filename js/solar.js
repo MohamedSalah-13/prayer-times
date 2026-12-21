@@ -14,7 +14,7 @@ const PrayerSolar = (() => {
   let sim = { key: '', time: NaN };
   function simDay() {
     const tz = offset(state.y, state.m, state.d), o = { y: state.y, m: state.m, d: state.d, lat: state.lat, lng: state.lng, tz };
-    const t = at(state.y, state.m, state.d, tz), key = [state.lat, state.lng, state.y, state.m, state.d, tz, state.asr].join();
+    const t = at(state.y, state.m, state.d, tz), key = [state.lat, state.lng, state.y, state.m, state.d, tz, state.asr, state.elevation].join();
     if (sim.key !== key) sim = { key, time: t.asr.time };
     return { tz, o, t };
   }

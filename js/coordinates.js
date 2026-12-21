@@ -8,8 +8,8 @@ const PrayerCoordinates = (() => {
   const { timeOf } = PrayerCalculations;
   const { ticks, path, range } = PrayerCharts;
   const axes = [
-    { key: 'lat', id: 'geoLat', limit: 66, step: 1, name: 'العرض' },
-    { key: 'lng', id: 'geoLng', limit: 180, step: 2, name: 'الطول' },
+    { key: 'lat', id: 'geoLat', limit: E.LATITUDE_LIMIT, step: 1, half: 45, name: 'العرض' },
+    { key: 'lng', id: 'geoLng', limit: 180, step: 2, half: 90, name: 'الطول' },
   ];
   let origin, base, prayer = PrayerState.state.prayer;
   const point = {};
@@ -25,7 +25,7 @@ const PrayerCoordinates = (() => {
 
   // المنحنيان مستقلان. لا نعيد حساب عيناتهما عند سحب أيّ من المؤشرين.
   function plot(axis) {
-    const { id, limit, step, samples, key } = axis;
+    const { id, limit, step, half, samples, key } = axis;
     const host = $(id + 'Chart'), W = host.clientWidth || 360, H = 164;
     const left = 46, right = W - 17, bottom = H - 29;
     const x = value => left + (value + limit) / (2 * limit) * (right - left);
@@ -39,7 +39,7 @@ const PrayerCoordinates = (() => {
       svg.append(s('line', { class: v ? 'grid' : 'axis', x1: left, x2: right, y1: y(v), y2: y(v) }),
         label(left - 7, y(v) + 4, tick(v), 'end'));
     }
-    for (const v of (W < 320 ? [-limit, 0, limit] : [-limit, -limit / 2, 0, limit / 2, limit])) {
+    for (const v of (W < 320 ? [-limit, 0, limit] : [-limit, -half, 0, half, limit])) {
       svg.append(s('line', { class: 'grid', x1: x(v), x2: x(v), y1: 12, y2: bottom }),
         label(x(v), H - 7, deg(v, 0), v === limit ? 'end' : v === -limit ? 'start' : 'middle'));
     }
@@ -77,8 +77,8 @@ const PrayerCoordinates = (() => {
 
   function update(editing) {
     $('geoError').hidden = true;
-    $('geoNorth').disabled = round(point.lat + 10) > 66;
-    $('geoSouth').disabled = round(point.lat - 10) < -66;
+    $('geoNorth').disabled = round(point.lat + 10) > E.LATITUDE_LIMIT;
+    $('geoSouth').disabled = round(point.lat - 10) < -E.LATITUDE_LIMIT;
     const result = at(point.lat, point.lng);
     for (const axis of axes) {
       const { key, id } = axis, value = point[key];

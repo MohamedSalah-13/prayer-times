@@ -3,12 +3,18 @@
 
 const PrayerNight = (() => {
   const { $, h, clock, dayName, hm, span, ltr } = PrayerUI;
+  const { ESTIMATES } = PrayerCatalog;
   const { state } = PrayerState;
-  const { timeOf, minuteOf, extraNote } = PrayerCalculations;
+  const { timeOf, minuteOf, extraNote, tableOn } = PrayerCalculations;
 
   function draw(o, today, zone, place) {
     // تدخل دقائق الاحتياط في الحساب نفسه، فيخرج المغرب والفجر هنا كما في بطاقات اليوم.
-    const { night, duha } = PrayerEngine.nightTimes(o, today, zone, state.adjust);
+    // وإن كان الموعد مقدَّرًا في الجدول قُسّم الليل من تقديره.
+    const next = new Date(Date.UTC(o.y, o.m - 1, o.d + 1));
+    const day = tableOn(o.y, o.m, o.d), tomorrow = tableOn(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate());
+    const guess = Object.fromEntries(['sunrise', 'maghrib'].filter(key => key in (day.guess || {})).map(key => [key, { time: day.t[key] }]));
+    const { night, duha } = PrayerEngine.nightTimes(o, { ...today, ...guess }, zone, state.adjust, tomorrow.t.fajr);
+    const estimated = [guess.maghrib && 'مغرب اليوم', tomorrow.guess?.fajr && 'فجر الغد'].filter(Boolean);
     const { sunset, dawn, duration, midpoint, lastThird, clockShift } = night;
     const available = Number.isFinite(duration);
     // يتبع المغرب والفجر تقريب الصفحة في الوقت والتاريخ، وتبقى أجزاء الليل والضحى لأقرب دقيقة.
@@ -28,7 +34,7 @@ const PrayerNight = (() => {
     $('nightDate').textContent = `${place} · ضحى ${dayName(o.m, o.d)} ${o.y} والليلة التي تبدأ عند مغربه`;
     $('nightLength').textContent = hm(duration);
     $('nightValues').hidden = $('nightMath').hidden = !available;
-    $('nightNote').hidden = available && !clockShift;
+    $('nightNote').hidden = available && !clockShift && !estimated.length;
     if (available) {
       const added = extraNote({ fajr: 'الفجر', maghrib: 'المغرب' });
       showTime('nightMid', midpoint, duration / 2);
@@ -39,6 +45,7 @@ const PrayerNight = (() => {
         + (added ? `نحسب بعد دقائق الاحتياط (${added}) وقبل تقريب المواعيد.` : 'نحسب قبل تقريب المواعيد.');
       $('nightNote').textContent = clockShift
         ? `تتغيّر الساعة خلال الليل بمقدار ${Math.abs(clockShift * 60)} دقيقة ${clockShift > 0 ? 'للأمام' : 'للخلف'}. قُسّم الليل بحسب المدة الفعلية.` : '';
+      if (estimated.length) $('nightNote').textContent += ` الليل هنا تقديري: ${estimated.join(' و')} بقاعدة «${ESTIMATES[state.estimate]}».`;
     } else {
       const missing = [];
       if (!Number.isFinite(sunset)) missing.push('غروب الشمس');
@@ -52,9 +59,9 @@ const PrayerNight = (() => {
       showTime('duhaStart', duha.from);
       showTime('duhaEnd', duha.to);
       const added = extraNote({ sunrise: 'الشروق', dhuhr: 'الظهر' });
-      $('duhaNote').textContent = 'تقديريًا من 15 دقيقة بعد الشروق إلى 15 دقيقة قبل الظهر.' + (added ? ` بعد دقائق الاحتياط (${added}).` : '');
+      $('duhaNote').textContent = 'تقديريًا من 15 دقيقة بعد الشروق إلى 15 دقيقة قبل الظهر.' + (added ? ` بعد دقائق الاحتياط (${added}).` : '') + (guess.sunrise ? ' الشروق نفسه مقدَّر.' : '');
     } else {
-      $('duhaNote').textContent = Number.isFinite(today.sunrise.time)
+      $('duhaNote').textContent = Number.isFinite(day.t.sunrise)
         ? 'الفترة بين الشروق والظهر قصيرة لتقدير الضحى.' : 'تعذّر تقدير الضحى لغياب الشروق.';
     }
   }

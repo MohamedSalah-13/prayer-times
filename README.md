@@ -20,7 +20,7 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 - **The next prayer and a countdown** above the day's cards: which time comes next at the chosen place, how long is left until it, and between which two times the present moment falls.
 - **Night and Duha** shows the midpoint of the night, the start of its last third, their local dates and an approximate window for Duha.
 - **The table of the month**.
-- **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar) and a Ramadan timetable of its own.
+- **Fasting hours** from Fajr to Maghrib for every day of the year, with Ramadan marked (Umm al-Qura calendar, which you can correct by a day or two) and a Ramadan timetable of its own.
 
 ### Astronomical calculations · الحسابات الفلكية
 
@@ -47,7 +47,7 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 - **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
 - **An atmospheric refraction simulator** isolates temperature and pressure effects on sunrise and sunset, illustrates the light path and charts annual shifts in seconds.
 - **A simulator of all variables together** changes latitude, longitude, date, elevation, temperature, pressure, method and Asr rule at once, and splits the difference in each time into the share of each variable.
-- **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares three estimates for Fajr and Isha and maps missing events throughout the year.
+- **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares four estimates for Fajr and Isha and maps missing events throughout the year.
 - **Earth's orbit and the four seasons** connects orbital position to solar declination, daylight and all six times, with a selectable comparison date.
 - **The analemma and equation of time** plots solar declination against the difference between apparent and mean solar time and isolates the effect on each prayer time.
 
@@ -100,7 +100,7 @@ A suggestion holds for the days you pasted. A difference in angle can look const
 
 The strip above the day's cards names the next time at the chosen place, counts down to it and says between which two times the present moment falls, for example between Dhuhr and Asr. The clock it shows is the clock of the place, not of the device, so a place in another time zone reads correctly.
 
-The countdown ends at the minute shown on the card, after safety minutes and the rounding choice. Sunrise is counted as a stop of its own, and between Fajr and sunrise the strip says that it ends the time of Fajr. After Isha the next time is the Fajr of the following day. On a night when the clock changes, the time left is the real elapsed time. A time whose sign does not occur, as near latitude 66° in summer, is passed over and named under the strip.
+The countdown ends at the minute shown on the card, after safety minutes and the rounding choice. Sunrise is counted as a stop of its own, and between Fajr and sunrise the strip says that it ends the time of Fajr. After Isha the next time is the Fajr of the following day. On a night when the clock changes, the time left is the real elapsed time. A time whose sign does not occur, as at high latitudes in summer, is passed over and named under the strip, unless you chose a rule that estimates it.
 
 The countdown runs only when the date on the page is today at the chosen place. For any other date the strip says so, and **مواقيت اليوم** returns to today. At midnight at the place, a page that follows today moves to the new day by itself. A date kept in the link stays, and the strip then says that it is no longer today.
 
@@ -122,7 +122,7 @@ The Sun's position is given by its altitude and its direction clockwise from tru
 
 ## Finding the days when the Sun is overhead
 
-Choose **تعامد الشمس**, then enter a latitude from −66° to 66° or pick a tropic, Makkah or the equator. The Sun passes the zenith when its declination equals the latitude, so it happens twice a year between the tropics and never beyond 23.44°. In Makkah in 2026 it falls on 28 May at 12:18 and on 15 July at 12:27.
+Choose **تعامد الشمس**, then enter a latitude from −89° to 89° or pick a tropic, Makkah or the equator. The Sun passes the zenith when its declination equals the latitude, so it happens twice a year between the tropics and never beyond 23.44°. In Makkah in 2026 it falls on 28 May at 12:18 and on 15 July at 12:27.
 
 The day shown is the one whose noon is nearest to that moment, so the Sun can still stand a few tenths of a degree from the zenith. The shadow is that of an upright pole one metre long at solar noon. It treats the Sun as a point, while the real disk is half a degree wide and blurs the edge of a very short shadow. The last table lists the known cities between the tropics, together with the places nearest to them. The latitude tried here stays out of the link.
 
@@ -138,11 +138,11 @@ The variables affect one another, so another order gives other shares and the sa
 
 Choose **خريطة العالم**. Colours show the part of the day at every point for the chosen moment and method. The gold disk is where the Sun is overhead. Move the clock, or press **الآن** to return to the present moment. Click the map or use the arrow keys to move the point. The page then shows the Sun's altitude there, the nearest known city and its local time, and a button that opens the times of that city.
 
-The times of a point are given in mean solar time, which depends on longitude alone. The clock of a country can differ from it by an hour or more, and the page does not guess the time zone of a point. No table is shown beyond 66° from the equator. The map is a simplified drawing kept inside the page, so it works offline. Its coasts are accurate to about one degree, small islands are missing and no borders are drawn.
+The times of a point are given in mean solar time, which depends on longitude alone. The clock of a country can differ from it by an hour or more, and the page does not guess the time zone of a point. A dash marks a time whose sign does not occur there that day. The map is a simplified drawing kept inside the page, so it works offline. Its coasts are accurate to about one degree, small islands are missing and no borders are drawn.
 
 ## Exploring latitude and longitude
 
-Choose **الإحداثيات** in the navigation bar and select a prayer. Drag the sliders, click a chart, use the movement buttons or enter a latitude from −66° to +66° and a longitude from −180° to +180°. North and east are positive. **إعادة الضبط** returns both values to the original location.
+Choose **الإحداثيات** in the navigation bar and select a prayer. Drag the sliders, click a chart, use the movement buttons or enter a latitude from −89° to +89° and a longitude from −180° to +180°. North and east are positive. **إعادة الضبط** returns both values to the original location.
 
 Each chart shows differences in minutes while keeping the other coordinate at its original value. The table recalculates all six times at the combined location. Try one degree east to see solar noon move about four minutes earlier. Then move north and compare the change in daylight in June and December.
 
@@ -150,7 +150,7 @@ The simulation uses the original location's date, clock offset, calculation meth
 
 ## Exploring elevation
 
-Select **الارتفاع** and use the slider, presets or an integer height from 0 to 9,000 metres. The initial 1,000 m is an example. Location, date and method stay fixed. The experiment leaves the main timetable and URL untouched. Select **سطح البحر** to compare at zero height.
+Select **الارتفاع** and use the slider, presets or an integer height from 0 to 9,000 metres. The initial 1,000 m is an example. Location, date and method stay fixed. The experiment leaves the main timetable and URL untouched. To put a height into the timetable itself, use **ارتفاع المكان** above the day's cards, described under [choosing a place](#choosing-a-place). Select **سطح البحر** to compare at zero height.
 
 The diagram exaggerates height and angle. For an unobstructed sea horizon, the [geometric dip](https://aty.sdsu.edu/explain/atmos_refr/dip.html) in degrees is `arccos(R / (R + h))`, with Earth's radius set to 6,371,000 m. We subtract it from the [standard solar centre altitude at sunrise and sunset](https://aa.usno.navy.mil/faq/RST_defs), approximated here as −0.833°. This model omits local terrain, buildings and changes in refraction. A plateau can have a very different skyline.
 
@@ -168,9 +168,11 @@ The annual chart holds the chosen conditions constant. Click or use the arrow ke
 
 Choose **العروض العالية**, try 60° north on 21 June, then compare 70° north in June and December for polar day and night. The experiment keeps longitude, time zone and method fixed. Latitude from −89° to 89° affects this section alone. **مكاني المختار** restores the original latitude. The June and December buttons and annual chart change the date across the page.
 
-When Fajr or Isha is missing at the original location, a selector below the daily cards offers a separate, labelled estimate. It defaults to no estimate. The astronomical results, other tables and fasting durations remain unchanged. Neither the rule nor the simulated latitude is saved to the URL.
+When any time is missing at the chosen place during the year, a selector below the daily cards offers a rule that estimates it. It starts with no estimate, and missing times stay dashes. A chosen rule fills them in the cards, month, night, fasting hours, next prayer and exported files. Every estimate carries the mark **≈**, and in calendar files the word **تقديري**. The explanations, charts and simulators stay on the astronomical calculation. The rule is saved in the link and with a favourite place. The simulated latitude is not.
 
 Following [PrayTimes' high-latitude definitions](https://praytimes.org/calculation), subtract a fraction of the elapsed time from yesterday's sunset to today's sunrise from that sunrise for Fajr. For Isha, add a fraction of the interval from today's sunset to tomorrow's sunrise to that sunset. The fraction is one half, one seventh or the prayer's angle divided by 60. Clock changes are accounted for. This interval ends at sunrise, whereas the night in **الليل والضحى** ends at Fajr. Fixed-interval Isha keeps its offset from sunset.
+
+These three rules divide a night between a sunset and a sunrise, so they give nothing on a day without one. The fourth rule, **القياس على خط العرض 45°**, takes the share of the night that Fajr and Isha have on that date at 45° in the same hemisphere. On a day without a sunrise or without a sunset it takes the whole day except Dhuhr from 45° on the same longitude. The latitude 45° was chosen here because every sign occurs there all year. It is not a ruling by a named body, and estimates are a matter of judgement, so ask the authority you follow.
 
 The table includes hypothetical estimates for comparison when astronomical events are available. The annual strips identify available times, missing times with usable night boundaries and times that cannot be estimated by these rules. Fajr and Isha can have different statuses on the same date. Follow the relevant local timetable for worship.
 
@@ -200,7 +202,7 @@ The [U.S. Naval Observatory definitions](https://aa.usno.navy.mil/faq/RST_defs) 
 
 ## Comparing methods
 
-Choose **قارن طرق الحساب** above the prayer cards. The table shows all 15 presets and adds a row for custom angles when selected. The reference defaults to the page's method. You can change the comparison reference independently. Sunrise, Dhuhr, Asr and Maghrib appear once in the footer because the presets share those times for a given place, date and Asr rule.
+Choose **قارن طرق الحساب** above the prayer cards. The table shows all 16 presets and adds a row for custom angles when selected. The reference defaults to the page's method. You can change the comparison reference independently. Sunrise, Dhuhr, Asr and Maghrib appear once in the footer because the presets share those times for a given place, date and Asr rule.
 
 Choose Fajr or Isha. Positive differences mean later than the reference, negative means earlier. Differences use unrounded times and are displayed to the nearest tenth of a minute. The line breaks when either time is unavailable. Select an angle or interval to isolate the methods sharing that rule, or **الكل** to restore all lines. Click a day or use the arrow keys on the chart to update the table.
 
@@ -226,21 +228,25 @@ The last table repeats the gaps at latitudes from 10° to 60° in the same hemis
 
 ## Choosing a place
 
-- Search by name for any city or village in the world. The search needs a connection: it sends the typed name to the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api) (place data from [GeoNames](https://www.geonames.org/)), which returns the coordinates and the time zone.
+- Search by name. More than 800 cities, among them most of the world's capitals, are kept inside the page and appear as you type, with no connection, in Arabic or English and with the usual differences in spelling.
+- For any other city or village, the search asks the [Open-Meteo geocoding service](https://open-meteo.com/en/docs/geocoding-api), which needs a connection. It sends the typed name and returns the coordinates and the time zone. The place data, there and in the kept list, is from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Or pick one of 58 well-known cities (21 of them in Egypt), type the coordinates by hand, or use the device's location.
-- The calculation method starts from the country's usual one (15 methods, or your own angles) and can be changed.
+- The calculation method starts from the country's usual one (16 methods, or your own angles) and can be changed. Türkiye's and Malaysia's authorities add steady minutes to the calculation, and **ضع هذه الدقائق** under the safety minutes enters them for you.
+- Latitudes from 89° south to 89° north are accepted.
+- **ارتفاع المكان فوق أفقه** moves sunrise earlier and Maghrib later in every table by the dip of the horizon, up to 9,000 metres. It is your height above the horizon you see, as on a summit or a tower over a plain or the sea. A city on a flat plateau counts as zero, however far above the sea it is. It returns to zero when you choose another place.
+- **تصحيح التاريخ الهجري** moves the Umm al-Qura calendar by one or two days either way to match the sighting in your country. Ramadan in the fasting timetable moves with it, and so does the longer interval to Isha on Ramadan nights. One correction covers the whole year, so check it at the start of each month.
 - Today follows the chosen place's local date. An explicitly selected date stays fixed when switching cities and is saved in the link. Dates range from 1900 to 2200.
 - Cards and tables use local clock time. You can hide clock changes on the annual prayer curve alone. Changing places resets this option. Times past midnight carry a next-day label.
 - Umm al-Qura sets Isha 90 minutes after Maghrib, extended to [120 minutes on Ramadan nights](https://www.aleqt.com/2011/07/02/article_555122.html). The first night begins at sunset before the first fasting day. Uncheck the option to keep 90 minutes year-round.
 
-Everything else runs in the browser with no connection and no server.
+Everything except the search for other places runs in the browser with no connection and no server.
 
 ## Keeping your choices and favourite places
 
 The page writes nothing to the device until you ask.
 
-- **تذكّر اختياراتي على هذا الجهاز** keeps the place, method, Asr rule, rounding, safety minutes and view, and restores them the next time the page opens without a link. The date is not kept. Clearing the box erases them.
-- **أضف المكان إلى المفضلة** keeps up to 24 places. Each remembers its method, Asr rule, rounding and safety minutes. Select one to return to it, or press × to remove it.
+- **تذكّر اختياراتي على هذا الجهاز** keeps the place and its height, method, Asr rule, rounding, safety minutes, Hijri correction, estimation rule and view, and restores them the next time the page opens without a link. The date is not kept. Clearing the box erases them.
+- **أضف المكان إلى المفضلة** keeps up to 24 places. Each remembers its height, method, Asr rule, rounding, safety minutes, Hijri correction and estimation rule. Select one to return to it, or press × to remove it.
 
 A link that carries choices comes before the kept ones and does not replace them until you change something. Both lists stay in this browser and are not sent anywhere. They include coordinates that you typed or took from the device, and those coordinates still stay out of the link. If the browser blocks storage, the page works as before and says that nothing was saved.
 
@@ -262,6 +268,7 @@ The file is written to `dist/prayer-times.html`. Pass another path to write it e
 |---|---|
 | `index.html`, `css/style.css` | Page structure and styling |
 | `js/engine.js`, `js/catalog.js` | Astronomy, calendar calculations, cities and methods |
+| `js/places.js` | Places known offline and the search among them |
 | `js/night.js` | Night timeline, local dates and Duha window |
 | `js/next.js` | The next time at the chosen place, the countdown to it and its timer |
 | `js/ui.js`, `js/state.js` | DOM helpers, formatting, selections and URL state |
@@ -301,13 +308,15 @@ node check.mjs
 
 Each suite can also run on its own, for example `node tests/twilight.test.mjs` for morning and evening twilight. The files suite checks local assets. The other suites cover the engine, daily changes and comparisons. The workflow in `.github/workflows/tests.yml` runs the checks on pushes and pull requests. `.github/workflows/release.yml` runs them again when a release is published, then builds the single file and attaches it.
 
-The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 15 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
+The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 16 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
 
 Run `node tests/night.test.mjs` to check night and Duha times in all 58 cities throughout 2026, clock changes in Cairo and London, calendar boundaries and missing solar events.
 
 Run `node tests/next.test.mjs` to check the next time and the one before it at fixed moments in Cairo, the date of the place in zones east and west of the device, nights when the clock changes in Cairo and London, missing times at both latitude limits throughout a leap year and 58 cities through the day against an independent list. It also runs the summary with a clock and timers supplied by the test: one text change a second, no timer while the tab is hidden, and the move to the new day at midnight.
 
 Run `node tests/elevation.test.mjs` to check horizon dip, five elevations across all 58 cities, fixed-interval Isha and horizon crossings at both latitude limits throughout a leap year.
+
+Run `node tests/estimates.test.mjs` to check the four estimation rules in the page's tables at 17 latitudes every day of 2026: what the sky gives stays as it is, the times of a day stay in order, and no Isha passes the next Fajr.
 
 Run `node tests/latitudes.test.mjs` to verify estimates across nine latitudes throughout a leap year, including missing night boundaries, clock changes and year transitions.
 
@@ -337,19 +346,40 @@ Run `node tests/worldmap.test.mjs` to check the point where the Sun is overhead,
 
 Run `node tests/storage.test.mjs` to check what is kept on the device: nothing before you ask, links before kept choices, typed coordinates out of the link, favourites, and damaged or blocked storage.
 
+Run `node tests/place.test.mjs` to check the height of the place, the Hijri correction, every place in the offline list and the search among them.
+
+Run `node tests/official.test.mjs` to compare the calculation with the timetables of official bodies, described under [accuracy](#accuracy-against-official-timetables).
+
+Run `node tests/page.test.mjs` to run the page itself with all its scripts. `tests/dom.mjs` stands in for the browser without any package. The suite draws every chart in four places up to 89° south, moves every simulator control from end to end, presses the buttons, prints and saves every table, saves every drawing as an image, and searches with and without a connection. Any missing number that reaches a drawing or a text fails it. It does not see the layout or the colours, so those still need a look in a browser.
+
 Run `node tests/build.test.mjs` to check that the single file holds every script in order with nothing left to load.
+
+## Accuracy against official timetables
+
+The calculation was compared on 21 December 2026 with a sample of the figures that these bodies publish. The figures and their sources are kept in `tests/official.json`.
+
+| Body | Sample | Difference from the page |
+|---|---|---|
+| [Egyptian General Survey Authority](https://www.esa.gov.eg/praytimes.aspx) | 38 cities on 21 December 2026 | 99% of times within a minute, the farthest 1.6 minutes in Kharga |
+| [Diyanet, Türkiye](https://namazvakitleri.diyanet.gov.tr/tr-TR/9206/ankara-icin-namaz-vakti) | Ankara, 26 days of 2026 | It adds steady minutes: sunrise −7, Dhuhr +5, Asr +4, Maghrib +7. After them, 93% within a minute, the farthest 1.7 |
+| [JAKIM, Malaysia](https://www.e-solat.gov.my/) | Kuala Lumpur, 26 days of 2026 | It adds Fajr +2, sunrise −1, Dhuhr +3, Asr, Maghrib and Isha +2. After them, 94% within a minute, the farthest 1.2 |
+| [MUIS, Singapore](https://data.gov.sg/datasets/d_d441e7242e78efc566024dd5b0d9829c/view) | 26 days of 2026 | 66% within a minute, the farthest 2.5 minutes |
+| [Ministry of Religious Affairs, Brunei](https://www.mora.gov.bn/) | 3 days of December 2026 | All within a minute |
+
+Cairo was also compared on five days from December 2025 to May 2026 with the times printed by Al-Ahram, which names no source for them, and all were within a minute. The other methods have not been compared with an official timetable.
 
 ## Limits to know about
 
-- Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and the page adds such minutes only when you enter them, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
-- The check against an official timetable measures only the timetable you paste. The page includes no official timetables and has not been checked against any. A match on the pasted days does not show a match for the rest of the year.
+- Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and the page adds such minutes only when you ask. The official timetable of your country remains the reference for worship.
+- The comparison above is a sample of places and days, not proof for every place and year. The check inside the page measures only the timetable you paste, and a match on the pasted days does not show a match for the rest of the year.
 - The countdown to the next prayer reads the clock of the device, so it is wrong by as much as that clock is. The page gives no sound or notification when a time arrives.
-- In summer the Sun may never reach the Fajr or Isha angle. Night fractions require both a sunset and the following sunrise.
+- In summer the Sun may never reach the Fajr or Isha angle, and near the poles it may not rise or set for months. The page then shows a dash or, if you choose a rule, an estimate marked **≈**.
 - If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
-- Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.
+- Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country, and the correction you enter is one number for all months.
 - The qibla is given from true north. A compass reads from magnetic north, which is a few degrees off, differently in each place.
 - The world map is drawn by hand to about one degree. It is not a source for coasts or borders, and the times of a point on it are not in the clock of its country.
-- Main location selection extends to 66° north or south. The high-latitude simulator extends to 89° in both hemispheres.
+- The height of the place assumes an open horizon at sea level around it. Mountains and buildings that hide the Sun are not taken into account.
+- Names in the offline list were written for this page and can differ from the spelling you know. The coordinates point to the middle of a city, so its edges can differ by a fraction of a minute.
 
 ## License
 

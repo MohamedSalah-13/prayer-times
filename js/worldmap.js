@@ -7,7 +7,7 @@ const PrayerWorldMap = (() => {
   const { CITIES, PRAYERS, WINDS } = PrayerCatalog;
   const { $, h, s, clock, dayName, ltr, deg } = PrayerUI;
   const { state } = PrayerState;
-  const { params, offset, offsetOf } = PrayerCalculations;
+  const { params, hijriOn, offset, offsetOf } = PrayerCalculations;
   const W = 1080, TOP = 78, LOW = -60, SCALE = W / 360, H = (TOP - LOW) * SCALE;
   const svg = $('worldChart'), slider = $('worldTime');
   // اسم كل فترة كما تظهر في المفتاح. الشروق هنا فترة ما بين الشروق والزوال.
@@ -50,7 +50,7 @@ const PrayerWorldMap = (() => {
   const asRule = date => {
     const p = params();
     // في ليالي رمضان يطول فاصل العشاء في الطريقة التي تعتمده، بحسب تاريخ الصفحة.
-    return { ...p, ishaMin: p.ramadanMin && E.hijriDate(date.y, date.m, date.d + 1)?.m === 9 ? p.ramadanMin : p.ishaMin };
+    return { ...p, ishaMin: p.ramadanMin && hijriOn(date.y, date.m, date.d + 1)?.m === 9 ? p.ramadanMin : p.ishaMin };
   };
 
   function paint(sub, rule) {
@@ -90,11 +90,11 @@ const PrayerWorldMap = (() => {
     $('worldApply').textContent = `اعرض مواقيت ${city.name}`;
     $('worldApply').disabled = state.city === city.id;
     $('worldApply').dataset.city = city.id;
-    const times = Math.abs(lat) <= 66 ? E.compute({ ...o, ...params() }) : null;
-    $('worldTable').hidden = !times;
-    $('worldFar').hidden = !!times;
-    if (times) $('worldTable').tBodies[0].replaceChildren(...PRAYERS.map(([k, name]) => h('tr', { class: k === kind ? 'on' : '' }, h('th', { scope: 'row' }, h('i', { class: 'key', style: `--c:var(--map-${k})` }), name), h('td', null, clock(times[k].time)))));
-    spotMark.setAttribute('transform', `translate(${x(lng).toFixed(1)} ${y(lat).toFixed(1)})`);
+    // ارتفاع المكان يخصّه وحده، وبقية النقاط عند سطح البحر.
+    const times = E.compute({ ...o, ...params(), elevation: spot.place ? state.elevation : 0 });
+    $('worldFar').hidden = PRAYERS.every(([k]) => Number.isFinite(times[k].time));
+    $('worldTable').tBodies[0].replaceChildren(...PRAYERS.map(([k, name]) => h('tr', { class: k === kind ? 'on' : '' }, h('th', { scope: 'row' }, h('i', { class: 'key', style: `--c:var(--map-${k})` }), name), h('td', null, clock(times[k].time)))));
+    spotMark.setAttribute('transform', `translate(${x(lng).toFixed(1)} ${y(Math.max(LOW, Math.min(TOP, lat))).toFixed(1)})`);
     return kind;
   }
 

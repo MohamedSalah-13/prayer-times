@@ -12,7 +12,7 @@ const PrayerCombined = (() => {
   const AIR = { temp: 10, pressure: 1010 };
   // changed يحمل ما غيّره المستخدم وحده. ما ليس فيه يتبع إعدادات الصفحة، فتبقى التجربة صحيحة بعد تغيير اليوم.
   let changed = {}, origin, base, days, placeKey = '', prayer = state.prayer, choose = false, frame;
-  const current = () => ({ lat: origin.lat, lng: origin.lng, day: dayIndex(), height: 0, ...AIR, method: state.method, asr: origin.asr });
+  const current = () => ({ lat: origin.lat, lng: origin.lng, day: dayIndex(), height: origin.elevation || 0, ...AIR, method: state.method, asr: origin.asr });
   const degrees = v => ltr(deg(v, Math.abs(v * 10 - Math.round(v * 10)) < 1e-6 ? 1 : 4));
   const day = i => dayName(days[i].m, days[i].d);
   const methodName = id => params(id).name;
@@ -136,7 +136,7 @@ const PrayerCombined = (() => {
   // مثالان جاهزان يبدآن من مواقيت الصفحة.
   const examples = {
     mountain: () => ({ height: 2000, temp: -5, pressure: 800 }),
-    summer: () => ({ lat: Math.max(-66, Math.min(66, Math.round(origin.lat + (origin.lat < 0 ? -15 : 15)))),
+    summer: () => ({ lat: Math.max(-E.LATITUDE_LIMIT, Math.min(E.LATITUDE_LIMIT, Math.round(origin.lat + (origin.lat < 0 ? -15 : 15)))),
       day: E.seasonEvents(state.y, state.zone)[origin.lat < 0 ? 3 : 1].index }),
   };
   for (const button of document.querySelectorAll('[data-mix]')) button.onclick = () => {

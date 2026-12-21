@@ -1,5 +1,24 @@
 # Changelog
 
+## [Unreleased]
+
+### Upgrade notes
+
+- Fajr in Malaysia is now calculated at 18° instead of 20°, so it comes about eight minutes later than before. Malaysia changed its rule at the end of 2019, and the new times agree with the 2026 timetable of JAKIM. Singapore and Brunei still use 20° and now have a method of their own, which is chosen for them automatically. A saved link or favourite of a place there that names the Malaysian method needs the new one picked once.
+
+### Added
+
+- Estimated times at high latitudes in the tables themselves: choose a rule once, and missing times are filled in the day's cards, month, night, fasting hours, next prayer and exported files, each marked with ≈. A fourth rule measures by latitude 45° and gives a full day even where the Sun does not rise or set. Without a rule, missing times stay dashes as before.
+- Any place up to 89° north or south as the main location, in the search, by hand, from the device or in a link. The limit was 66°.
+- Height above the horizon for the chosen place, which moves sunrise earlier and Maghrib later in every table and file.
+- Correction of the Hijri date by one or two days, for countries whose month starts before or after the Umm al-Qura calendar. The Ramadan timetable moves with it.
+- More than 800 cities, most of the world's capitals among them, known without a connection. They appear while you type, in Arabic or English, and the online search adds the rest.
+- The steady minutes that the authorities of Türkiye and Malaysia add in their timetables, entered with one press.
+
+### Changed
+
+- The accuracy of the page was measured for the first time against timetables of five official bodies. The README gives the results.
+
 ## [1.2.0] - 2026-12-21
 
 Four new sections bring the page to 27 sections, with 12 simulators and a world map.

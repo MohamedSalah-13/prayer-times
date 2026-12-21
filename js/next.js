@@ -7,7 +7,7 @@ const PrayerNext = (() => {
   const { PRAYERS, NAME } = PrayerCatalog;
   const { $, dayName, span } = PrayerUI;
   const { state, selectDate, following } = PrayerState;
-  const { tableTime, tableMinute, timesOn, offset } = PrayerCalculations;
+  const { tableTime, tableMinute, tableOn, offset } = PrayerCalculations;
 
   const sameDay = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
   // نبحث يومين قبل تاريخ الصفحة ويومين بعده: منطقة زمنية تُختار باليد قد تبعد عن شمس المكان أكثر من نصف يوم.
@@ -18,9 +18,9 @@ const PrayerNext = (() => {
   function eventsOf(shift) {
     const date = new Date(Date.UTC(state.y, state.m - 1, state.d + shift));
     const y = date.getUTCFullYear(), m = date.getUTCMonth() + 1, d = date.getUTCDate();
-    const tz = offset(y, m, d), times = timesOn(y, m, d);
+    const tz = offset(y, m, d), { t: times, guess = {} } = tableOn(y, m, d);
     return PRAYERS.map(([key]) => ({
-      key, time: times[key],
+      key, time: times[key], guess: key in guess,
       at: Number.isFinite(times[key]) ? Date.UTC(y, m - 1, d) + Math.round((tableMinute(key, times[key]) - tz * 60) * 60000) : NaN,
     }));
   }
@@ -59,9 +59,11 @@ const PrayerNext = (() => {
     const { next, last, skipped } = found;
     box.style.setProperty('--c', `var(--${next.key})`);
     put('nextLabel', next.key !== 'sunrise' ? 'الصلاة القادمة' : last.key === 'fajr' ? 'الموعد القادم، وبه ينتهي وقت الفجر' : 'الموعد القادم');
-    put('nextName', `${next.day ? NAME[next.key].slice(2) + later(next.day) : NAME[next.key]} ${tableTime(next.key, next.time, true)}`);
+    put('nextName', `${next.day ? NAME[next.key].slice(2) + later(next.day) : NAME[next.key]} ${next.guess ? '≈ ' : ''}${tableTime(next.key, next.time, true)}`);
     put('nextPlace', state.place);
-    put('nextPeriod', `بين ${NAME[last.key]} و${NAME[next.key]}`);
+    // في الليل القطبي والنهار القطبي قد لا يتحقق في اليوم إلا الظهر.
+    put('nextPeriod', (last.key === next.key ? `بين ${NAME[last.key].slice(2)} يومين متتاليين` : `بين ${NAME[last.key]} و${NAME[next.key]}`)
+      + (next.guess ? '، والموعد القادم تقديري' : ''));
     put('nextSkipped', skipped.length ? `تُخطّي ما لا تتحقق علامته هنا: ${skipped.map(e => NAME[e.key]).join(' و')}.` : '');
   }
 

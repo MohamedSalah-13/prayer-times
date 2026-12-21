@@ -3,7 +3,7 @@
 
 const PrayerVerify = (() => {
   const E = PrayerEngine, T = PrayerTimetable;
-  const { PRAYERS, NAME } = PrayerCatalog;
+  const { PRAYERS, NAME, ESTIMATES } = PrayerCatalog;
   const { $, h, iso, dayName, ltr } = PrayerUI;
   const { state, selectDate } = PrayerState;
   const { params, extra, tableMinute, extraNote, timesOn } = PrayerCalculations;
@@ -92,6 +92,7 @@ const PrayerVerify = (() => {
     const added = extraNote();
     $('verifyPeriod').textContent = `فرق التقويم عن مواقيت ${state.place} · ${period}`;
     $('verifyBasis').textContent = `جدول الصفحة في هذه المقارنة: ${params().name}، ${state.rounding === 'safe' ? 'مقرّب احتياطًا' : 'مقرّب لأقرب دقيقة'}،`
+      + (state.elevation ? ` لارتفاع ${state.elevation} م،` : '') + (state.estimate ? ` وما غابت علامته مقدَّر بقاعدة «${ESTIMATES[state.estimate]}»،` : '')
       + (added ? ` بدقائق الاحتياط: ${added}.` : ' بلا دقائق احتياط.');
     Object.assign($('verifyTable').dataset, { period, file: single ? iso(from) : `${iso(from)} - ${iso(to)}` });
 

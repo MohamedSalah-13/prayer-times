@@ -36,7 +36,7 @@ const PrayerFavourites = (() => {
     const add = $('favAdd'), same = saved?.query === query;
     add.textContent = !saved ? 'أضف المكان إلى المفضلة' : same ? 'المكان في المفضلة' : 'حدّث إعدادات المكان في المفضلة';
     add.disabled = same || (!saved && list.length >= S.LIMIT);
-    add.title = same ? '' : `يُحفظ ${title()} مع طريقة حسابه (${params().name}) والتقريب ودقائق الاحتياط`;
+    add.title = same ? '' : `يُحفظ ${title()} مع طريقة حسابه (${params().name}) وارتفاعه والتقريب ودقائق الاحتياط`;
     $('remember').checked = remembering();
     $('rememberNote').hidden = !remembering() && !list.length;
   }

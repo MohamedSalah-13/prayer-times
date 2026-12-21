@@ -3,7 +3,7 @@
 
 const PrayerCalculations = (() => {
   const E = PrayerEngine;
-  const { PRAYERS, METHODS, CITIES } = PrayerCatalog;
+  const { PRAYERS, METHODS, CITIES, ESTIMATES } = PrayerCatalog;
   const { ltr } = PrayerUI;
   const { state } = PrayerState;
 
@@ -11,8 +11,13 @@ const PrayerCalculations = (() => {
   function params(id = state.method) {
     if (id === 'custom') return { name: 'زوايا مخصصة', fajr: state.fajr, isha: state.isha };
     const method = METHODS[id];
-    return method.ramadanMin && !state.ramadanIsha ? { ...method, ramadanMin: 0 } : method;
+    if (!method.ramadanMin) return method;
+    return state.ramadanIsha ? { ...method, hijriShift: state.hijri } : { ...method, ramadanMin: 0 };
   }
+  // التاريخ الهجري في الصفحة كلها: تقويم أم القرى بعد تصحيح المستخدم، ومنه رمضان والعشاء فيه.
+  const hijriOn = (y, m, d) => E.hijriDate(y, m, d + state.hijri);
+  const dayCount = n => Math.abs(n) === 1 ? 'يومًا' : 'يومين';
+  const hijriBasis = () => 'تقويم أم القرى' + (state.hijri ? ` بعد ${state.hijri > 0 ? 'تقديمه' : 'تأخيره'} ${dayCount(state.hijri)}` : '');
   // المواقيت المعروضة بالدقيقة تتبع اختيار التقريب. المفتاح imsak يخصّ الفجر حين يُعرض للإمساك.
   const direction = key => state.rounding === 'safe' ? E.safeDirection(key) : 0;
   const timeOf = (key, hours, axis = false) => E.clock(hours, 60, axis, direction(key));
@@ -27,11 +32,11 @@ const PrayerCalculations = (() => {
   const extraNote = (names = Object.fromEntries(PRAYERS)) => PRAYERS.filter(([key]) => names[key] && state.adjust[key])
     .map(([key]) => `${names[key]} ${extraLabel(state.adjust[key])}`).join('، ');
   const offset = (y, m, d) => offsetOf(state.zone, y, m, d);
-  const at = (y, m, d, tz) => E.compute({ y, m, d, lat: state.lat, lng: state.lng, tz, asr: state.asr, ...params() });
+  const at = (y, m, d, tz) => E.compute({ y, m, d, lat: state.lat, lng: state.lng, elevation: state.elevation, tz, asr: state.asr, ...params() });
 
   let yearKey = '', yearData = null;
   function year() {
-    const p = params(), key = [state.y, state.lat, state.lng, state.zone, p.fajr, p.isha, p.ishaMin, p.ramadanMin, state.asr].join('|');
+    const p = params(), key = [state.y, state.lat, state.lng, state.zone, p.fajr, p.isha, p.ishaMin, p.ramadanMin, p.hijriShift, state.asr, state.elevation].join('|');
     if (key === yearKey) return yearData;
     const days = [];
     // يقارن أول يناير بآخر يوم من السنة السابقة، لا بآخر يوم من هذه السنة.
@@ -52,19 +57,42 @@ const PrayerCalculations = (() => {
     yearKey = key;
     return yearData = { days, std, changes: days.some(day => day.tz !== std) };
   }
-  // مواقيت أي يوم بإعدادات الصفحة. أيام السنة المختارة تُقرأ من حسابها المحفوظ، وغيرها يُحسب عند الطلب.
-  function timesOn(y, m, d) {
-    if (y === state.y) return year().days[Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5)].t;
-    const r = at(y, m, d, offset(y, m, d));
-    return Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time]));
+  // ما لا تتحقق علامته يُقدَّر في الجداول وحدها بالقاعدة المختارة. guess يحمل أسماء المواعيد المقدَّرة.
+  // الشروح والمحاكيات والرسوم تقرأ year()، فتبقى على الحساب الفلكي.
+  function estimated(day) {
+    const { m, d, tz, t, y = state.y } = day;
+    const { lat, lng, elevation, asr, estimate } = state;
+    const guess = E.estimateTimes({ y, m, d, tz, lat, lng, elevation, asr, ...params() }, t, estimate);
+    return Object.keys(guess).length ? { ...day, t: { ...t, ...guess }, guess } : day;
   }
+  let tableKey = '', tableData = null;
+  function tableDays() {
+    const { days } = year();
+    if (!state.estimate) return days;
+    const key = yearKey + '|' + state.estimate;
+    if (key === tableKey) return tableData;
+    tableKey = key;
+    return tableData = days.map(estimated);
+  }
+  // مواقيت الجدول في أي يوم. أيام السنة المختارة تُقرأ من حسابها المحفوظ، وغيرها يُحسب عند الطلب.
+  function tableOn(y, m, d) {
+    if (y === state.y) return tableDays()[Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5)];
+    const tz = offset(y, m, d), r = at(y, m, d, tz);
+    return estimated({ y, m, d, tz, t: Object.fromEntries(PRAYERS.map(([k]) => [k, r[k].time])) });
+  }
+  const timesOn = (y, m, d) => tableOn(y, m, d).t;
+  // علامة التقدير تسبق الموعد أينما ظهر في جدول أو ملف.
+  const MARK = '≈ ';
+  const dayTime = (key, day, axis = false, role = key) => (day.guess && key in day.guess ? MARK : '') + tableTime(role, day.t[key], axis);
+  const estimateNote = days => days.some(day => day.guess)
+    ? `العلامة ${MARK.trim()} لموعد مقدَّر بقاعدة «${ESTIMATES[state.estimate]}» لأن علامات يومه لا تكتمل.` : '';
   // لكل زاوية أو فاصل سلسلة واحدة. نحسب اليوم المطلوب فقط عند قراءة قيمة جديدة.
   const twilight = new Map();
   function methodTime(rule, key) {
     const { days } = year();
-    const { y, lat, lng, zone } = state;
+    const { y, lat, lng, zone, elevation } = state;
     const angle = key === 'fajr' ? rule.fajr : rule.isha;
-    const interval = key === 'isha' && rule.ishaMin ? [rule.ishaMin, rule.ramadanMin || 0].join('/') : '';
+    const interval = key === 'isha' && rule.ishaMin ? [rule.ishaMin, rule.ramadanMin || 0, rule.hijriShift || 0, elevation].join('/') : '';
     const id = [y, lat, lng, zone, key, angle, interval].join('|');
     if (!twilight.has(id)) {
       if (twilight.size >= 64) twilight.clear();
@@ -88,9 +116,10 @@ const PrayerCalculations = (() => {
     if (!offsets.has(key)) offsets.set(key, E.zoneOffset(zone, y, m, d));
     return offsets.get(key);
   }
+  // مدن المقارنة تُحسب عند سطح البحر، فارتفاع المكان لا ينتقل إليها.
   function seriesOf(p, indices) {
     const q = params(), { days } = year();
-    const key = [state.y, p.lat, p.lng, p.zone, q.fajr, q.isha, q.ishaMin, q.ramadanMin, state.asr].join('|');
+    const key = [state.y, p.lat, p.lng, p.zone, q.fajr, q.isha, q.ishaMin, q.ramadanMin, q.hijriShift, state.asr].join('|');
     if (!others.has(key)) {
       if (others.size >= 90) others.clear();
       others.set(key, []);
@@ -126,5 +155,5 @@ const PrayerCalculations = (() => {
     return out;
   }
 
-  return { params, direction, timeOf, minuteOf, extra, tableTime, tableMinute, extraLabel, extraNote, offset, at, year, timesOn, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
+  return { params, hijriOn, hijriBasis, direction, timeOf, minuteOf, extra, tableTime, tableMinute, extraLabel, extraNote, offset, at, year, tableDays, tableOn, timesOn, dayTime, estimateNote, offsetOf, seriesOf, methodTime, refCity, dayIndex, turningPoints };
 })();

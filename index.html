@@ -14,6 +14,7 @@
 <!-- ملفات محلية مرتبة حسب الاعتماد بينها لتشغيل الصفحة مباشرة من القرص. -->
 <script defer src="js/engine.js"></script>
 <script defer src="js/catalog.js"></script>
+<script defer src="js/places.js"></script>
 <script defer src="js/ui.js"></script>
 <script defer src="js/storage.js"></script>
 <script defer src="js/state.js"></script>
@@ -76,7 +77,7 @@
     <label for="q">ابحث عن أي مدينة أو قرية في العالم</label>
     <div class="row"><input id="q" type="search" placeholder="مثل: طنطا، أو Kuala Lumpur" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">ابحث</button></div>
     <ul class="found" id="found" hidden></ul>
-    <p class="note" id="findNote" role="status">البحث يحتاج الإنترنت، ويرسل الاسم المكتوب فقط إلى خدمة Open-Meteo لتعيد إحداثيات المكان.</p>
+    <p class="note" id="findNote" role="status">أكثر من 800 مدينة، منها أغلب عواصم العالم، محفوظة في الصفحة وتظهر بلا إنترنت. البحث عن غيرها يرسل الاسم المكتوب فقط إلى خدمة Open-Meteo لتعيد إحداثيات المكان.</p>
   </form>
   </div>
   <form class="pick" id="pick">
@@ -93,7 +94,7 @@
     <button class="btn" type="button" id="favAdd"></button>
   </div>
   <div class="pick extra" id="place" hidden>
-    <label>خط العرض (الشمال موجب)<input id="lat" type="number" step="any" min="-66" max="66" inputmode="decimal"></label>
+    <label>خط العرض (الشمال موجب)<input id="lat" type="number" step="any" min="-89" max="89" inputmode="decimal"></label>
     <label>خط الطول (الشرق موجب)<input id="lng" type="number" step="any" min="-180" max="180" inputmode="decimal"></label>
     <label>المنطقة الزمنية<select id="zone"></select></label>
     <div class="field"><span>أو</span><button class="btn" type="button" id="locate">استخدم موقعي الحالي</button></div>
@@ -115,7 +116,23 @@
       <label>العشاء<input id="adjust-isha" type="number" step="1" min="-30" max="30" value="0"></label>
       <div class="field"><span>للعودة إلى الحساب</span><button class="btn" type="button" id="adjustReset">صفّر الدقائق</button></div>
     </div>
+    <p class="note" id="usualBox" hidden><span id="usualNote"></span> <button class="btn" type="button" id="adjustUsual">ضع هذه الدقائق</button></p>
     <p class="note">دقائق تُضاف إلى الموعد المحسوب قبل تقريبه، والعدد السالب يُطرح، كما تفعل بعض الجهات في تقاويمها. تظهر في مواقيت اليوم وأوقات الليل والضحى وجدول الشهر والصيام والملفات المحفوظة، وتبقى الشروح والمحاكيات والرسوم على الحساب الفلكي. دقائق الفجر تنتقل إلى الإمساك كما هي.</p>
+  </details>
+  <details class="note" id="placeBox">
+    <summary>ارتفاع المكان والتاريخ الهجري<span id="placeState"></span></summary>
+    <div class="pick extra">
+      <label>ارتفاع المكان فوق أفقه (متر)<input id="placeHeight" type="number" step="1" min="0" max="9000" value="0" inputmode="numeric"></label>
+      <label id="hijriBox">تصحيح التاريخ الهجري<select id="hijriShift">
+        <option value="0">تقويم أم القرى كما هو</option>
+        <option value="1">قدّمه يومًا: بدأ الشهر عندك قبله</option>
+        <option value="2">قدّمه يومين</option>
+        <option value="-1">أخّره يومًا: بدأ الشهر عندك بعده</option>
+        <option value="-2">أخّره يومين</option>
+      </select></label>
+    </div>
+    <p class="note">الارتفاع هو ارتفاعك فوق الأفق الذي تراه، كقمة جبل أو برج يطل على سهل أو بحر، فيتقدّم الشروق ويتأخر المغرب. المدينة الواقعة على هضبة منبسطة ارتفاعها هنا صفر، ولو علت عن سطح البحر. يعود الارتفاع إلى الصفر عند اختيار مكان آخر.</p>
+    <p class="note" id="hijriNote">التصحيح يغيّر التاريخ الهجري المعروض وأيام رمضان في الإمساكية، والعشاء في ليالي رمضان بطريقة أم القرى. يسري على شهور السنة كلها، فراجعه مع بداية كل شهر.</p>
   </details>
   <label class="note"><input type="checkbox" id="remember"> تذكّر اختياراتي على هذا الجهاز: المكان وطريقة الحساب والتقريب وطريقة العرض، دون التاريخ</label>
   <p class="note" id="rememberNote" hidden>تبقى الاختيارات والمفضلة في هذا المتصفح وحده ولا تُرسل. تشمل الإحداثيات إن كتبتها أو أخذتها من جهازك. أزل العلامة لمسح الاختيارات. الرابط الذي يحمل اختيارات أخرى يُقدَّم عليها.</p>
@@ -143,7 +160,7 @@
   </summary>
   <section id="times" data-simple data-label="مواقيت اليوم" aria-labelledby="dayTitle">
     <h2 id="dayTitle"></h2>
-    <p class="sub"><span data-full>اضغط أي صلاة لاختيارها. </span>السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span><span id="adjustNote" hidden></span></p>
+    <p class="sub"><span id="hijriDay"></span><span data-full>اضغط أي صلاة لاختيارها. </span>السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span><span id="adjustNote" hidden></span><span id="heightNote" hidden></span></p>
     <div class="nextBox num" id="nextBox" role="group" aria-label="الموعد القادم" tabindex="-1" hidden>
       <div class="nextLive" id="nextLive">
         <p class="nextMain"><small id="nextLabel"></small><strong id="nextName" aria-live="polite"></strong><span>بعد <span class="ltr" id="nextCount" role="timer"></span></span></p>
@@ -221,7 +238,7 @@
     <ul class="turns" id="fastFacts"></ul>
     <div id="ramadanBox">
       <h3 id="ramadanTitle"></h3>
-      <p class="sub">بداية رمضان هنا بحساب تقويم أم القرى، وقد تتقدم أو تتأخر يومًا بحسب رؤية الهلال في بلدك. الإمساك عند الفجر والإفطار عند المغرب. اضغط أي يوم لاختياره.<span id="imsakNote" hidden> في التقريب الاحتياطي يتقدّم الإمساك إلى الدقيقة السابقة ويتأخر الإفطار إلى التالية، فقد يسبق الإمساك هنا فجر الجدول الشهري بدقيقة.</span><span id="fastAdjust" hidden></span></p>
+      <p class="sub"><span id="ramadanBasis"></span> الإمساك عند الفجر والإفطار عند المغرب. اضغط أي يوم لاختياره.<span id="imsakNote" hidden> في التقريب الاحتياطي يتقدّم الإمساك إلى الدقيقة السابقة ويتأخر الإفطار إلى التالية، فقد يسبق الإمساك هنا فجر الجدول الشهري بدقيقة.</span><span id="fastAdjust" hidden></span><span id="fastGuess" hidden></span></p>
       <div class="scroll"><table id="ramadan"><thead></thead><tbody></tbody></table></div>
     </div>
   </section>
@@ -561,8 +578,8 @@
     <p class="sub" id="zenithIntro"></p>
     <div class="heightControls">
       <label for="zenithLat">خط العرض</label>
-      <input id="zenithLat" type="number" min="-66" max="66" step="any" required dir="ltr">
-      <input id="zenithRange" type="range" min="-66" max="66" step="0.1" dir="ltr" aria-label="خط العرض من الجنوب إلى الشمال">
+      <input id="zenithLat" type="number" min="-89" max="89" step="any" required dir="ltr">
+      <input id="zenithRange" type="range" min="-89" max="89" step="0.1" dir="ltr" aria-label="خط العرض من الجنوب إلى الشمال">
       <div role="group" aria-label="خطوط عرض للتجربة">
         <button type="button" id="zenithReset">مكاني المختار</button>
         <button type="button" data-zenith="23.44">مدار السرطان</button>
@@ -639,11 +656,11 @@
       <div class="geoAxis" style="--c:var(--decl)">
         <div class="geoHead">
           <label for="geoLat">خط العرض</label>
-          <input id="geoLat" type="number" dir="ltr" min="-66" max="66" step="any" required>
+          <input id="geoLat" type="number" dir="ltr" min="-89" max="89" step="any" required>
         </div>
         <output id="geoLatRead" for="geoLat geoLatRange"></output>
         <div class="chart" id="geoLatChart" role="img"></div>
-        <input id="geoLatRange" aria-label="خط العرض بالدرجات" type="range" dir="ltr" min="-66" max="66" step="0.1">
+        <input id="geoLatRange" aria-label="خط العرض بالدرجات" type="range" dir="ltr" min="-89" max="89" step="0.1">
         <div class="geoEnds"><span>شمالًا</span><span>خط الاستواء</span><span>جنوبًا</span></div>
       </div>
       <div class="geoAxis" style="--c:var(--eqt)">
@@ -829,7 +846,7 @@ h° = −0.833 − (R′ − 34) / 60</code>
     </div>
     <p class="sub" id="mixIntro"></p>
     <div class="mixControls">
-      <label>خط العرض <output id="mixLatRead"></output><input type="range" id="mixLat" min="-66" max="66" step="0.1" dir="ltr"></label>
+      <label>خط العرض <output id="mixLatRead"></output><input type="range" id="mixLat" min="-89" max="89" step="0.1" dir="ltr"></label>
       <label>خط الطول <output id="mixLngRead"></output><input type="range" id="mixLng" min="-180" max="180" step="0.1" dir="ltr"></label>
       <label>التاريخ <output id="mixDayRead"></output><input type="range" id="mixDay" min="0" max="365" step="1" dir="ltr"></label>
       <label>الارتفاع عن سطح البحر <output id="mixHeightRead"></output><input type="range" id="mixHeight" min="0" max="5000" step="50" dir="ltr"></label>
@@ -1060,7 +1077,7 @@ h° = −0.833 − (R′ − 34) / 60</code>
           <thead><tr><th scope="col">الموعد</th><th scope="col">بالوقت الشمسي المتوسط</th></tr></thead>
           <tbody></tbody>
         </table>
-        <p id="worldFar" class="sub" hidden>لا نعرض جدولًا للنقاط الأبعد من 66° عن خط الاستواء، لأن الحساب بالزوايا لا يصلح فيها معظم السنة.</p>
+        <p id="worldFar" class="sub" hidden>الشرطة لموعد لا تتحقق علامته في هذه النقطة في هذا اليوم.</p>
       </div>
     </div>
     <details>
@@ -1087,9 +1104,9 @@ h° = −0.833 − (R′ − 34) / 60</code>
 </details>
 
   <footer>
-    <p>الحساب يجري كله داخل المتصفح. البحث عن مكان بالاسم هو الشيء الوحيد الذي يحتاج الإنترنت: يُرسل الاسم المكتوب إلى خدمة <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> لتعيد إحداثياته ومنطقته الزمنية، وبيانات الأماكن فيها من <a href="https://www.geonames.org/">GeoNames</a>. موقع الشمس محسوب بالمعادلات الفلكية المختصرة، ودقتها في حدود ثوانٍ قليلة.</p>
+    <p>الحساب يجري كله داخل المتصفح. أكثر من 800 مدينة، منها أغلب عواصم العالم، محفوظة في الصفحة نفسها. البحث عن مكان غيرها هو الشيء الوحيد الذي يحتاج الإنترنت: يُرسل الاسم المكتوب إلى خدمة <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> لتعيد إحداثياته ومنطقته الزمنية، وبيانات الأماكن فيها وفي القائمة المحفوظة من <a href="https://www.geonames.org/">GeoNames</a> برخصة CC BY 4.0. موقع الشمس محسوب بالمعادلات الفلكية المختصرة، ودقتها في حدود ثوانٍ قليلة.</p>
     <p>لا تحفظ الصفحة شيئًا على جهازك إلا إذا طلبت: الأماكن التي تضيفها إلى المفضلة، واختياراتك إذا فعّلت تذكّرها. تبقى كلها في هذا المتصفح.</p>
-    <p>قد يختلف الناتج دقيقة أو دقيقتين عن التقويم الرسمي لبلدك، لأن الجهات الرسمية تضيف دقائق احتياط وتقرّب بطريقتها، ولأن ارتفاع المكان عن سطح البحر يغيّر الشروق والغروب قليلًا. قسم «مطابقة تقويم رسمي» يقيس هذا الفرق لأي جدول تلصقه. هذه الصفحة لشرح الطريقة، وتقويم بلدك الرسمي هو المرجع في العبادة.</p>
+    <p>قد يختلف الناتج دقيقة أو دقيقتين عن التقويم الرسمي لبلدك، لأن الجهات الرسمية تضيف دقائق احتياط وتقرّب بطريقتها، ولأن ارتفاع المكان فوق أفقه يغيّر الشروق والغروب، وتجد له اختيارًا في الإعدادات. قسم «مطابقة تقويم رسمي» يقيس هذا الفرق لأي جدول تلصقه. هذه الصفحة لشرح الطريقة، وتقويم بلدك الرسمي هو المرجع في العبادة.</p>
   </footer>
 </main>
 <dialog id="exportDialog" aria-labelledby="exportTitle">
@@ -1103,7 +1120,7 @@ h° = −0.833 − (R′ − 34) / 60</code>
     <legend>المواقيت المطلوبة</legend>
     <div id="prayerChoices"></div>
   </fieldset>
-  <label class="opt"><input id="exportHijri" type="checkbox" checked> إضافة التاريخ الهجري بتقويم أم القرى</label>
+  <label class="opt"><input id="exportHijri" type="checkbox" checked> إضافة التاريخ الهجري<span id="exportHijriBasis"></span></label>
   <label class="opt"><input id="exportCoords" type="checkbox"> تضمين إحداثيات المكان</label>
   <p id="exportSummary" role="status"></p>
   <div id="exportActions">

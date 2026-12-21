@@ -22,4 +22,8 @@ import './tests/worldmap.test.mjs';
 import './tests/exports.test.mjs';
 import './tests/storage.test.mjs';
 import './tests/verify.test.mjs';
+import './tests/estimates.test.mjs';
+import './tests/place.test.mjs';
+import './tests/official.test.mjs';
+import './tests/page.test.mjs';
 import './tests/build.test.mjs';
