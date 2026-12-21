@@ -25,6 +25,7 @@
         for (const [i, button] of [...$('cards').children].entries()) button.setAttribute('aria-pressed', PRAYERS[i][0] === k);
         drawSteps(today, offset(state.y, state.m, state.d));
         PrayerCoordinates.selectPrayer(k);
+        PrayerCombined.selectPrayer(k);
         if (k === 'fajr' || k === 'isha') selectMethodPrayer(k);
         if (k === 'fajr' || k === 'sunrise') PrayerTwilight.setMorning(true);
         if (k === 'isha' || k === 'maghrib') PrayerTwilight.setMorning(false);
@@ -123,6 +124,7 @@
     drawCards(today); drawSteps(today, tz);
     PrayerNext.draw();
     PrayerNight.draw(origin, today, state.zone, state.place);
+    PrayerFavourites.draw();
     drawYear(dateOnly); drawEffects(dateOnly); drawAll(dateOnly);
     drawMonth(change === 'day'); drawMethods(dateOnly); drawRef(change === 'day');
     PrayerVerify.draw();
@@ -133,6 +135,10 @@
     PrayerSeasons.draw();
     PrayerAnalemma.draw();
     PrayerExtremes.draw(dateOnly);
+    PrayerDome.draw(origin, today);
+    PrayerZenith.draw(origin);
+    PrayerCombined.draw(origin, today);
+    PrayerWorldMap.draw(origin);
     drawSun();
     if (change !== 'asr') PrayerTwilight.draw(origin, today);
     if (dateOnly || change === 'all' || change === 'asr') drawShadow();
@@ -165,6 +171,10 @@
   $('city').onchange = e => {
     if (!useCity(e.target.value)) Object.assign(state, { city: 'other', place: 'المكان المختار', found: false, cc: '' });
     placeChanged();
+  };
+  // المدينة القريبة من نقطة على الخريطة.
+  $('worldApply').onclick = e => {
+    if (useCity(e.currentTarget.dataset.city)) placeChanged();
   };
   $('pick').onsubmit = e => e.preventDefault();
   $('date').onchange = e => {
@@ -300,7 +310,7 @@
     }, fail, { maximumAge: 6e5, timeout: 15000 });
   };
   const linkFocus = { annualLink: 'yearChart', effectLink: 'effectChart', compareLink: 'methodBase' };
-  for (const link of document.querySelectorAll('.timeLinks a, #extremes details a')) link.onclick = e => {
+  for (const link of document.querySelectorAll('main a[href^="#"]')) link.onclick = e => {
     e.preventDefault();
     PrayerNavigation.go(link.hash.slice(1), linkFocus[link.id]);
   };
@@ -310,7 +320,7 @@
     button.setAttribute('aria-pressed', !on);
     drawEffects();
   };
-  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart'), $('elevationChart'), $('airChart'), $('polarYear'), $('edgeChart')]) chart.onkeydown = e => {
+  for (const chart of [$('yearChart'), $('effectChart'), $('methodChart'), $('elevationChart'), $('airChart'), $('polarYear'), $('edgeChart'), $('zenithChart')]) chart.onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault(); shift(e.key === 'ArrowLeft' ? -1 : 1);
   };
@@ -323,11 +333,14 @@
     drawShadow();
   }
   $('simulators').addEventListener('toggle', redrawSimulators);
+  PrayerNavigation.onView(redrawSimulators);
   PrayerCharts.observeWidth(() => {
     redrawSimulators();
     PrayerElevation.redraw();
     PrayerRefraction.redraw();
     PrayerExtremes.redraw();
+    PrayerZenith.redraw();
+    PrayerCombined.redraw();
     drawYear(); drawEffects(); drawMethods(); drawAll(); drawRef(true); drawSun(); drawFast();
   });
   render();

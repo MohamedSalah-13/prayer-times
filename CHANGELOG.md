@@ -2,8 +2,17 @@
 
 ## [Unreleased]
 
+Four new sections bring the page to 27 sections, with 12 simulators and a world map.
+
 ### Added
 
+- Celestial dome: the Sun's path across the sky for the chosen day beside its paths at the equinoxes and solstices, on a half-sphere that turns when dragged, with the directions of sunrise and sunset.
+- The Sun overhead: the days when the Sun passes the zenith and an upright pole loses its shadow, for any latitude to 66° and for the known cities between the tropics, with the Sun's distance from the zenith through the year.
+- All variables together: change latitude, longitude, date, elevation, temperature, pressure, method and Asr rule in one experiment, and see the share of each in the difference of every time.
+- World map: the part of the day each place is in at a chosen moment, the point where the Sun is overhead, and the times of any point. The map is drawn inside the page and works offline.
+- Favourite places and remembered choices, kept in the browser only when you ask. A link comes before the kept choices, and typed coordinates stay out of the link.
+- A simple view with the daily times, night, month, fasting and qibla. The full view stays the default.
+- The page as a single file, `prayer-times.html`, attached automatically to every release. `node build.mjs` makes the same file.
 - The next prayer and a countdown: a strip above the day's cards names the next time at the chosen place, counts down to the minute shown in the table and says between which two times the present moment falls, by the clock of the place and not of the device. Sunrise is counted as the end of Fajr, and after Isha the count runs to the Fajr of the next day. For a date other than today the strip says so and offers the way back to today.
 
 ## [1.1.0] - 2026-12-20

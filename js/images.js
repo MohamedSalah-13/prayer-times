@@ -2,7 +2,7 @@
 'use strict';
 
 (() => {
-  const { $, h, s, iso } = PrayerUI;
+  const { $, h, s, iso, ltr } = PrayerUI;
   const { state } = PrayerState;
   const { download } = PrayerExports;
   const status = h('div', { id: 'imageStatus', role: 'status' });
@@ -15,6 +15,7 @@
     elevationChart: 'أثر الارتفاع', polarSun: 'الشمس في العروض العالية', polarYear: 'توفر المواعيد',
     airScene: 'انكسار الضوء عند الأفق', airChart: 'أثر الانكسار الجوي',
     orbit: 'حركة الأرض والفصول', anaPlot: 'الأنالِمّا', gapChart: 'فرق المدن', compass: 'القبلة',
+    domeScene: 'القبة السماوية', zenithScene: 'ظل الظهر', zenithChart: 'بُعد الشمس عن السمت', mixChart: 'أثر المتغيرات معًا', worldChart: 'خريطة العالم',
   };
   const attributes = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap',
     'stroke-linejoin', 'fill-opacity', 'stroke-opacity', 'opacity', 'visibility', 'stop-color', 'stop-opacity'];
@@ -50,6 +51,7 @@
         ? '#methodKeys button:not([value=""])' : '#methodKeys button[aria-pressed=true]',
       elevationChart: '#heightYear + .keys li', polarYear: '#polarYearTitle + .keys li', polarSun: '#polarKey li',
       airChart: '#airYear + .keys li', edgeChart: '#edgeKeys li',
+      domeScene: '#domeKeys li', worldChart: '#worldKeys li',
     };
     if (!selectors[id]) return [];
     return [...document.querySelectorAll(selectors[id])].map(node => {
@@ -133,11 +135,13 @@
     status.textContent = '';
     try {
       const titleId = { yearChart: 'yearTitle', effectChart: 'effectTitle', methodChart: 'methodChartTitle',
-        gapChart: 'gapTitle', elevationChart: 'heightYear', airChart: 'airYear', polarYear: 'polarYearTitle', edgeChart: 'edgeChartTitle' }[id];
+        gapChart: 'gapTitle', elevationChart: 'heightYear', airChart: 'airYear', polarYear: 'polarYearTitle', edgeChart: 'edgeChartTitle',
+        zenithChart: 'zenithChartTitle', mixChart: 'mixChartTitle' }[id];
       const subtitle = { twSky: $('twClock').textContent, shadowScene: $('simClock').textContent,
         shadowPlan: $('simClock').textContent, horizonScene: $('heightInput').value + ' م', airScene: $('airConditions').textContent,
         polarSun: $('polarLat').value + '°', gapChart: PrayerCalculations.refCity().name,
-        geoLatChart: $('geoLatRead').textContent, geoLngChart: $('geoLngRead').textContent }[id];
+        geoLatChart: $('geoLatRead').textContent, geoLngChart: $('geoLngRead').textContent,
+        domeScene: $('domeClock').textContent, zenithScene: ltr($('zenithLat').value + '°'), worldChart: $('worldUtc').textContent }[id];
       const label = [titleId ? $(titleId).textContent : labels[id], subtitle].filter(Boolean).join(' · ');
       const svg = id === 'orbit' ? null : imageSVG(id, label);
       const date = id === 'orbit' ? $('seasonDate').textContent : id === 'anaPlot' ? $('anaDate').textContent : iso(state);

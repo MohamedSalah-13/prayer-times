@@ -54,7 +54,7 @@ function page(hash) {
     URLSearchParams, location: { hash }, history: { replaceState: (state, title, url) => saved.push(url) },
     document: { getElementById: id => nodes[id] ??= { textContent: '' } },
   });
-  for (const name of ['engine', 'catalog', 'ui', 'state', 'calculations']) new Script(read(name), { filename: name + '.js' }).runInContext(context);
+  for (const name of ['engine', 'catalog', 'ui', 'storage', 'state', 'calculations']) new Script(read(name), { filename: name + '.js' }).runInContext(context);
   const { state, saveHash, C } = new Script('({ state: PrayerState.state, saveHash: PrayerState.saveHash, C: PrayerCalculations })').runInContext(context);
   saveHash();
   return { state, C, note: nodes.inputNote?.textContent || '', link: saved.at(-1) };

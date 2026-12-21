@@ -62,10 +62,15 @@ html{scroll-padding-top:74px}
   .navLinks{grid-template-columns:repeat(2,minmax(0,1fr))}
   .navLinks button{justify-content:center;text-align:center;padding:5px 4px}
 }
-.groupActions{display:flex;align-items:center;gap:6px}
+.groupActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .groupActions strong{font-size:18px;margin-inline-end:auto}
 .groupActions button{font-size:14px;min-height:38px;color:var(--solar)}
 .groupActions button:disabled{color:var(--muted);cursor:default;opacity:.65}
+.viewMode{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.groupActions .viewMode button{min-height:34px;padding:4px 12px;color:var(--muted)}
+.groupActions .viewMode button[aria-pressed=true]{background:var(--pick);color:var(--ink)}
+/* العرض البسيط يخفي ما يقود إلى أقسام غير ظاهرة، وخيارات الدقائق ما لم تكن مستعملة. */
+[data-view=simple] :is([data-full],#roundingBox:not(:has(:checked)),#adjustBox:has(#adjustState:empty)){display:none}
 .sectionGroup{min-width:0}
 .sectionGroup>summary{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:2px 12px;list-style:none;cursor:pointer;padding:14px 18px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px}
 .sectionGroup>summary::-webkit-details-marker{display:none}
@@ -118,6 +123,13 @@ html{scroll-padding-top:74px}
 .seg .btn{white-space:normal;min-width:0;flex:1;border-radius:0;margin-inline-start:-1px}
 .seg .btn:first-child{border-start-start-radius:6px;border-end-start-radius:6px;margin:0}
 .seg .btn:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
+.favs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-size:14px;color:var(--night-muted)}
+.favs ul{display:contents;list-style:none}
+.favs li{display:flex}
+.favs li .btn{overflow:hidden;text-overflow:ellipsis;max-width:min(260px,62vw)}
+.favs li .btn:first-child{border-start-end-radius:0;border-end-end-radius:0}
+.favs li .btn:last-child{border-start-start-radius:0;border-end-start-radius:0;margin-inline-start:-1px;padding-inline:12px;font-size:18px;line-height:1}
+.favs .btn:disabled{opacity:.6;cursor:default;border-color:#ffffff24}
 .extra{margin-top:12px}
 .extra[hidden]+.extra{margin-top:12px}
 .note{font-size:14px;color:var(--night-muted);margin:8px 0 0}
@@ -185,8 +197,8 @@ h3{font-size:16px;margin:18px 0 4px}
 .nightEnds bdi{white-space:nowrap;font-weight:600;color:var(--night-ink)}
 .nightEnds span:last-child{text-align:end}
 .periods p{margin:12px 0 0}
-:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify,#extremes) summary{cursor:pointer;margin-top:10px;font-weight:600}
-:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify,#extremes) details p{margin:6px 0 0}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify,#extremes,#dome,#zenith,#combined,#worldMap) summary{cursor:pointer;margin-top:10px;font-weight:600}
+:is(#night,#elevation,#refraction,#latitudes,#seasons,#analemma,#verify,#extremes,#dome,#zenith,#combined,#worldMap) details p{margin:6px 0 0}
 @media(max-width:760px){.periods{grid-template-columns:1fr}}
 @media(max-width:520px){
   .periods>div{padding:12px}
@@ -544,11 +556,86 @@ tbody tr.on{background:var(--pick);font-weight:600}
 #edgeLatTable :is(th,td){text-align:center;padding:6px 3px}
 #edgeLatTable [scope=row]{text-align:start}
 #edgeLatTable small{display:block;font-weight:400;color:var(--muted)}
-#extremes details a{color:var(--solar);text-underline-offset:3px}
+main section details a{color:var(--solar);text-underline-offset:3px}
 @media(max-width:520px){
   :is(#edgeTable,#edgeLatTable) :is(th,td){font-size:13px;padding:6px 3px}
   #edgeHead [role=group]{width:100%}
   #edgeHead button{flex:1}
+}
+/* القبة السماوية وتعامد الشمس */
+#domeScene,#zenithScene{display:block;width:100%;border-radius:10px}
+#domeScene{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#domeScene:active{cursor:grabbing}
+#domeScene text{font:600 14px var(--ui);fill:#dbe7ff;paint-order:stroke;stroke:#0c1838;stroke-width:3px}
+#domeScene .wind{font-size:17px;fill:#fff}
+#domeRead{margin:4px 0 12px}
+#domePrayers{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.sim button[aria-pressed=true]{background:var(--pick);border-color:var(--bar);font-weight:600}
+.sim button:disabled{color:var(--muted);cursor:default;opacity:.55}
+:is(#domeTable,#zenithDays,#zenithCities) :is(th,td){white-space:normal;padding:7px 4px}
+:is(#domeTable,#zenithDays) tbody tr{cursor:pointer}
+:is(#domeTable,#zenithDays) tbody tr:hover{background:var(--pick)}
+:is(#domeTable,#zenithDays,#zenithCities) small{display:block;font-weight:400;color:var(--muted)}
+:is(#domeTable,#zenithDays,#zenithCities,#mixTable,#worldTable) [scope=row]{color:var(--ink)}
+#zenithScene text{font:600 19px var(--ui);fill:#fff;paint-order:stroke;stroke:#14224799;stroke-width:3px}
+#zenithError{color:var(--eqt)}
+/* المتغيرات معًا */
+.mixControls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 22px;margin-bottom:14px}
+.mixControls label{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;font-weight:600;font-size:15px;min-width:0}
+.mixControls output{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.mixControls .changed output{color:var(--solar)}
+.mixControls input{width:100%;margin:0;accent-color:var(--bar);height:32px;cursor:pointer}
+#combined :is(button,select){background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 12px;min-height:40px;font-size:14px;max-width:100%}
+#combined button:hover:not(:disabled){background:var(--pick);border-color:var(--bar)}
+#combined button:disabled{opacity:.48;cursor:default}
+.mixControls select{width:100%;margin-top:4px}
+.mixControls .changed select{border-color:var(--solar)}
+#mixTable :is(th,td){text-align:center;padding:7px 6px}
+#mixTable :is(th,td):first-child{text-align:start}
+#mixTable small{display:block;font-weight:400;color:var(--muted)}
+#mixTable .shown{box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--bar) 9%,transparent)}
+/* لا رسم يُحفظ قبل أن يتغيّر شيء. */
+#mixChart:not(:has(svg))+.fileTools{display:none}
+#mixTable .early{color:var(--eqt)}
+#mixTable .late{color:var(--solar)}
+#mixTable .same{color:var(--muted)}
+/* خريطة العالم. العشاء والليل بدرجة داكنة من لون العشاء حتى يبقى الليل ليلًا. */
+#worldMap{--map-fajr:#3f86d8;--map-sunrise:#f7a35c;--map-dhuhr:#4fd3b1;--map-asr:#f3bd3f;--map-maghrib:#e8719f;--map-isha:#1d4a3f}
+#worldChart{display:block;width:100%;border-radius:10px;cursor:crosshair;background:var(--night);direction:ltr}
+#worldChart .band-fajr{fill:var(--map-fajr)}
+#worldChart .band-sunrise{fill:var(--map-sunrise)}
+#worldChart .band-dhuhr{fill:var(--map-dhuhr)}
+#worldChart .band-asr{fill:var(--map-asr)}
+#worldChart .band-maghrib{fill:var(--map-maghrib)}
+#worldChart .band-isha{fill:var(--map-isha)}
+#worldChart .land{fill:#101b36;fill-opacity:.42;stroke:#fff;stroke-width:1;stroke-opacity:.75;stroke-linejoin:round}
+#worldChart .mesh{stroke:#fff;stroke-width:.7;opacity:.22}
+#worldChart .tropic{stroke:#fff;stroke-width:1.2;stroke-dasharray:7 6;opacity:.6}
+#worldChart .city{fill:#fff;stroke:#17254f;stroke-width:1}
+#worldChart text{font:600 15px var(--ui);fill:#fff;paint-order:stroke;stroke:#101b36b0;stroke-width:3px}
+.worldRead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;margin-top:12px;align-items:start}
+.worldRead h3{margin:0 0 4px;font-size:18px}
+.worldRead p{margin:0 0 6px}
+#worldPeriod{display:inline-block;padding-inline-start:10px;border-inline-start:6px solid var(--c)}
+#worldApply{min-height:42px;padding:5px 16px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-weight:600;color:var(--solar)}
+#worldApply:hover:not(:disabled){background:var(--pick);border-color:var(--bar)}
+#worldApply:disabled{color:var(--muted);cursor:default;opacity:.7}
+@media(max-width:900px){.mixControls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.worldRead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){
+  .groupActions strong{flex-basis:100%}
+  .viewMode{margin-inline-end:auto}
+  .groupActions .viewMode button{padding-inline:9px}
+  .mixControls{gap:10px 12px}
+  .mixControls label{font-size:14px}
+  #domeScene text{font-size:17px}
+  #domeScene .wind{font-size:21px}
+  #zenithScene text{font-size:23px}
+  #worldChart text{font-size:30px}
+  #worldChart .city{r:5px}
+  #worldChart .mark{transform:scale(2)}
+  #domeTable td:last-child{white-space:nowrap}
+  :is(#domeTable,#zenithDays,#zenithCities,#mixTable) :is(th,td){font-size:13px;padding:6px 3px}
 }
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-inline-end:6px}
 .science p{max-width:75ch;margin:6px 0}

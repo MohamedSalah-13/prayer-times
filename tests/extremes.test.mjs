@@ -202,7 +202,7 @@ function page(hash) {
     URLSearchParams, location: { hash }, history: { replaceState() {} },
     document: { getElementById: id => nodes[id] ??= { textContent: '' } },
   });
-  for (const name of ['engine', 'catalog', 'ui', 'state', 'calculations']) new Script(read(name), { filename: name + '.js' }).runInContext(context);
+  for (const name of ['engine', 'catalog', 'ui', 'storage', 'state', 'calculations']) new Script(read(name), { filename: name + '.js' }).runInContext(context);
   return new Script('({ C: PrayerCalculations, E: PrayerEngine, state: PrayerState.state })').runInContext(context);
 }
 let curves = 0;

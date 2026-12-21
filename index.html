@@ -15,6 +15,7 @@
 <script defer src="js/engine.js"></script>
 <script defer src="js/catalog.js"></script>
 <script defer src="js/ui.js"></script>
+<script defer src="js/storage.js"></script>
 <script defer src="js/state.js"></script>
 <script defer src="js/calculations.js"></script>
 <script defer src="js/next.js"></script>
@@ -31,13 +32,19 @@
 <script defer src="js/seasons.js"></script>
 <script defer src="js/analemma.js"></script>
 <script defer src="js/extremes.js"></script>
+<script defer src="js/dome.js"></script>
+<script defer src="js/zenith.js"></script>
+<script defer src="js/combined.js"></script>
 <script defer src="js/solar.js"></script>
 <script defer src="js/twilight.js"></script>
 <script defer src="js/fasting.js"></script>
 <script defer src="js/qibla.js"></script>
+<script defer src="js/land.js"></script>
+<script defer src="js/worldmap.js"></script>
 <script defer src="js/timetable.js"></script>
 <script defer src="js/verify.js"></script>
 <script defer src="js/navigation.js"></script>
+<script defer src="js/favourites.js"></script>
 <script defer src="js/formats.js"></script>
 <script defer src="js/exports.js"></script>
 <script defer src="js/images.js"></script>
@@ -80,6 +87,11 @@
     <div class="field"><span id="asrLabel">وقت العصر: طول الظل</span>
       <div class="seg" role="group" aria-labelledby="asrLabel"><button class="btn" type="button" id="asr1">مِثل الشيء (الجمهور)</button><button class="btn" type="button" id="asr2">مِثلاه (الحنفية)</button></div></div>
   </form>
+  <div class="favs" id="favs">
+    <span id="favTitle">الأماكن المفضلة</span>
+    <ul id="favList" aria-labelledby="favTitle"></ul>
+    <button class="btn" type="button" id="favAdd"></button>
+  </div>
   <div class="pick extra" id="place" hidden>
     <label>خط العرض (الشمال موجب)<input id="lat" type="number" step="any" min="-66" max="66" inputmode="decimal"></label>
     <label>خط الطول (الشرق موجب)<input id="lng" type="number" step="any" min="-180" max="180" inputmode="decimal"></label>
@@ -91,7 +103,7 @@
     <label>زاوية العشاء تحت الأفق (درجة)<input id="ishaAngle" type="number" step="0.1" min="9" max="21" inputmode="decimal"></label>
   </div>
   <label class="note" id="ramadanRule" hidden><input type="checkbox" id="ramadanIsha"> اجعل العشاء بعد المغرب بساعتين في ليالي رمضان حسب تقويم أم القرى</label>
-  <label class="note"><input type="checkbox" id="safeRounding"> قرّب المواقيت احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق والإمساك إلى الدقيقة السابقة</label>
+  <label class="note" id="roundingBox"><input type="checkbox" id="safeRounding"> قرّب المواقيت احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق والإمساك إلى الدقيقة السابقة</label>
   <details class="note" id="adjustBox">
     <summary>دقائق الاحتياط لكل موعد<span id="adjustState"></span></summary>
     <div class="pick extra" id="adjust">
@@ -105,6 +117,8 @@
     </div>
     <p class="note">دقائق تُضاف إلى الموعد المحسوب قبل تقريبه، والعدد السالب يُطرح، كما تفعل بعض الجهات في تقاويمها. تظهر في مواقيت اليوم وأوقات الليل والضحى وجدول الشهر والصيام والملفات المحفوظة، وتبقى الشروح والمحاكيات والرسوم على الحساب الفلكي. دقائق الفجر تنتقل إلى الإمساك كما هي.</p>
   </details>
+  <label class="note"><input type="checkbox" id="remember"> تذكّر اختياراتي على هذا الجهاز: المكان وطريقة الحساب والتقريب وطريقة العرض، دون التاريخ</label>
+  <p class="note" id="rememberNote" hidden>تبقى الاختيارات والمفضلة في هذا المتصفح وحده ولا تُرسل. تشمل الإحداثيات إن كتبتها أو أخذتها من جهازك. أزل العلامة لمسح الاختيارات. الرابط الذي يحمل اختيارات أخرى يُقدَّم عليها.</p>
   <p class="note" id="inputNote" role="alert"></p>
   <p class="note" id="placeNote"></p>
 </div></div>
@@ -114,6 +128,10 @@
 
   <div class="groupActions">
     <strong>أقسام الصفحة</strong>
+    <div class="viewMode" role="group" aria-label="طريقة العرض">
+      <button type="button" id="viewSimple">عرض بسيط</button>
+      <button type="button" id="viewFull">عرض متقدم</button>
+    </div>
     <button type="button" id="expandGroups">فتح الكل</button>
     <button type="button" id="collapseGroups">طيّ الكل</button>
   </div>
@@ -123,9 +141,9 @@
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 17h18M5 21h14M7 17a5 5 0 0 1 10 0M12 3v4M4 9l2 2M20 9l-2 2M2 13h2M20 13h2"/></svg>
     <span class="groupName">المواقيت اليومية</span>
   </summary>
-  <section id="times" data-label="مواقيت اليوم" aria-labelledby="dayTitle">
+  <section id="times" data-simple data-label="مواقيت اليوم" aria-labelledby="dayTitle">
     <h2 id="dayTitle"></h2>
-    <p class="sub">اضغط أي صلاة لاختيارها. السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span><span id="adjustNote" hidden></span></p>
+    <p class="sub"><span data-full>اضغط أي صلاة لاختيارها. </span>السطر الصغير يبيّن الفرق عن أمس بعد استبعاد تغيّر الساعة.<span id="roundingNote" hidden> المواقيت مقرّبة احتياطًا: دخول وقت الصلاة إلى الدقيقة التالية، والشروق إلى الدقيقة السابقة.</span><span id="adjustNote" hidden></span></p>
     <div class="nextBox num" id="nextBox" role="group" aria-label="الموعد القادم" tabindex="-1" hidden>
       <div class="nextLive" id="nextLive">
         <p class="nextMain"><small id="nextLabel"></small><strong id="nextName" aria-live="polite"></strong><span>بعد <span class="ltr" id="nextCount" role="timer"></span></span></p>
@@ -136,11 +154,11 @@
     </div>
     <div class="cards" id="cards"></div>
     <div class="timeLinks">
-      <a href="#stepsSection" id="stepsLink">كيف حُسب الوقت؟</a>
-      <a href="#annual" id="annualLink">المنحنى السنوي</a>
-      <a href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a>
-      <a href="#compare" id="compareLink">قارن طرق الحساب</a>
-      <a href="#verify" id="verifyLink">طابق تقويمًا رسميًا</a>
+      <a data-full href="#stepsSection" id="stepsLink">كيف حُسب الوقت؟</a>
+      <a data-full href="#annual" id="annualLink">المنحنى السنوي</a>
+      <a data-full href="#effects" id="effectLink">لماذا يتغيّر الوقت؟</a>
+      <a data-full href="#compare" id="compareLink">قارن طرق الحساب</a>
+      <a data-full href="#verify" id="verifyLink">طابق تقويمًا رسميًا</a>
     </div>
     <div id="missingTimes" class="result" style="--c:var(--eqt)" hidden>
       <div class="geoHead">
@@ -151,7 +169,7 @@
     </div>
   </section>
 
-  <section id="night" data-label="الليل والضحى" aria-labelledby="nightTitle">
+  <section id="night" data-simple data-label="الليل والضحى" aria-labelledby="nightTitle">
     <h2 id="nightTitle">الليل والضحى</h2>
     <p class="sub" id="nightDate"></p>
     <div class="periods num" aria-live="polite">
@@ -190,13 +208,13 @@
     </details>
   </section>
 
-  <section id="monthly" data-label="جدول الشهر" aria-labelledby="monthTitle">
+  <section id="monthly" data-simple data-label="جدول الشهر" aria-labelledby="monthTitle">
     <h2 id="monthTitle"></h2>
     <p class="sub" id="monthSub">مقرّبة إلى أقرب دقيقة. اضغط أي يوم لاختياره.</p>
     <div class="scroll"><table id="month"><thead></thead><tbody></tbody></table></div>
   </section>
 
-  <section id="fasting" data-label="الصيام وإمساكية رمضان" aria-labelledby="fastTitle">
+  <section id="fasting" data-simple data-label="الصيام وإمساكية رمضان" aria-labelledby="fastTitle">
     <h2 id="fastTitle"></h2>
     <p class="sub" id="fastSub"></p>
     <div class="chart" id="fastChart" role="img"></div>
@@ -390,6 +408,62 @@
     <ul class="turns" id="sunFacts"></ul>
   </section>
 
+  <section id="dome" data-label="القبة السماوية" aria-labelledby="domeTitle">
+    <h2 id="domeTitle"></h2>
+    <p class="sub" id="domeIntro"></p>
+    <div class="heightLayout">
+      <div>
+        <svg id="domeScene" viewBox="0 0 560 396" tabindex="0" role="img" aria-describedby="domeGuide">
+          <defs>
+            <linearGradient id="domeBack" x2="0" y2="1"><stop stop-color="#0c1838"/><stop offset="1" stop-color="#1d3a6b"/></linearGradient>
+            <radialGradient id="domeSky" cx=".5" cy=".85" r=".95"><stop stop-color="#7fb4ee" stop-opacity=".3"/><stop offset="1" stop-color="#7fb4ee" stop-opacity=".07"/></radialGradient>
+            <radialGradient id="domeGround"><stop stop-color="#3f6d5e"/><stop offset="1" stop-color="#274b48"/></radialGradient>
+          </defs>
+          <rect width="560" height="396" fill="url(#domeBack)"/>
+          <g id="domeDraw"></g>
+        </svg>
+        <ul class="keys" id="domeKeys">
+          <li><i style="--c:#f4b72c"></i>اليوم المختار</li>
+          <li><i style="--c:#ff8f6b"></i>انقلاب يونيو</li>
+          <li><i style="--c:#4fc9a4"></i>الاعتدالان</li>
+          <li><i style="--c:#7f9dff"></i>انقلاب ديسمبر</li>
+        </ul>
+        <div class="airControls">
+          <div>
+            <label for="domeTurn">اتجاه النظر <output for="domeTurn" id="domeTurnValue"></output></label>
+            <input type="range" id="domeTurn" min="0" max="359" step="1" dir="ltr">
+          </div>
+          <div>
+            <label for="domeTilt">ارتفاع عين الناظر <output for="domeTilt" id="domeTiltValue"></output></label>
+            <input type="range" id="domeTilt" min="5" max="65" step="1" dir="ltr">
+          </div>
+        </div>
+      </div>
+      <div class="num">
+        <div class="sim">
+          <label for="domeTime">الساعة</label>
+          <output id="domeClock" for="domeTime"></output>
+          <input type="range" id="domeTime" dir="ltr" step="1">
+          <div id="domePrayers" role="group" aria-label="انقل الشمس إلى موعد"></div>
+        </div>
+        <p id="domeRead" aria-live="polite"></p>
+        <table id="domeTable" aria-label="اتجاه الشروق والغروب وارتفاع الشمس وقت الظهر في اليوم المختار والاعتدال والانقلابين">
+          <thead><tr><th scope="col">اليوم</th><th scope="col">جهة الشروق</th><th scope="col">ارتفاع الظهر</th><th scope="col">جهة الغروب</th><th scope="col">طول النهار</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="sub heightCaption">الجهات بالدرجات من الشمال الحقيقي مع عقارب الساعة: الشرق 90° والجنوب 180° والغرب 270°. اضغط أي صف لاختيار يومه.</p>
+      </div>
+    </div>
+    <p class="result num" id="domeStory" style="--c:var(--gold)" aria-live="polite"></p>
+    <p class="sub heightCaption" id="domeGuide">حرّك الساعة أو اختر موعدًا لترى موضع الشمس. النقاط الملوّنة مواقيت اليوم، والجزء المتقطع من المسار تحت الأفق حتى 20°. الخط الأبيض المتقطع هو خط الزوال من الشمال إلى الجنوب مرورًا بالسمت. اسحب الرسم أو استخدم الأسهم لتدويره.</p>
+    <details>
+      <summary>كيف تُقرأ القبة؟</summary>
+      <p>تبدو السماء للراصد نصف كرة يقف في مركزها. نحدّد موضع الشمس فيها بزاويتين: الارتفاع عن الأفق، والاتجاه من الشمال. نرسم الموضعين على كرة نصف قطرها واحد وننظر إليها من الخارج. المسافة إلى الشمس ليست ممثَّلة في الرسم.</p>
+      <p>يميل مسار الشمس على الأفق بزاوية تساوي 90° ناقص خط العرض، ولا تتغيّر هذه الزاوية خلال السنة. ما يتغيّر هو موضع المسار: يقترب من الشمال في يونيو فيطول الجزء الظاهر منه في نصف الكرة الشمالي، ويبتعد نحو الجنوب في ديسمبر فيقصر.</p>
+      <p>مواضع الشمس هنا هندسية من دون الانكسار الجوي، كما في بقية المحاكيات. لذلك تقع نقطتا الشروق والمغرب تحت دائرة الأفق بنحو 0.83°.</p>
+    </details>
+  </section>
+
   <section id="twilight" data-label="الشفق" aria-labelledby="twilightTitle">
     <div class="twHead">
       <h2 id="twilightTitle">محاكي الشفق</h2>
@@ -480,6 +554,68 @@
       <ul class="turns" id="shadowRead"></ul>
       <p class="result" id="shadowResult" style="--c:var(--asr)"></p>
     </div>
+  </section>
+
+  <section id="zenith" data-label="تعامد الشمس" aria-labelledby="zenithTitle">
+    <h2 id="zenithTitle">تعامد الشمس وانعدام الظل</h2>
+    <p class="sub" id="zenithIntro"></p>
+    <div class="heightControls">
+      <label for="zenithLat">خط العرض</label>
+      <input id="zenithLat" type="number" min="-66" max="66" step="any" required dir="ltr">
+      <input id="zenithRange" type="range" min="-66" max="66" step="0.1" dir="ltr" aria-label="خط العرض من الجنوب إلى الشمال">
+      <div role="group" aria-label="خطوط عرض للتجربة">
+        <button type="button" id="zenithReset">مكاني المختار</button>
+        <button type="button" data-zenith="23.44">مدار السرطان</button>
+        <button type="button" data-zenith="21.4225">مكة المكرمة</button>
+        <button type="button" data-zenith="0">خط الاستواء</button>
+      </div>
+    </div>
+    <p id="zenithError" role="alert" hidden></p>
+    <div class="heightLayout">
+      <div>
+        <svg id="zenithScene" viewBox="0 0 560 278" role="img">
+          <defs>
+            <linearGradient id="zenithSky" x2="0" y2="1"><stop stop-color="#1f5fae"/><stop offset="1" stop-color="#8fc3ee"/></linearGradient>
+          </defs>
+          <rect width="560" height="278" fill="url(#zenithSky)"/>
+          <rect y="236" width="560" height="42" fill="#c9a76a"/>
+          <path d="M280 152V18" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <path id="zenithAngle" fill="none" stroke="#fff" stroke-width="2"/>
+          <path id="zenithRay" fill="none" stroke="#ffe08a" stroke-width="2.5" stroke-dasharray="8 5"/>
+          <path id="zenithShade" fill="none" stroke="#3b2c14" stroke-width="7" stroke-linecap="round"/>
+          <path d="M280 236V152" stroke="#2a3557" stroke-width="7" stroke-linecap="round"/>
+          <g id="zenithSun"><circle r="24" fill="#ffdc6b" opacity=".35"/><circle r="13" fill="#ffd34d" stroke="#fff6d5" stroke-width="2"/></g>
+          <text x="292" y="26" text-anchor="end">السمت</text>
+          <text x="540" y="264">شمال</text>
+          <text x="20" y="264" text-anchor="end">جنوب</text>
+        </svg>
+        <p class="sub heightCaption">مقطع من الجنوب إلى الشمال وقت الظهر في اليوم المختار: عمود قائم وشعاع الشمس وظله.</p>
+      </div>
+      <div class="num">
+        <table id="zenithDays" aria-label="بعد الشمس عن السمت وطول الظل وقت الظهر">
+          <thead><tr><th scope="col">اليوم</th><th scope="col">الظهر</th><th scope="col">بُعد الشمس</th><th scope="col">ظل المتر</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="sub heightCaption">ظل المتر هو طول ظل عمود قائم طوله متر وقت الظهر. اضغط أي صف لاختيار يومه.</p>
+      </div>
+    </div>
+    <p class="result num" id="zenithStory" style="--c:var(--gold)" aria-live="polite"></p>
+    <h3 id="zenithChartTitle"></h3>
+    <div class="chart" id="zenithChart" tabindex="0" role="img" aria-describedby="zenithGuide"></div>
+    <p class="sub heightCaption" id="zenithGuide">خط «السمت» يعني أن الشمس فوق الرأس تمامًا. فوقه تكون الشمس جنوب السمت وتحته شماله. النقاط الذهبية أيام التعامد. اختر يومًا بالضغط أو بالسهمين ← →.</p>
+    <h3 id="zenithCitiesTitle">التعامد في المدن المعروفة بين المدارين</h3>
+    <div class="scroll"><table id="zenithCities" aria-labelledby="zenithCitiesTitle">
+      <thead><tr><th scope="col">المدينة</th><th scope="col">التعامد الأول</th><th scope="col">التعامد الثاني</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="sub heightCaption" id="zenithCitiesNote">الأيام للسنة المختارة، ووقت الظهر بتوقيت كل مدينة.</p>
+    <details>
+      <summary>متى تتعامد الشمس؟ وما علاقتها بالقبلة؟</summary>
+      <p>تتعامد الشمس على مكان عندما يساوي ميلها خط عرضه. يتأرجح الميل بين <bdi dir="ltr">+23.44°</bdi> و<bdi dir="ltr">−23.44°</bdi>، فيمر بكل خط عرض بين المدارين مرتين في السنة، مرة ذاهبًا ومرة عائدًا. اليوم المعروض هو اليوم الذي يكون ظهره أقرب إلى لحظة التساوي، لذلك قد تبعد الشمس عن السمت أجزاءً قليلة من الدرجة.</p>
+      <code class="formula">z = φ − δ        shadow = h × tan |z|</code>
+      <p>عند تعامد الشمس على مكة المكرمة يشير اتجاهها من أي مكان يراها إلى الكعبة، وظل العمود القائم يشير إلى الجهة المقابلة. قسم <a href="#qibla">اتجاه القبلة</a> يعرض اللحظتين بتوقيت مكانك.</p>
+      <p>الظل هنا لنقطة واحدة في مركز الشمس. قرصها الحقيقي قطره نصف درجة، فتكون حافة الظل القصير جدًا غير حادة.</p>
+    </details>
   </section>
 
   <section id="coordinates" data-label="الإحداثيات" aria-labelledby="geoTitle">
@@ -686,6 +822,43 @@ h° = −0.833 − (R′ − 34) / 60</code>
     </details>
   </section>
 
+  <section id="combined" data-label="المتغيرات معًا" aria-labelledby="mixTitle">
+    <div class="geoHead">
+      <h2 id="mixTitle">محاكي المتغيرات معًا</h2>
+      <button type="button" id="mixReset">إعادة الضبط</button>
+    </div>
+    <p class="sub" id="mixIntro"></p>
+    <div class="mixControls">
+      <label>خط العرض <output id="mixLatRead"></output><input type="range" id="mixLat" min="-66" max="66" step="0.1" dir="ltr"></label>
+      <label>خط الطول <output id="mixLngRead"></output><input type="range" id="mixLng" min="-180" max="180" step="0.1" dir="ltr"></label>
+      <label>التاريخ <output id="mixDayRead"></output><input type="range" id="mixDay" min="0" max="365" step="1" dir="ltr"></label>
+      <label>الارتفاع عن سطح البحر <output id="mixHeightRead"></output><input type="range" id="mixHeight" min="0" max="5000" step="50" dir="ltr"></label>
+      <label>حرارة الهواء <output id="mixTempRead"></output><input type="range" id="mixTemp" min="-30" max="50" step="1" dir="ltr"></label>
+      <label>الضغط عند الراصد <output id="mixPressureRead"></output><input type="range" id="mixPressure" min="800" max="1050" step="1" dir="ltr"></label>
+      <label>طريقة الحساب <select id="mixMethod"></select></label>
+      <label>طول الظل للعصر <select id="mixAsr"><option value="1">مِثل الشيء</option><option value="2">مِثلاه</option></select></label>
+    </div>
+    <div class="geoTools">
+      <div role="group" aria-label="أمثلة جاهزة">
+        <button type="button" data-mix="mountain">جبل بارد ارتفاعه 2000 م</button>
+        <button type="button" data-mix="summer">أطول نهار، 15° نحو القطب</button>
+      </div>
+      <label>الموعد في الرسم <select id="mixPrayer"></select></label>
+    </div>
+    <p class="result num" id="mixSummary" style="--c:var(--bar)" aria-live="polite"></p>
+    <h3 id="mixChartTitle"></h3>
+    <div class="chart" id="mixChart" role="img"></div>
+    <h3 id="mixTableTitle">نصيب كل متغير بالدقائق</h3>
+    <div class="scroll"><table id="mixTable" aria-labelledby="mixTableTitle"><thead></thead><tbody></tbody></table></div>
+    <p class="sub heightCaption" id="mixGuide">نطبّق المتغيرات بترتيبها في الجدول، ونصيب كل متغير هو فرق الموعد بعد إضافته إلى ما قبله. الموجب تأخير والسالب تقديم، ومجموع الأنصبة هو الفرق الكلي قبل التقريب. الشرطة تعني أن الموعد لا يتحقق.</p>
+    <details>
+      <summary>لماذا يهم الترتيب؟ وما حدود التجربة؟</summary>
+      <p>تتفاعل المتغيرات فيما بينها: انخفاض الأفق بالارتفاع يغيّر الشروق في العروض العالية أكثر من خط الاستواء. لذلك يتوقف نصيب كل متغير على ما سبقه، أما الفرق الكلي فلا يتغيّر بتغيّر الترتيب.</p>
+      <p>نثبّت فرق توقيت الساعة ليوم الصفحة، ولو تغيّر التاريخ أو خط الطول، حتى تظهر حركة الشمس وحدها. الارتفاع والحرارة والضغط تغيّر الشروق والغروب، ويتبعهما العشاء إذا كان بفاصل ثابت بعد المغرب.</p>
+      <p>المتغيرات هنا مستقلة. في الواقع يقل الضغط مع الارتفاع، فاختر الضغط المناسب للارتفاع الذي تجربه. لكل متغير محاكٍ مستقل يشرحه: <a href="#coordinates">الإحداثيات</a> و<a href="#elevation">الارتفاع</a> و<a href="#refraction">الانكسار الجوي</a> و<a href="#seasons">الفصول الأربعة</a>.</p>
+    </details>
+  </section>
+
   <section id="latitudes" data-label="العروض العالية" aria-labelledby="latitudeTitle">
     <h2 id="latitudeTitle">محاكي خطوط العرض العالية</h2>
     <p class="sub" id="latitudeIntro"></p>
@@ -860,7 +1033,45 @@ h° = −0.833 − (R′ − 34) / 60</code>
     </div>
   </section>
 
-  <section id="qibla" data-label="اتجاه القبلة" aria-labelledby="qiblaTitle">
+  <section id="worldMap" data-label="خريطة العالم" aria-labelledby="worldTitle">
+    <h2 id="worldTitle">خريطة العالم: أين نحن من اليوم؟</h2>
+    <p class="sub" id="worldIntro"></p>
+    <div class="sim num">
+      <label for="worldTime">الساعة</label>
+      <output id="worldClock" for="worldTime"></output>
+      <input type="range" id="worldTime" dir="ltr" min="0" max="1439" step="1">
+      <button type="button" id="worldNow">الآن</button>
+      <button type="button" id="worldHome">مكاني المختار</button>
+    </div>
+    <p class="sub num heightCaption" id="worldUtc"></p>
+    <svg id="worldChart" viewBox="0 0 1080 414" tabindex="0" role="img" aria-describedby="worldGuide"></svg>
+    <ul class="keys" id="worldKeys"></ul>
+    <p class="sub heightCaption" id="worldGuide">القرص الذهبي هو النقطة التي تتعامد عليها الشمس في اللحظة المختارة، والدائرة الحمراء النقطة المختارة، والنقاط الصغيرة المدن المعروفة. اضغط الخريطة أو استخدم الأسهم لتحريك النقطة. <span id="worldNote"></span></p>
+    <div class="worldRead">
+      <div class="num" aria-live="polite">
+        <h3 id="worldSpot"></h3>
+        <p><strong id="worldPeriod"></strong> <span id="worldSun"></span></p>
+        <p id="worldNear"></p>
+        <p id="worldCityClock"></p>
+        <button type="button" id="worldApply"></button>
+      </div>
+      <div class="num">
+        <table id="worldTable" aria-label="مواقيت النقطة المختارة بالوقت الشمسي المتوسط">
+          <thead><tr><th scope="col">الموعد</th><th scope="col">بالوقت الشمسي المتوسط</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="worldFar" class="sub" hidden>لا نعرض جدولًا للنقاط الأبعد من 66° عن خط الاستواء، لأن الحساب بالزوايا لا يصلح فيها معظم السنة.</p>
+      </div>
+    </div>
+    <details>
+      <summary>كيف لُوّنت الخريطة؟ وما حدودها؟</summary>
+      <p>نحسب ميل الشمس وخط الطول الذي تعبره في اللحظة المختارة، ثم ارتفاعها عند كل نقطة. الفجر من بلوغ زاويته حتى الشروق، والظهر من الزوال حتى دخول العصر، والعشاء والليل حتى الفجر التالي. الشروق هنا اسم للفترة من طلوع الشمس حتى الزوال، وليست وقت صلاة مفروضة.</p>
+      <p>الوقت الشمسي المتوسط يعتمد على خط الطول وحده: تأتي الشمس وسط السماء فيه قرب الساعة 12. ساعة البلد قد تختلف عنه ساعة أو أكثر، لأن حدود المناطق الزمنية سياسية ولا نخمّنها لنقطة على الخريطة. اختر المدينة القريبة لترى مواقيتها بساعتها المحلية.</p>
+      <p>الخريطة مبسّطة ومرسومة داخل الصفحة لتعمل بلا إنترنت. السواحل تقريبية، والجزر الصغيرة لا تظهر، ولا تُرسم حدود الدول. في العروض العالية قد يتصل وقت المغرب بالفجر حين لا تبلغ الشمس زاوية العشاء.</p>
+    </details>
+  </section>
+
+  <section id="qibla" data-simple data-label="اتجاه القبلة" aria-labelledby="qiblaTitle">
     <h2 id="qiblaTitle"></h2>
     <p class="sub" id="qiblaSub"></p>
     <div class="qibla" id="qiblaBox">
@@ -877,6 +1088,7 @@ h° = −0.833 − (R′ − 34) / 60</code>
 
   <footer>
     <p>الحساب يجري كله داخل المتصفح. البحث عن مكان بالاسم هو الشيء الوحيد الذي يحتاج الإنترنت: يُرسل الاسم المكتوب إلى خدمة <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> لتعيد إحداثياته ومنطقته الزمنية، وبيانات الأماكن فيها من <a href="https://www.geonames.org/">GeoNames</a>. موقع الشمس محسوب بالمعادلات الفلكية المختصرة، ودقتها في حدود ثوانٍ قليلة.</p>
+    <p>لا تحفظ الصفحة شيئًا على جهازك إلا إذا طلبت: الأماكن التي تضيفها إلى المفضلة، واختياراتك إذا فعّلت تذكّرها. تبقى كلها في هذا المتصفح.</p>
     <p>قد يختلف الناتج دقيقة أو دقيقتين عن التقويم الرسمي لبلدك، لأن الجهات الرسمية تضيف دقائق احتياط وتقرّب بطريقتها، ولأن ارتفاع المكان عن سطح البحر يغيّر الشروق والغروب قليلًا. قسم «مطابقة تقويم رسمي» يقيس هذا الفرق لأي جدول تلصقه. هذه الصفحة لشرح الطريقة، وتقويم بلدك الرسمي هو المرجع في العبادة.</p>
   </footer>
 </main>

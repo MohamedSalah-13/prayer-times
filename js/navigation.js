@@ -3,11 +3,12 @@
 
 const PrayerNavigation = (() => {
   const { $, h } = PrayerUI;
+  const { state, saveHash } = PrayerState;
   const nav = $('sectionNav'), list = $('sectionList'), toggle = $('sectionToggle');
   const groups = [...document.querySelectorAll('main > .sectionGroup')];
   const settings = nav.querySelector('[data-section="settings"]');
   const items = [{ section: $('settings'), button: settings }];
-  let menu, current, pending = false;
+  let menu, current, pending = false, viewChanged;
 
   // نبني الفهرس من الأقسام نفسها حتى تظل الأسماء والترتيب متطابقين.
   for (const group of groups) {
@@ -17,9 +18,8 @@ const PrayerNavigation = (() => {
     const title = h('button', { type: 'button', class: 'navTitle', 'data-group': group.id,
       'aria-expanded': 'false', 'aria-controls': links.id }, summary.querySelector('svg').cloneNode(true), name);
     list.append(h('div', { class: 'navGroup' }, title, links));
-    summary.append(h('span', { class: 'groupCount' }, sections.length === 2 ? 'قسمان' : sections.length + ' أقسام'),
-      h('span', { class: 'groupHint', 'aria-hidden': 'true' }, sections.map(s => s.dataset.label).join(' · ')));
-    items.push({ section: summary, title });
+    summary.append(h('span', { class: 'groupCount' }), h('span', { class: 'groupHint', 'aria-hidden': 'true' }));
+    items.push({ section: summary, title, heading: group });
     for (const section of sections) {
       const button = h('button', { type: 'button', 'data-section': section.id }, section.dataset.label);
       links.append(button);
@@ -47,9 +47,41 @@ const PrayerNavigation = (() => {
     group.addEventListener('toggle', syncGroups);
   }
 
+  // العرض البسيط يُبقي الأقسام المعلَّمة بـ data-simple ومجموعاتها. لا يتغيّر الحساب ولا الاختيارات.
+  const reachable = item => !item.section.hidden && !(item.group || item.heading)?.hidden;
+  const countLabel = n => n === 1 ? 'قسم واحد' : n === 2 ? 'قسمان' : n <= 10 ? n + ' أقسام' : n + ' قسمًا';
+  function showView() {
+    const simple = state.view === 'simple';
+    document.body.dataset.view = state.view;
+    for (const { section, button, group } of items) {
+      if (group) section.hidden = button.hidden = simple && section.dataset.simple === undefined;
+    }
+    for (const group of groups) {
+      const shown = [...group.querySelectorAll('section[data-label]')].filter(section => !section.hidden);
+      group.hidden = !shown.length;
+      list.querySelector(`[data-group="${group.id}"]`).parentElement.hidden = group.hidden;
+      group.querySelector('.groupCount').textContent = countLabel(shown.length);
+      group.querySelector('.groupHint').textContent = shown.map(section => section.dataset.label).join(' · ');
+    }
+    $('viewSimple').setAttribute('aria-pressed', simple);
+    $('viewFull').setAttribute('aria-pressed', !simple);
+    syncGroups();
+  }
+  function setView(view) {
+    if (state.view === view) return;
+    state.view = view;
+    close();
+    showView();
+    saveHash();
+    viewChanged?.();
+  }
+  $('viewSimple').onclick = () => setView('simple');
+  $('viewFull').onclick = () => setView('full');
+
   function syncGroups() {
-    $('expandGroups').disabled = groups.every(group => group.open);
-    $('collapseGroups').disabled = groups.every(group => !group.open);
+    const shown = groups.filter(group => !group.hidden);
+    $('expandGroups').disabled = shown.every(group => group.open);
+    $('collapseGroups').disabled = shown.every(group => !group.open);
     schedule();
   }
   function setGroups(open) {
@@ -94,6 +126,8 @@ const PrayerNavigation = (() => {
   function go(id, focusId = id) {
     close();
     const section = $(id), group = section.closest('.sectionGroup');
+    // الوصول إلى قسم خارج العرض البسيط يعيد العرض المتقدم.
+    if (section.hidden) setView('full');
     if (group) group.open = true;
     if (focusId === id) section.tabIndex = -1;
     $(focusId).focus({ preventScroll: true });
@@ -109,12 +143,12 @@ const PrayerNavigation = (() => {
     const edge = nav.getBoundingClientRect().bottom + 26;
     let next = items[0];
     for (const item of items) {
-      if (item.group && !item.group.open) continue;
+      if (!reachable(item) || (item.group && !item.group.open)) continue;
       if (item.section.getBoundingClientRect().top > edge) break;
       next = item;
     }
-    if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1 && groups.at(-1).open) {
-      next = items.at(-1);
+    if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1 && groups.findLast(group => !group.hidden).open) {
+      next = items.findLast(reachable);
     }
     if (current === next) return;
     current?.button?.removeAttribute('aria-current');
@@ -132,6 +166,6 @@ const PrayerNavigation = (() => {
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', () => { close(); schedule() });
   new ResizeObserver(schedule).observe(document.body);
-  syncGroups();
-  return { go };
+  showView();
+  return { go, onView(handler) { viewChanged = handler } };
 })();

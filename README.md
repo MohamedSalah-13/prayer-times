@@ -8,9 +8,11 @@ Most sites give the times. This one also answers *why*: why Fajr moves later by 
 
 ## What the page shows
 
-The page has 23 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes, method comparison and the check against an official timetable.
+The page has 27 sections in five groups. Daily prayer times opens by default. Select any group heading to expand or collapse it, or use **فتح الكل** and **طيّ الكل** to open or close all five. Shortcuts under the daily cards lead to the calculation steps, annual curve, daily changes, method comparison and the check against an official timetable.
 
 Choose a group and section in the sticky bar. On small screens, open **الأقسام** first. Navigation expands the destination group and focuses the section. **المكان والتاريخ** returns to settings. Down Arrow on a group button focuses its first section. Escape closes the menu. Navigation leaves the selected settings in the URL intact.
+
+**عرض بسيط** keeps only the day's times, night and Duha, the month, fasting and the qibla. **عرض متقدم** brings back the calculations, analysis and simulators. The page opens in the full view.
 
 ### Daily prayer times · المواقيت اليومية
 
@@ -37,11 +39,14 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 ### Interactive simulators · المحاكيات التفاعلية
 
 - **The sun's path through the day**: its height above the horizon hour by hour, with the six times marked on it.
+- **A celestial dome** draws the Sun's path for the chosen day across the half-sphere of the sky, beside its paths at the equinoxes and solstices, and turns when dragged.
 - **A twilight simulator** shows the Sun's center relative to the horizon and the intervals between twilight boundaries and Fajr or Isha.
 - **A shadow simulator for Asr**: a stick and its shadow seen from the side and from above. Move the clock and watch the shadow grow until it passes the noon shadow by the stick's length (or twice it, in the Hanafi school).
+- **The Sun overhead and the vanishing shadow**: the days when the Sun passes the zenith at a latitude, the length of the noon shadow, and its distance from the zenith through the year.
 - **A latitude and longitude simulator** isolates each coordinate on its own chart and compares all six times at the combined position.
 - **An elevation simulator** illustrates horizon dip, compares times with sea level and charts sunrise and sunset differences throughout the year.
 - **An atmospheric refraction simulator** isolates temperature and pressure effects on sunrise and sunset, illustrates the light path and charts annual shifts in seconds.
+- **A simulator of all variables together** changes latitude, longitude, date, elevation, temperature, pressure, method and Asr rule at once, and splits the difference in each time into the share of each variable.
 - **A high-latitude simulator** plots 24 hours of sunlight and twilight, compares three estimates for Fajr and Isha and maps missing events throughout the year.
 - **Earth's orbit and the four seasons** connects orbital position to solar declination, daylight and all six times, with a selectable comparison date.
 - **The analemma and equation of time** plots solar declination against the difference between apparent and mean solar time and isolates the effect on each prayer time.
@@ -49,6 +54,7 @@ Choose a group and section in the sticky bar. On small screens, open **الأق�
 ### Location and qibla · الموقع والقبلة
 
 - **The difference from the capital**, as on the printed timetables hung in mosques: how many minutes to add to or take from the capital's times to get the chosen place's, for the day, the month and the whole year, with a curve that shows why one fixed number only holds for its month. Under it, the same table for the known cities of the country.
+- **A world map** coloured by the part of the day each place is in at a chosen moment, from Fajr to the night, with the point where the Sun is overhead.
 - **The qibla direction**, worked out step by step and drawn on a compass, with the moments when the sun or a shadow points to it: on the chosen day, and on the two days a year the sun stands over the Kaaba.
 
 ## Printing and exporting
@@ -107,6 +113,32 @@ Choose **الليل والضحى** to see Duha on the selected date and the nigh
 The [night](https://binbaz.org.sa/fatwas/17595/كيفية-تقسيم-الليل-لمعرفة-الثلث-الاخير) runs from sunset to the next day's Fajr under the selected method. The midpoint and the start of the last third fall halfway and two thirds through that elapsed interval. The calculation uses unrounded times and applies the local clock offset at each instant, including on nights when clocks change. If sunset or Fajr is unavailable, the page explains why it cannot divide the night.
 
 The [Duha window](https://binbaz.org.sa/fatwas/14700/وقت-صلاة-الضحى-وقيام-الليل) runs from about 15 minutes after sunrise to 15 minutes before solar noon. This is an educational estimate. The Sun's rate of ascent varies with latitude and season. The window is omitted if sunrise is unavailable or the interval is too short.
+
+## Exploring the celestial dome
+
+Choose **القبة السماوية** under the simulators. The observer stands at the centre of a half-sphere of sky. The gold path is the chosen day, with its six times as points and the part below the horizon dashed down to 20°. The other paths are the two solstices and the equinoxes. Move the clock or select a prayer to place the Sun. Drag the drawing, use the arrow keys or move the two sliders to turn it. Select a row of the table to choose its day.
+
+The Sun's position is given by its altitude and its direction clockwise from true north. The path meets the horizon at 90° minus the latitude, and this angle stays the same all year. What moves is the path itself: towards the north in June and towards the south in December. Positions are geometric and leave out refraction, so the points of sunrise and Maghrib lie about 0.83° below the horizon circle.
+
+## Finding the days when the Sun is overhead
+
+Choose **تعامد الشمس**, then enter a latitude from −66° to 66° or pick a tropic, Makkah or the equator. The Sun passes the zenith when its declination equals the latitude, so it happens twice a year between the tropics and never beyond 23.44°. In Makkah in 2026 it falls on 28 May at 12:18 and on 15 July at 12:27.
+
+The day shown is the one whose noon is nearest to that moment, so the Sun can still stand a few tenths of a degree from the zenith. The shadow is that of an upright pole one metre long at solar noon. It treats the Sun as a point, while the real disk is half a degree wide and blurs the edge of a very short shadow. The last table lists the known cities between the tropics, together with the places nearest to them. The latitude tried here stays out of the link.
+
+## Changing all variables together
+
+Choose **المتغيرات معًا** and move any of the eight controls, or start from one of the two examples. What you leave alone follows the page. The variables are applied in the order of the table, and the share of each is the change in the time after adding it to those before it. The shares add up to the whole difference before rounding.
+
+In Cairo on 21 June 2026, an elevation of 2000 m moves Maghrib 7.5 minutes later, cooling the air from 10 to −10 °C adds 0.2 minutes and lowering the pressure from 1010 to 800 hPa takes back 0.7.
+
+The variables affect one another, so another order gives other shares and the same total. The clock offset of the page's day is held fixed, so changing the date or longitude shows the movement of the Sun alone. Elevation, temperature and pressure move sunrise and sunset, and Isha when it is a fixed interval after Maghrib. In reality pressure falls with elevation, so choose a pressure that suits the height you try. The experiment is not saved to the link.
+
+## Reading the world map
+
+Choose **خريطة العالم**. Colours show the part of the day at every point for the chosen moment and method. The gold disk is where the Sun is overhead. Move the clock, or press **الآن** to return to the present moment. Click the map or use the arrow keys to move the point. The page then shows the Sun's altitude there, the nearest known city and its local time, and a button that opens the times of that city.
+
+The times of a point are given in mean solar time, which depends on longitude alone. The clock of a country can differ from it by an hour or more, and the page does not guess the time zone of a point. No table is shown beyond 66° from the equator. The map is a simplified drawing kept inside the page, so it works offline. Its coasts are accurate to about one degree, small islands are missing and no borders are drawn.
 
 ## Exploring latitude and longitude
 
@@ -203,9 +235,26 @@ The last table repeats the gaps at latitudes from 10° to 60° in the same hemis
 
 Everything else runs in the browser with no connection and no server.
 
+## Keeping your choices and favourite places
+
+The page writes nothing to the device until you ask.
+
+- **تذكّر اختياراتي على هذا الجهاز** keeps the place, method, Asr rule, rounding, safety minutes and view, and restores them the next time the page opens without a link. The date is not kept. Clearing the box erases them.
+- **أضف المكان إلى المفضلة** keeps up to 24 places. Each remembers its method, Asr rule, rounding and safety minutes. Select one to return to it, or press × to remove it.
+
+A link that carries choices comes before the kept ones and does not replace them until you change something. Both lists stay in this browser and are not sent anywhere. They include coordinates that you typed or took from the device, and those coordinates still stay out of the link. If the browser blocks storage, the page works as before and says that nothing was saved.
+
 ## Running it
 
 Open `index.html` directly in a browser. When copying the project, keep the `css/` and `js/` folders alongside it. No installation, build step or server is required.
+
+To keep the page as one file, take `prayer-times.html` from the [releases](https://github.com/MohamedSalah-13/prayer-times/releases), where it is attached to every release after 1.1.0. It holds the styles and scripts inside it. To make it yourself, run:
+
+```
+node build.mjs
+```
+
+The file is written to `dist/prayer-times.html`. Pass another path to write it elsewhere.
 
 ## Source layout
 
@@ -221,6 +270,10 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/extremes.js` | Earliest and latest sunrise and sunset, their distance from the solstices, the chart around a solstice and the latitude table |
 | `js/comparison.js` | Comparisons between methods and cities |
 | `js/timetable.js`, `js/verify.js` | Reading a pasted timetable and summarising its differences, and the section that shows them |
+| `js/storage.js`, `js/favourites.js` | What is kept on the device, favourite places and remembered choices |
+| `js/dome.js`, `js/zenith.js` | The celestial dome, and the days when the Sun is overhead |
+| `js/combined.js` | All variables together and the share of each |
+| `js/land.js`, `js/worldmap.js` | Simplified coasts, and the map of the parts of the day |
 | `js/coordinates.js` | Coordinate controls, individual effects and combined times |
 | `js/elevation.js` | Horizon diagram, comparison at two heights and annual differences |
 | `js/refraction.js` | Light path, temperature and pressure comparisons and annual shifts in seconds |
@@ -229,9 +282,10 @@ Open `index.html` directly in a browser. When copying the project, keep the `css
 | `js/yearpreview.js`, `js/analemma.js` | Shared annual preview controls, analemma plot, solar clocks and equation effects |
 | `js/solar.js`, `js/fasting.js`, `js/qibla.js` | Sun path and shadows, fasting and qibla |
 | `js/twilight.js` | Horizon diagram, twilight times and solar depression controls |
-| `js/navigation.js` | Group controls, section menus, focus and current section highlighting |
+| `js/navigation.js` | Simple and full views, group controls, section menus, focus and current section highlighting |
 | `js/formats.js`, `js/exports.js`, `js/images.js` | CSV and ICS formatting, date selection, printing and chart downloads |
 | `js/app.js` | Controls, search and startup |
+| `build.mjs` | Joins the page, styles and scripts into one file |
 
 The browser runs the local classic scripts in the order listed in `index.html` using `defer`. Keep `app.js` last so the features it uses are ready at startup.
 
@@ -245,7 +299,7 @@ Run all checks with Node.js from the project directory.
 node check.mjs
 ```
 
-Each suite can also run on its own, for example `node tests/twilight.test.mjs` for morning and evening twilight. The files suite checks local assets. The other suites cover the engine, daily changes and comparisons. The workflow in `.github/workflows/tests.yml` runs the checks on pushes and pull requests.
+Each suite can also run on its own, for example `node tests/twilight.test.mjs` for morning and evening twilight. The files suite checks local assets. The other suites cover the engine, daily changes and comparisons. The workflow in `.github/workflows/tests.yml` runs the checks on pushes and pull requests. `.github/workflows/release.yml` runs them again when a release is published, then builds the single file and attaches it.
 
 The offline checks also cover all 58 cities every day of 2026, verify the order of events and reconcile the individual effects with unrounded time differences. They cover date boundaries, clock changes and Ramadan nights, and compare all 15 presets every day of 2028 in Cairo, Makkah and London. No additional packages are required.
 
@@ -273,6 +327,18 @@ Run `node tests/verify.test.mjs` to check reading pasted timetables in several n
 
 Run `node tests/refraction.test.mjs` to check reference agreement, shift directions and solar altitudes in 58 cities, plus disappearing and returning horizon crossings at both latitude limits in a leap year.
 
+Run `node tests/dome.test.mjs` to check that the drawing of the dome keeps lengths and angles from every side, and the directions of sunrise and sunset in 58 cities against the sunrise equation.
+
+Run `node tests/zenith.test.mjs` to check the days when the Sun is overhead at latitudes between the tropics, the known dates for the Kaaba from 2024 to 2028, and that they never occur beyond the tropics.
+
+Run `node tests/combined.test.mjs` to check in 58 cities that the shares add up to the whole difference in two different orders, and that each variable alone agrees with its own simulator.
+
+Run `node tests/worldmap.test.mjs` to check the point where the Sun is overhead, the part of the day at 58 cities against the page's own times, and the drawn land against the cities and open sea.
+
+Run `node tests/storage.test.mjs` to check what is kept on the device: nothing before you ask, links before kept choices, typed coordinates out of the link, favourites, and damaged or blocked storage.
+
+Run `node tests/build.test.mjs` to check that the single file holds every script in order with nothing left to load.
+
 ## Limits to know about
 
 - Results can differ by a minute or two from a country's official timetable, because official bodies add safety minutes and round in their own way, and the page adds such minutes only when you enter them, and because elevation shifts sunrise and sunset slightly. The official timetable of your country remains the reference for worship.
@@ -282,6 +348,7 @@ Run `node tests/refraction.test.mjs` to check reference agreement, shift directi
 - If the browser lacks the Umm al-Qura calendar, the page shows a notice for this method, keeps the 90-minute interval and hides the Ramadan timetable.
 - Ramadan is placed by the Umm al-Qura calendar as the browser knows it. The real start can be a day earlier or later, by the sighting of the moon in each country.
 - The qibla is given from true north. A compass reads from magnetic north, which is a few degrees off, differently in each place.
+- The world map is drawn by hand to about one degree. It is not a source for coasts or borders, and the times of a point on it are not in the clock of its country.
 - Main location selection extends to 66° north or south. The high-latitude simulator extends to 89° in both hemispheres.
 
 ## License
