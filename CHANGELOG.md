@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.0] - 2026-12-21
 
 Four new sections bring the page to 27 sections, with 12 simulators and a world map.
 
