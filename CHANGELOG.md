@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [1.3.0] - 2026-12-21
+
+The daily timetable now works up to 89° from the equator, takes the height of the place and the Hijri date of your country into account, and finds more than 800 cities offline. Its figures were compared with official timetables for the first time.
 
 ### Upgrade notes
 
@@ -17,7 +19,7 @@
 
 ### Changed
 
-- The accuracy of the page was measured for the first time against timetables of five official bodies. The README gives the results.
+- The README now gives the measured difference between the page and the timetables of five official bodies, in Egypt, Türkiye, Malaysia, Singapore and Brunei. The other methods have not been compared yet.
 
 ## [1.2.0] - 2026-12-21
 
