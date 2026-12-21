@@ -1,10 +1,10 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-21
-- **Commit:** the branch `feat/complete-partial-items`, started from ef510c9 (`main`)
+- **Commit:** 538b2da (`main`, v1.3.0)
 - **Summary:** 37 done · 0 in progress · 0 remaining
-- **Release:** v1.2.0 is tagged at 7ea93c6 and published. The six items finished in this review are unreleased.
-- **Checks:** `node check.mjs` passes (28 suites, about 65 seconds). The whole page now runs inside the checks. It was also opened in a local browser at 707 px and 375 px with no console errors: the offline search and its online additions, the minutes of Türkiye's authority, height, the Hijri correction, the simple view, Tromsø on 21 June with estimates in the cards and the month, an SVG file read back as valid, and the single file from disk in the app's own preview. The two colour schemes were not compared, and printing on paper and a separate browser were not tried for this work. No CI run exists for it yet.
+- **Release:** v1.3.0 is tagged at 538b2da and published, with the six items that were last in progress (#13). The release workflow attached `prayer-times.html`, whose checksum matches a local `node build.mjs`. Nothing is unreleased.
+- **Checks:** `node check.mjs` passes (28 suites, about 65 seconds, or about 40 with six suites at a time). The whole page now runs inside the checks. It was also opened in a local browser at 707 px and 375 px with no console errors: the offline search and its online additions, the minutes of Türkiye's authority, height, the Hijri correction, the simple view, Tromsø on 21 June with estimates in the cards and the month, an SVG file read back as valid, and the single file from disk in the app's own preview. The two colour schemes were not compared, and printing on paper and a separate browser were not tried for this work. The CI run for 538b2da on `main` passed, and the GitHub Pages deployment for the same commit succeeded.
 
 The "remaining" list comes from the roadmap agreed in an earlier development session (11 proposed features, all of them now done). The roadmap itself is not a file in the repository; this list is its only record. No TODO markers, unimplemented stubs or skipped tests exist. No issues are open.
 
@@ -45,7 +45,7 @@ The "remaining" list comes from the roadmap agreed in an earlier development ses
 - [x] Accuracy verification: a sample of the 2026 timetables of Egypt, Türkiye, Malaysia, Singapore and Brunei is kept with its sources and compared on every run. It showed that Fajr for Malaysia was still at 20°, now corrected to 18° — `tests/official.json`, `tests/official.test.mjs`, `js/catalog.js` (`METHODS`)
 - [x] Hijri date correction of one or two days either way, followed by Ramadan and by Isha on its nights — `js/calculations.js` (`hijriOn`, `hijriBasis`), `js/engine.js` (`ishaInterval`), `tests/place.test.mjs`
 - [x] Offline places: 779 places beside the 58 cities, with a search that forgives spelling in Arabic and English — `js/places.js` (`find`), `js/app.js` (`search`), `tests/place.test.mjs`
-- [x] Tests of the page itself: charts, controls, export dialogs, image files, search and kept choices, run without a browser or packages — `tests/dom.mjs`, `tests/page.test.mjs`
+- [x] Tests of the page itself: charts, controls, export dialogs, image files, search and kept choices, run without a browser or packages — `tests/dom.mjs`, `tests/page.test.mjs` (these last six: commit 0c3e50a, released in v1.3.0)
 
 ## In progress
 Nothing.
@@ -56,7 +56,7 @@ Nothing. Every item of the roadmap is done.
 Known gaps, none of them agreed work:
 - Twelve of the sixteen methods have not been compared with an official timetable. Kuwait, Qatar, Dubai, Morocco, Algeria, Tunisia, Indonesia and France are country methods among them.
 - The sample for Egypt covers many cities on one day, and Brunei three days in one month.
-- The offline list lacks about eighteen capitals, most of them on small islands. The online search finds them.
+- The offline list lacks about eighteen capitals, most of them on small islands. They need the online search or typed coordinates.
 - The stand-in for the browser does no layout, so the look of the page is still checked by eye.
 
 ## Open questions
@@ -77,3 +77,4 @@ Known gaps, none of them agreed work:
 - 2026-12-21 (after ca56ed9, branch `feat/remaining-roadmap`): Added the last seven roadmap items: the celestial dome, the Sun overhead, all variables together, the world map, favourites and remembered choices, the simple view and the single-file build with its release workflow. The page now has 27 sections, 12 simulators, 37 scripts and 24 test suites. "Settings" moved out of the items in progress because choices can now be kept on the device.
 - 2026-12-21 (7ea93c6, v1.2.0): No code change since the previous entry. The seven roadmap items are merged to `main` (#10), and v1.2.0 is published with them and the day summary. The release workflow ran for the first time and attached the single-file page. Counts unchanged.
 - 2026-12-21 (branch `feat/complete-partial-items`, after ef510c9): Finished the six items that were in progress: height, high latitudes, comparison with official timetables, the Hijri correction, offline places and tests of the page itself. The question about official figures is settled: a small sample is kept with its sources. The page still has 27 sections and 12 simulators. It now has 38 scripts, 16 methods and 28 test suites.
+- 2026-12-21 (538b2da, v1.3.0): No code change since the previous entry. The six items are merged to `main` (#13), and v1.3.0 is published with them. The release workflow attached the single-file page. Counts unchanged.
