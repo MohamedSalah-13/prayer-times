@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0] - 2026-12-21
+
+Eight more calculation methods were compared with the timetables of their own authorities, and their angles proved right. The minutes that six of these authorities add can now be entered with one press, and places whose legal time changed in 2026 show the right hour on older browsers.
 
 ### Upgrade notes
 
@@ -12,7 +14,7 @@
 
 ### Changed
 
-- The README now gives the measured difference from the official timetables of eight more countries: Saudi Arabia, Pakistan, the United Arab Emirates, Qatar, Morocco, Algeria, Tunisia and Indonesia. Their angles and intervals in the page were found correct. Four methods are still not compared: the Muslim World League, ISNA, Kuwait and France.
+- The README now gives the measured difference from the timetables of eight more bodies, in Saudi Arabia, Pakistan, the United Arab Emirates, Qatar, Morocco, Algeria, Tunisia and Indonesia. Four methods have not been compared yet: the Muslim World League, ISNA, Kuwait and France.
 
 ### Fixed
 
