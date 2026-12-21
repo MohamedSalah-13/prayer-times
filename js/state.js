@@ -18,6 +18,8 @@ const PrayerState = (() => {
     rounding: 'nearest',
     // دقائق الاحتياط التي تُضاف إلى كل موعد في الجدول، وتُطرح إن كانت سالبة.
     adjust: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+    // simple للأقسام اليومية والقبلة وحدها، أو full لكل الأقسام.
+    view: 'full',
   };
   const useCity = id => {
     const c = CITIES.find(c => c.id === id);
@@ -38,59 +40,111 @@ const PrayerState = (() => {
     return true;
   }
 
-  useCity(state.city);
-  // الرابط يحفظ الاختيار ومعه المكان الذي جاء من البحث. الإحداثيات المكتوبة باليد أو المأخوذة من الجهاز لا تُكتب فيه
-  (() => {
-    const q = new URLSearchParams(location.hash.slice(1));
-    const invalid = [];
-    if (q.has('c')) {
-      if (!useCity(q.get('c'))) invalid.push('المدينة');
-    } else if (q.has('z') || q.has('lat') || q.has('lng')) {
-      if (!usePlace(q.get('n') || '', q.get('lat'), q.get('lng'), q.get('z'), 'mwl', q.get('cc'))) invalid.push('الموقع');
-    }
-    if (CITIES.some(c => c.id === q.get('r'))) state.ref = q.get('r');
-    const date = E.parseDate(q.get('d'));
-    followToday = !date;
-    Object.assign(state, date || E.localDate(state.zone));
-    if (q.has('d') && !date) invalid.push('التاريخ');
+  // يقرأ المكان من الرابط أو مما حُفظ على الجهاز. null إن لم يُذكر فيه مكان.
+  // own تميّز إحداثيات المستخدم في المحفوظ على جهازه، فتبقى خارج الرابط بعد استرجاعها.
+  function readPlace(q, kept) {
+    if (q.has('c')) return useCity(q.get('c'));
+    if (!q.has('z') && !q.has('lat') && !q.has('lng')) return null;
+    const done = usePlace(q.get('n') || '', q.get('lat'), q.get('lng'), q.get('z'), 'mwl', q.get('cc'));
+    if (done && kept && q.get('own') === '1') state.found = false;
+    return done;
+  }
+  // ما يحدد مواقيت المكان: الطريقة وزواياها والعصر والتقريب ودقائق الاحتياط. ما لم يُذكر يأخذ قيمته الافتراضية.
+  function readRules(q, invalid = []) {
+    Object.assign(state, { ramadanIsha: E.hasHijri && q.get('ramadan') !== '0', fajr: 18, isha: 17, asr: q.get('a') === '2' ? 2 : 1,
+      rounding: q.get('round') === 'safe' ? 'safe' : 'nearest', adjust: E.parseAdjust('0_0_0_0_0_0') });
     if (Object.hasOwn(METHODS, q.get('m')) || q.get('m') === 'custom') state.method = q.get('m');
     else if (q.has('m')) invalid.push('طريقة الحساب');
-    if (q.get('ramadan') === '0') state.ramadanIsha = false;
     for (const k of ['fajr', 'isha']) {
       if (!q.has(k[0])) continue;
       const v = +q.get(k[0]);
       if (v >= 9 && v <= 21 && Number.isInteger(v * 10)) state[k] = v;
       else invalid.push('زاوية ' + NAME[k]);
     }
-    if (q.get('a') === '2') state.asr = 2;
-    if (q.get('round') === 'safe') state.rounding = 'safe';
-    else if (q.has('round')) invalid.push('التقريب');
+    if (q.has('round') && q.get('round') !== 'safe') invalid.push('التقريب');
     if (q.has('adj')) {
       const adjust = E.parseAdjust(q.get('adj'));
       if (adjust) state.adjust = adjust;
       else invalid.push('دقائق الاحتياط');
     }
+  }
+
+  useCity(state.city);
+  // الرابط يحفظ الاختيار ومعه المكان الذي جاء من البحث. الإحداثيات المكتوبة باليد أو المأخوذة من الجهاز لا تُكتب فيه.
+  // يُقدَّم الرابط على ما حُفظ في الجهاز. إذا لم يذكر الرابط مكانًا أخذنا المكان المحفوظ.
+  (() => {
+    const kept = new URLSearchParams(PrayerStorage.choices() || ''), linked = location.hash.length > 1;
+    const q = linked ? new URLSearchParams(location.hash.slice(1)) : kept;
+    const invalid = [];
+    const place = readPlace(q, !linked);
+    if (place === false) invalid.push(q.has('c') ? 'المدينة' : 'الموقع');
+    if (place === null && linked) readPlace(kept, true);
+    if (CITIES.some(c => c.id === q.get('r'))) state.ref = q.get('r');
+    const date = E.parseDate(q.get('d'));
+    followToday = !date;
+    Object.assign(state, date || E.localDate(state.zone));
+    if (q.has('d') && !date) invalid.push('التاريخ');
+    readRules(q, invalid);
     if (Object.hasOwn(NAME, q.get('p'))) state.prayer = q.get('p');
     else if (q.has('p')) invalid.push('الصلاة');
-    if (invalid.length) $('inputNote').textContent = 'استُخدمت القيم الافتراضية للبيانات غير الصالحة في الرابط (' + invalid.join('، ') + ').';
+    if (q.get('v') === 'simple') state.view = 'simple';
+    if (invalid.length) $('inputNote').textContent = `استُخدمت القيم الافتراضية للبيانات غير الصالحة في ${linked ? 'الرابط' : 'الاختيارات المحفوظة'} (${invalid.join('، ')}).`;
     if (q.get('dst') === '0') state.dst = false;
   })();
-  const saveHash = () => {
-    const q = new URLSearchParams();
+
+  // own تُكتب فيما يُحفظ على الجهاز وحده، ولا يُمرَّر إلى الرابط.
+  function writePlace(q, own) {
     if (state.city !== 'other') q.set('c', state.city);
-    else if (state.found) { q.set('n', state.place); q.set('lat', state.lat); q.set('lng', state.lng); q.set('z', state.zone); if (state.cc) q.set('cc', state.cc) }
-    if (!followToday) q.set('d', iso(state));
+    else if (state.found || own) {
+      q.set('n', state.place); q.set('lat', state.lat); q.set('lng', state.lng); q.set('z', state.zone);
+      if (state.cc) q.set('cc', state.cc);
+      if (!state.found) q.set('own', '1');
+    }
+  }
+  function writeRules(q) {
     q.set('m', state.method);
     if (E.hasHijri && !state.ramadanIsha) q.set('ramadan', '0');
     if (state.method === 'custom') { q.set('f', state.fajr); q.set('i', state.isha) }
     if (state.asr === 2) q.set('a', '2');
     if (state.rounding === 'safe') q.set('round', 'safe');
     if (E.adjustText(state.adjust)) q.set('adj', E.adjustText(state.adjust));
+  }
+  function choices(own) {
+    const q = new URLSearchParams();
+    writePlace(q, own);
+    if (!followToday && !own) q.set('d', iso(state));
+    writeRules(q);
     q.set('p', state.prayer);
     if (!state.dst) q.set('dst', '0');
     if (state.ref) q.set('r', state.ref);
-    history.replaceState(null, '', '#' + q);
+    if (state.view === 'simple') q.set('v', 'simple');
+    return String(q);
+  }
+  // فتح رابط لا يبدّل المحفوظ. يُكتب المحفوظ عندما يغيّر المستخدم شيئًا بعد فتح الصفحة.
+  let last = null;
+  const saveHash = () => {
+    history.replaceState(null, '', '#' + choices(false));
+    const own = choices(true);
+    if (last !== null && own !== last && remembering()) PrayerStorage.saveChoices(own);
+    last = own;
   };
+  // وجود المحفوظ نفسه هو علامة التذكّر، فتتفق عليها كل نوافذ الصفحة.
+  const remembering = () => PrayerStorage.choices() !== null;
+  const remember = on => on ? PrayerStorage.saveChoices(choices(true)) : PrayerStorage.clearChoices();
+
+  // المكان المفضل: مكانه وإعدادات مواقيته، دون التاريخ وما يخص العرض.
+  function placeQuery() {
+    const q = new URLSearchParams();
+    writePlace(q, true);
+    writeRules(q);
+    return String(q);
+  }
+  function restorePlace(query) {
+    const q = new URLSearchParams(query);
+    if (!readPlace(q, true)) return false;
+    readRules(q);
+    return true;
+  }
 
   let refresh;
   function onChange(handler) { refresh = handler }
@@ -113,5 +167,5 @@ const PrayerState = (() => {
   // هل تتبع الصفحة «اليوم» في المكان، أم ثُبّت تاريخها في الرابط؟
   const following = () => followToday;
 
-  return { state, myZone, useCity, usePlace, validZone, saveHash, selectDate, placeChanged, onChange, following };
+  return { state, myZone, useCity, usePlace, validZone, saveHash, remember, remembering, placeQuery, restorePlace, selectDate, placeChanged, onChange, following };
 })();

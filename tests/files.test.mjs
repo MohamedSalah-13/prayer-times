@@ -27,8 +27,8 @@ const expected = {
   daily: ['times', 'night', 'monthly', 'fasting'],
   astronomy: ['stepsSection', 'compare', 'science'],
   analysis: ['annual', 'effects', 'allTimes', 'extremes', 'verify'],
-  simulators: ['sunPath', 'twilight', 'shadow', 'coordinates', 'elevation', 'refraction', 'latitudes', 'seasons', 'analemma'],
-  location: ['cities', 'qibla'],
+  simulators: ['sunPath', 'dome', 'twilight', 'shadow', 'zenith', 'coordinates', 'elevation', 'refraction', 'combined', 'latitudes', 'seasons', 'analemma'],
+  location: ['cities', 'worldMap', 'qibla'],
 };
 assert.deepEqual(groups.map(m => m[1]), Object.keys(expected));
 for (const [, key, open, body] of groups) {
@@ -42,6 +42,9 @@ const sections = [...page.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(m => m
 assert.deepEqual(sections, Object.values(expected).flat(), 'All sections must have a group and a label');
 for (const [, id] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(sections.includes(id), id);
 assert.match(page, /data-section="settings"/);
+// The simple view keeps the daily sections and the Qibla.
+const simple = [...page.matchAll(/<section id="([^"]+)" data-simple /g)].map(m => m[1]);
+assert.deepEqual(simple, [...expected.daily, 'qibla']);
 const targets = ['settings', 'sectionNav', 'sectionList', 'sectionToggle', 'expandGroups', 'collapseGroups', ...Object.keys(expected), ...sections];
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 for (const id of targets) assert.equal(ids.filter(value => value === id).length, 1, `Missing or duplicate target: ${id}`);

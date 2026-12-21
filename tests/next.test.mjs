@@ -26,7 +26,7 @@ const keys = list => Array.from(list, e => e.key);
 // 2. The page's own scripts, in the order the page loads them, with a clock, timers and nodes that belong to the test.
 // They run as one function in this realm: inside a node:vm context the wide checks below take several times longer.
 const globals = ['document', 'location', 'history', 'setTimeout', 'clearTimeout', 'Date', 'module'];
-const load = new Function(...globals, ['engine', 'catalog', 'ui', 'state', 'calculations', 'next']
+const load = new Function(...globals, ['engine', 'catalog', 'ui', 'storage', 'state', 'calculations', 'next']
   .map(name => readFileSync(new URL(`../js/${name}.js`, import.meta.url), 'utf8')).join('\n')
   + '\nreturn { S: PrayerState, C: PrayerCalculations, N: PrayerNext };');
 function page(hash, now) {

@@ -223,23 +223,27 @@ const PrayerEngine = (() => {
     return horizonEdges(solve, -0.833 - horizonDip(height));
   }
 
-  // تجربة عند أفق مفتوح. نغيّر انكسار الحافة العليا بالدقائق القوسية فقط،
-  // ونحافظ على زاوية الصفحة المقربة عند الضغط والحرارة المرجعيين.
-  function refractionEdges(o, temperature, pressure) {
+  // انكسار الحافة العليا عند أفق مفتوح بالدقائق القوسية، وقيمته 34 عند الضغط والحرارة المرجعيين.
+  function refractionArc(temperature, pressure) {
     if (!Number.isFinite(temperature) || temperature < -30 || temperature > 50 ||
         !Number.isFinite(pressure) || pressure < 800 || pressure > 1050) {
       throw new RangeError('Outside the atmospheric simulation range');
     }
-    const arcmin = 34 * (pressure / 1010) * (283 / (273 + temperature));
-    const alt = -0.833 - (arcmin - 34) / 60;
-    return { arcmin, ...horizonEdges(daySolver(o), alt) };
+    return 34 * (pressure / 1010) * (283 / (273 + temperature));
+  }
+  // نغيّر انكسار الحافة العليا وحده، ونحافظ على زاوية الصفحة المقربة عند المرجع.
+  function refractionEdges(o, temperature, pressure) {
+    const arcmin = refractionArc(temperature, pressure);
+    return { arcmin, ...horizonEdges(daySolver(o), -0.833 - (arcmin - 34) / 60) };
   }
 
   // o: y m d lat lng tz، fajr و isha زاويتان تحت الأفق، ishaMin دقائق بعد المغرب بدل الزاوية، asr 1 أو 2
   // elevation ارتفاع تجريبي بالمتر، وصفر افتراضيًا لجميع المواقيت الأساسية.
+  // air حرارة وضغط تجريبيان { temperature, pressure }، والمرجع افتراضيًا.
   function compute(o) {
     const solve = daySolver(o);
-    const { sunrise, maghrib } = elevationEdges(o, o.elevation ?? 0, solve);
+    const lift = o.air ? (refractionArc(o.air.temperature, o.air.pressure) - 34) / 60 : 0;
+    const { sunrise, maghrib } = horizonEdges(solve, -0.833 - horizonDip(o.elevation ?? 0) - lift);
     const out = {
       fajr: dawn(solve, o.fajr),
       sunrise,
@@ -252,6 +256,18 @@ const PrayerEngine = (() => {
       ? { ...out.maghrib, fixed: minutes, time: out.maghrib.time + minutes / 60 }
       : dusk(solve, o.isha);
     return out;
+  }
+
+  // نطبّق التغييرات واحدًا بعد الآخر على اليوم نفسه، فنصيب كل تغيير هو الفرق عمّا قبله ومجموعها هو الفرق الكلي.
+  // إذا غاب الموعد في إحدى الخطوات تعذّر نصيبها ونصيب التي تليها، ويبقى الفرق الكلي بين الطرفين.
+  function stepwise(origin, changes) {
+    let o = origin, before = compute(origin);
+    return changes.map(change => {
+      o = { ...o, ...change };
+      const times = compute(o), last = before;
+      before = times;
+      return { times, gaps: Object.fromEntries(ADJUSTED.map(key => [key, minuteGap(times[key].time, last[key].time)])) };
+    });
   }
 
   // أقصر إزاحة شرقًا أو غربًا حتى لا يتحوّل عبور خط 180° إلى فرق يوم كامل.
@@ -335,21 +351,101 @@ const PrayerEngine = (() => {
     return { night, duha };
   }
 
+  // المسافة بين نقطتين على سطح الأرض بالكيلومتر.
+  function arcDistance(lat, lng, toLat, toLng) {
+    const a = sin((toLat - lat) / 2) ** 2 + cos(lat) * cos(toLat) * sin((toLng - lng) / 2) ** 2;
+    return 2 * 6371.0088 * Math.asin(Math.sqrt(a));
+  }
   // اتجاه القبلة من الشمال الحقيقي مع عقارب الساعة، والمسافة إلى الكعبة على سطح الأرض بالكيلومتر
   const KAABA = { lat: 21.4225, lng: 39.8262 };
   function qibla(lat, lng) {
     const dLng = KAABA.lng - lng, top = sin(dLng), bottom = cos(lat) * tan(KAABA.lat) - sin(lat) * cos(dLng);
-    const a = sin((KAABA.lat - lat) / 2) ** 2 + cos(lat) * cos(KAABA.lat) * sin(dLng / 2) ** 2;
-    return { dLng, top, bottom, bearing: fix(Math.atan2(top, bottom) / RAD, 360), distance: 2 * 6371.0088 * Math.asin(Math.sqrt(a)) };
+    return { dLng, top, bottom, bearing: fix(Math.atan2(top, bottom) / RAD, 360), distance: arcDistance(lat, lng, KAABA.lat, KAABA.lng) };
   }
 
   // ارتفاع الشمس واتجاهها (من الشمال مع عقارب الساعة) عند ساعة معينة من يوم o
+  // عند السمت تمامًا قد يتجاوز المجموع الواحد بخطأ التقريب، فنقصره حتى لا يضيع الارتفاع.
+  const altitude = (lat, decl, H) => asin(Math.max(-1, Math.min(1, sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(H))));
   function sunAt(o, hours) {
     const s = sun(julian(o.y, o.m, o.d) + (hours - o.tz) / 24), H = 15 * (hours - (12 + o.tz - o.lng / 15 - s.eqt));
     return {
-      alt: asin(sin(o.lat) * sin(s.decl) + cos(o.lat) * cos(s.decl) * cos(H)),
+      alt: altitude(o.lat, s.decl, H),
       az: fix(Math.atan2(-sin(H) * cos(s.decl), cos(o.lat) * sin(s.decl) - sin(o.lat) * cos(s.decl) * cos(H)) / RAD, 360),
     };
+  }
+
+  // إسقاط نقطة من القبة السماوية على الشاشة لناظر من خارجها، ونصف قطر القبة واحد.
+  // turn الاتجاه الذي ينظر نحوه من الشمال مع عقارب الساعة، وtilt ارتفاع عينه عن مستوى الأفق.
+  // x إلى اليمين وy إلى أعلى، وnear موجب للنقاط الأقرب إلى الناظر من مركز القبة.
+  function domePoint(alt, az, turn, tilt) {
+    const ahead = cos(alt) * cos(az - turn), up = sin(alt);
+    return { x: cos(alt) * sin(az - turn), y: up * cos(tilt) + ahead * sin(tilt), near: up * sin(tilt) - ahead * cos(tilt) };
+  }
+
+  // الزوال الشمسي بالتوقيت العالمي وميل الشمس لحظته. لا يعتمد على خط العرض.
+  function solarNoon(y, m, d, lng) {
+    let ut = 12 - lng / 15, position;
+    for (let i = 0; i < 4; i++) {
+      position = sun(julian(y, m, d) + ut / 24);
+      ut = 12 - lng / 15 - position.eqt;
+    }
+    return { ut, decl: position.decl };
+  }
+  // بُعد الشمس عن السمت عند زوال كل يوم من السنة، وأيام التعامد: أقرب زوال إلى لحظة تساوي الميل وخط العرض.
+  // gap موجب إذا كانت الشمس جنوب السمت. closest أقرب يوم في السنة، ولو لم يحدث تعامد.
+  function zenithYear(y, lat, lng) {
+    const length = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 864e5;
+    // يوم قبل السنة ويوم بعدها، حتى لا يضيع تعامد يقع بين سنتين قرب مدار الجدي.
+    const all = Array.from({ length: length + 2 }, (_, i) => {
+      const noon = solarNoon(y, 1, i, lng);
+      return { ...noon, gap: lat - noon.decl };
+    });
+    const crossed = new Set();
+    for (let i = 0; i <= length; i++) {
+      const a = all[i].gap, b = all[i + 1].gap;
+      if (a === 0 || a * b < 0) crossed.add(Math.abs(a) <= Math.abs(b) ? i : i + 1);
+    }
+    const noons = all.slice(1, -1);
+    return {
+      noons, days: [...crossed].map(i => i - 1).filter(i => i >= 0 && i < length),
+      closest: noons.reduce((best, noon, i) => Math.abs(noon.gap) < Math.abs(noons[best].gap) ? i : best, 0),
+    };
+  }
+
+  // النقطة التي تتعامد عليها الشمس عند لحظة (ملّي ثانية منذ 1970).
+  function subsolar(instant) {
+    const { decl, eqt } = sun(instant / 864e5 + 2440587.5);
+    const hours = fix(instant / 36e5, 24);
+    return { lat: decl, lng: fix(-15 * (hours - 12 + eqt) + 180, 360) - 180 };
+  }
+  // فترة اليوم من موقع الشمس وحده: H زاوية الساعة من −180 إلى 180، والصباح سالب.
+  // الشروق هنا اسم للفترة من الشروق إلى الزوال، والعشاء اسم لليل حتى الفجر.
+  function sunPeriod(lat, decl, H, rule, asr = 1) {
+    const alt = altitude(lat, decl, H);
+    if (alt >= -0.833) return H < 0 ? 'sunrise' : alt > asrAltitude(asr, lat, decl) ? 'dhuhr' : 'asr';
+    if (H < 0) return alt >= -rule.fajr ? 'fajr' : 'isha';
+    if (!rule.ishaMin) return alt > -rule.isha ? 'maghrib' : 'isha';
+    const cosH = (sin(-0.833) - sin(lat) * sin(decl)) / (cos(lat) * cos(decl));
+    // الفاصل الثابت يُقاس من الغروب. إذا لم يحدث غروب فلا مغرب يُقاس منه.
+    return Math.abs(cosH) <= 1 && H - acos(cosH) < rule.ishaMin / 4 ? 'maghrib' : 'isha';
+  }
+  // امتدادات الفترات على خط عرض واحد: كل امتداد من زاوية ساعة إلى أخرى، وحدوده بالتنصيف لأقل من عُشر درجة.
+  function periodRuns(lat, decl, rule, asr) {
+    const kind = H => sunPeriod(lat, decl, H, rule, asr), runs = [{ from: -180, kind: kind(-180) }];
+    for (let H = -180; H < 180; H += 2) {
+      let now = runs.at(-1).kind;
+      const next = kind(H + 2 === 180 ? 179.999 : H + 2);
+      if (next === now) continue;
+      let a = H, b = H + 2;
+      while (b - a > .05) {
+        const mid = (a + b) / 2;
+        if (kind(mid) === now) a = mid; else b = mid;
+      }
+      runs.at(-1).to = b;
+      runs.push({ from: b, kind: next });
+    }
+    runs.at(-1).to = 180;
+    return runs;
   }
 
   // نبحث في نصف اليوم الشمسي المختار دون طي الساعات عند منتصف الليل.
@@ -414,6 +510,6 @@ const PrayerEngine = (() => {
 
   // نطرح الساعات قبل التقريب أو طيّ موعد العشاء بعد منتصف الليل.
   const minuteGap = (time, base) => Number.isFinite(time) && Number.isFinite(base) ? (time - base) * 60 : NaN;
-  return { minuteGap, dailyChange, localDate, localNow, parseDate, ADJUST_LIMIT, parseAdjust, adjustText, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, solsticeDays, edgeExtremes, asrAltitude, compute, horizonDip, elevationEdges, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, sunAt, alignments };
+  return { minuteGap, dailyChange, localDate, localNow, parseDate, ADJUST_LIMIT, parseAdjust, adjustText, clock, safeDirection, wholeMinutes, hijriDate, hasHijri: !!hijriFormat, julian, sun, analemmaPoint, equationImpact, seasonEvents, seasonDay, solsticeDays, edgeExtremes, asrAltitude, compute, stepwise, horizonDip, elevationEdges, refractionArc, refractionEdges, locationTimes, longitudeShift, twilightTime, twilightWindow, zoneOffset, nightTimes, latitudeEstimates, KAABA, qibla, arcDistance, sunAt, domePoint, solarNoon, zenithYear, subsolar, sunPeriod, periodRuns, alignments };
 })();
 if (typeof module !== 'undefined') module.exports = PrayerEngine;

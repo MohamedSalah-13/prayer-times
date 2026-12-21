@@ -17,6 +17,8 @@ const PrayerExports = (() => {
     seasonTable: 'مقارنة الفصول', anaTable: 'أثر معادلة الزمن', twEvents: 'مراحل الشفق',
     verifyTable: 'مطابقة تقويم رسمي',
     edgeTable: 'أبكر شروق وآخر غروب', edgeLatTable: 'أطراف الشروق والغروب حسب خط العرض',
+    domeTable: 'جهات الشروق والغروب', zenithDays: 'أيام تعامد الشمس', zenithCities: 'تعامد الشمس في المدن',
+    mixTable: 'أثر المتغيرات معًا', worldTable: 'مواقيت نقطة على الخريطة',
   };
   let id, rows, prayers;
   const timetable = () => ['cards', 'month', 'ramadan'].includes(id);
@@ -78,7 +80,7 @@ const PrayerExports = (() => {
     $('periodLabel').hidden = !timetable() || key === 'ramadan';
     $('exportPrayers').hidden = $('exportICS').hidden = !timetable();
     // مطابقة التقويم تمتد على أيام كثيرة وأطراف الشروق والغروب على السنة كلها، فلا تاريخ هجري واحد لعنوانها.
-    hijri.disabled = !E.hasHijri || ['verifyTable', 'edgeTable', 'edgeLatTable'].includes(id);
+    hijri.disabled = !E.hasHijri || ['verifyTable', 'edgeTable', 'edgeLatTable', 'zenithCities'].includes(id);
     hijri.checked = !hijri.disabled;
     coords.checked = false;
     if (timetable()) {
@@ -142,6 +144,8 @@ const PrayerExports = (() => {
       seasonTable: ['seasonGuide'], anaTable: ['anaImpactGuide'], twEvents: ['twIntro'],
       verifyTable: ['verifySummary', 'verifyBasis', 'verifyGuide'],
       edgeTable: ['edgeNote'], edgeLatTable: ['edgeLatGuide'],
+      domeTable: ['domeStory'], zenithDays: coords.checked ? ['zenithStory'] : [], zenithCities: ['zenithCitiesNote'],
+      mixTable: ['mixSummary', 'mixGuide'], worldTable: [coords.checked || !$('worldSpot').hasAttribute('data-coords') ? 'worldSpot' : 'worldNear'],
     }[id].map(k => {
       if (k === 'geoLat' || k === 'polarLat') return 'خط العرض ' + $(k).value + '°';
       if (k === 'geoLng') return 'خط الطول ' + $(k).value + '°';
